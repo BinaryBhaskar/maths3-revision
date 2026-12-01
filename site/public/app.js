@@ -941,10 +941,11 @@ const SR = window.SpeechRecognition || window.webkitSpeechRecognition
 const voice = { local: false, browser: !!SR, mode: lsGet('m3.voice', 'local'), rec: null, mrec: null, busy: false, timer: 0 }
 const voiceMode = () => (voice.mode === 'local' && voice.local) || !voice.browser ? 'local' : 'browser'
 function paintMic(state) {
-  const btn = $('#mic-btn'), mb = $('#voice-mode'), m = voiceMode()
-  btn.hidden = !(voice.local || voice.browser); mb.hidden = !(voice.local && voice.browser)
-  mb.textContent = m === 'local' ? 'on-device' : 'browser'
-  mb.title = m === 'local' ? 'Voice: on-device Whisper (private, offline; text appears when you stop). Click for browser speech.' : 'Voice: browser speech (live words, needs internet). Click for on-device Whisper.'
+  const btn = $('#mic-btn'), more = $('#voice-menu-btn'), m = voiceMode()
+  $('#mic-group').hidden = !(voice.local || voice.browser); more.hidden = !(voice.local && voice.browser)
+  $('#mic-group').classList.toggle('split', !more.hidden)
+  more.disabled = state !== 'idle'
+  for (const it of $$('#voice-menu [data-voice]')) it.setAttribute('aria-checked', String(it.dataset.voice === m))
   btn.classList.toggle('rec', state === 'rec'); btn.classList.toggle('busy', state === 'busy')
   btn.setAttribute('aria-pressed', String(state === 'rec'))
   btn.title = state === 'rec' ? 'Listening… click to stop' : state === 'busy' ? 'Transcribing…' : `Speak your question (${m === 'local' ? 'on-device Whisper' : 'browser speech'})`
@@ -1009,7 +1010,24 @@ async function toWav16k(blob) {
   for (let k = 0; k < pcm.length; k++) out.setInt16(44 + k * 2, Math.max(-1, Math.min(1, pcm[k])) * 0x7fff, true)
   return new Blob([out], { type: 'audio/wav' })
 }
-$('#voice-mode').addEventListener('click', () => { if (voice.rec || voice.mrec || voice.busy) return; voice.mode = voiceMode() === 'local' ? 'browser' : 'local'; lsSet('m3.voice', voice.mode); paintMic('idle'); toast(voice.mode === 'local' ? 'Voice: on-device Whisper' : 'Voice: browser speech (needs internet)') })
+// engine picker: ^ next to the mic opens a small menu above it
+function voiceMenu(open) {
+  const menu = $('#voice-menu'), b = $('#voice-menu-btn'), show = open ?? menu.hidden
+  menu.hidden = !show; b.setAttribute('aria-expanded', String(show))
+  if (show) (menu.querySelector('[aria-checked="true"]') || menu.querySelector('[data-voice]')).focus()
+}
+$('#voice-menu-btn').addEventListener('click', (e) => { e.stopPropagation(); voiceMenu() })
+$('#voice-menu').addEventListener('click', (e) => {
+  const it = e.target.closest('[data-voice]'); if (!it) return
+  e.stopPropagation(); voice.mode = it.dataset.voice; lsSet('m3.voice', voice.mode); paintMic('idle'); voiceMenu(false); $('#mic-btn').focus()
+})
+$('#voice-menu').addEventListener('keydown', (e) => {
+  const items = $$('#voice-menu [data-voice]'), i = items.indexOf(document.activeElement)
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus() }
+  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); voiceMenu(false); $('#voice-menu-btn').focus() }
+  else if (e.key === 'Tab') voiceMenu(false)
+})
+document.addEventListener('click', (e) => { if (!$('#voice-menu').hidden && !e.target.closest('#mic-group')) voiceMenu(false) })
 paintMic('idle')
 fetch('/api/stt').then((r) => r.json()).then((j) => { voice.local = !!j.ok; paintMic('idle') }).catch(() => {})
 async function loadModels() {

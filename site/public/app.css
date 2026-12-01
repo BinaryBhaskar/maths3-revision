@@ -426,6 +426,21 @@ dialog.search::backdrop { background: rgb(8 16 20 / .45); backdrop-filter: blur(
 .mic-btn.rec { background: var(--bad); border-color: var(--bad); color: #fff; animation: micpulse 1.2s ease-in-out infinite; }
 @keyframes micpulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--bad) 45%, transparent); } 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--bad) 0%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .mic-btn.rec { animation: none; } }
-.voice-mode { align-self: center; font-size: .68rem; padding: .15rem .4rem; color: var(--muted); white-space: nowrap; }
 .mic-btn.busy { opacity: .6; cursor: progress; animation: micspin 1s linear infinite; }
 @keyframes micspin { 50% { opacity: .3; } }
+
+/* mic split button + engine menu */
+.mic-group { position: relative; display: inline-flex; align-items: stretch; }
+.mic-group.split .mic-btn { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.mic-more { padding: 0 .3rem; border-left-width: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; display: inline-flex; align-items: center; color: var(--muted); }
+.mic-more:hover, .mic-more[aria-expanded="true"] { color: var(--accent); }
+.mic-more[aria-expanded="true"] svg { transform: rotate(180deg); }
+.mic-more svg { transition: transform .15s; }
+.voice-menu { position: absolute; bottom: calc(100% + 6px); right: 0; z-index: 20; width: 250px; background: var(--card); color: var(--ink); border: 1px solid var(--rule); border-radius: 12px; box-shadow: var(--shadow); padding: .3rem; }
+.vm-head { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: .3rem .5rem .2rem; }
+.voice-menu [data-voice] { display: flex; gap: .5rem; align-items: flex-start; width: 100%; text-align: left; background: none; border: 0; border-radius: 8px; padding: .45rem .5rem; color: inherit; font: inherit; cursor: pointer; }
+.voice-menu [data-voice]:hover, .voice-menu [data-voice]:focus-visible { background: var(--accent-soft); outline: none; }
+.voice-menu b { display: block; font-size: .9rem; }
+.voice-menu small { display: block; font-size: .74rem; color: var(--muted); line-height: 1.3; }
+.vm-check { width: 1em; color: var(--accent); visibility: hidden; font-weight: 700; }
+.voice-menu [aria-checked="true"] .vm-check { visibility: visible; }
