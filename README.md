@@ -41,6 +41,8 @@ The site runs on Linux too: run `cd site && npm install && node server.mjs`.
 | Code | 18 Unit 1–3 programs in C, C++, Python and Kotlin with syntax colours, all giving the same output. Use Run, Practice from memory, and Check against the reference. `site/code/test.sh` checks all four agree |
 | Notes | Notes for each topic, each with YouTube videos, its past-paper questions and worked solutions, and related programs. Also the 2-mark answers, the three solved papers and a formula sheet |
 
+**Right-click** any topic, past-paper question, program or unit on any tab (Today, Marks map, plan, checklist, notes, revision, code) for a menu: open its notes, Teach me / 2-minute recap / Quiz me / practise a past-paper question with agy, the unit's 2-mark answers and formula sheet, and its readiness. Right-click selected text to explain or search it.
+
 **Search:** press `/` or `⌘K` from any tab to search the notes, formulas, programs, 2-mark answers and every solved past-paper question. Picking a result jumps straight to that section or question.
 
 **Chat:** drag the chat panel's left edge to resize it (double-click the edge to reset); the expand icon makes it full screen (Esc to exit). The bin icon next to **＋ New** deletes the open chat (with Undo). Hover a message to **Edit**, **Rewind** or **Fork** it (with Undo), or press **retry** / **fork** under an answer. The 🎤 button types what you say. The **˄** arrow next to it opens a menu to choose between **on-device** (Whisper, private and offline; the text appears when you stop) and **browser** (live words as you speak; Chrome, Edge or Safari, needs internet).

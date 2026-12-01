@@ -455,3 +455,14 @@ dialog.search::backdrop { background: rgb(8 16 20 / .45); backdrop-filter: blur(
 .dock-dragging, .dock-dragging * { cursor: col-resize !important; user-select: none !important; }
 .dock.full .dock-grip { display: none; }
 @media (max-width: 760px) { .dock-grip { display: none; } }
+
+/* right-click menu */
+.ctx-menu { position: fixed; z-index: 60; min-width: 230px; max-width: 320px; background: var(--card); color: var(--ink); border: 1px solid var(--rule); border-radius: 12px; box-shadow: var(--shadow), 0 12px 32px rgb(0 0 0 / .12); padding: .3rem; font-size: .88rem; }
+.ctx-h { padding: .4rem .55rem .45rem; font-weight: 600; line-height: 1.3; }
+.ctx-h small { display: block; font-weight: 400; font-size: .74rem; color: var(--muted); margin-top: .1rem; }
+.ctx-menu [role=menuitem] { display: flex; align-items: center; gap: .55rem; width: 100%; text-align: left; background: none; border: 0; border-radius: 8px; padding: .42rem .55rem; color: inherit; font: inherit; cursor: pointer; }
+.ctx-menu [role=menuitem] svg { flex: none; color: var(--muted); }
+.ctx-menu [role=menuitem]:hover, .ctx-menu [role=menuitem]:focus-visible { background: var(--accent-soft); outline: none; }
+.ctx-menu [role=menuitem]:hover svg, .ctx-menu [role=menuitem]:focus-visible svg { color: var(--accent); }
+.ctx-sep { height: 1px; background: var(--rule); margin: .3rem .2rem; }
+.ctx-lv { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .3rem .55rem .35rem; }

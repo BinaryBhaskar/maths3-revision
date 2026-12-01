@@ -169,7 +169,8 @@ function viewDash() {
   const units = [1, 2, 3, 4, 5, 0].map((u) => {
     const ts = TOPICS.filter((t) => t.unit === u)
     const v = ts.reduce((a, t) => a + LEVELS[lvl(t.id)].f / 0.95, 0) / ts.length
-    return `<span style="color:var(--u${u});font-family:var(--display);font-weight:700">${u ? 'U' + u : 'Code'}</span><div class="bar"><i style="width:${v * 100}%;background:var(--u${u})"></i></div><span class="small muted">${Math.round(v * 100)}%</span>`
+    const cx = u ? `u:${u}` : 't:t-code'
+    return `<span data-ctx="${cx}" style="color:var(--u${u});font-family:var(--display);font-weight:700">${u ? 'U' + u : 'Code'}</span><div class="bar" data-ctx="${cx}"><i style="width:${v * 100}%;background:var(--u${u})"></i></div><span class="small muted">${Math.round(v * 100)}%</span>`
   }).join('')
   return `
   <div class="hero">
@@ -183,7 +184,7 @@ function viewDash() {
       ${nb ? `<div class="now-block" style="margin-top:1rem">
         <div class="eyebrow">${nb.state === 'now' ? 'Right now' : 'Up next'} · Day ${nb.b.day} · ${nb.b.at}–${nb.b.end}</div>
         <div class="t">${esc(nb.b.title)}</div>
-        <div class="row" style="margin-top:.4rem">${nb.b.t.map((t) => `<span class="chip">${dot(t)} ${esc(SHORT[t])}</span>`).join('')}
+        <div class="row" style="margin-top:.4rem">${nb.b.t.map((t) => `<span class="chip" data-ctx="t:${t}">${dot(t)} ${esc(SHORT[t])}</span>`).join('')}
           ${nb.b.go ? `<a class="btn primary sm" href="${nb.b.go}">Open</a>` : ''}${nb.b.ask ? askBtn(nb.b.ask, 'Start with agy') : ''}</div>
       </div>` : ''}
     </section>
@@ -208,8 +209,8 @@ function viewDash() {
   </div>
   <div class="grid g2" style="margin-top:16px">
     <section class="card">
-      <h3>Do next: most marks per hour</h3>
-      ${r.length ? `<div class="stack">${r.map((x) => `<div class="row spread">
+      <div class="row spread"><h3>Do next: most marks per hour</h3><span class="small muted">Right-click any topic for more</span></div>
+      ${r.length ? `<div class="stack">${r.map((x) => `<div class="row spread" data-ctx="t:${x.t.id}">
         <div><div style="font-weight:600">${dot(x.t.id)} ${esc(x.t.name)}</div><div class="small muted">+${fmt1(x.gain)} marks · ~${fmt1(x.hrs)} h · ${esc(x.t.freq)}</div></div>
         <div class="row">${x.t.unit ? `<a class="btn sm" href="#notes/${x.t.id}">Notes</a>` : `<a class="btn sm" href="#code">Code</a>`}${askBtn(askTopic(x.t), 'Teach me')}</div></div>`).join('')}</div>` : '<p>Everything is at “cold”. Do a mock paper.</p>'}
     </section>
@@ -225,7 +226,7 @@ function planRow(b) {
   return `<div class="blk${b.brk ? ' brk' : ''}${S.plan[b.id] ? ' done' : ''}${isNow ? ' now' : ''}">
     <input type="checkbox" data-plan="${b.id}" ${S.plan[b.id] ? 'checked' : ''} aria-label="Done: ${esc(b.title)}">
     <span class="tm">${b.at}–${b.end}</span>
-    <div><div class="ti">${esc(b.title)}</div>${b.t.length ? `<div class="row" style="margin-top:.25rem">${b.t.map((t) => `<span class="chip">${dot(t)} ${esc(SHORT[t])}</span>`).join('')}</div>` : ''}</div>
+    <div><div class="ti">${esc(b.title)}</div>${b.t.length ? `<div class="row" style="margin-top:.25rem">${b.t.map((t) => `<span class="chip" data-ctx="t:${t}">${dot(t)} ${esc(SHORT[t])}</span>`).join('')}</div>` : ''}</div>
     <div class="acts">${b.go ? `<a class="btn sm" href="${b.go}">Open</a>` : ''}${b.ask ? askBtn(b.ask, 'agy') : ''}</div>
   </div>`
 }
@@ -269,8 +270,8 @@ function viewMap() {
     M.slots.map((s) => `<div class="tile${M.bestIds.has(s.id) ? ' best' : ''}">${M.bestIds.has(s.id) ? '<span class="badge">COUNTS ✓</span>' : ''}
       <div class="q">${s.id}</div><div class="small">${esc(s.title)}${s.assumed ? ' <span class="muted">(assumed)</span>' : ''}</div>
       <div class="m">${fmt1(s.exp)}<span class="small"> / 8</span></div>
-      <div class="row" style="margin-top:.3rem">${Object.keys(s.w).map((t) => `<span class="chip" title="${esc(TOPIC[t].name)}">${dot(t)} ${esc(SHORT[t])}</span>`).join('')}</div></div>`).join('')
-  const rows = R.map((x) => `<tr><td>${dot(x.t.id)} ${esc(x.t.name)}<div class="small muted">${esc(x.t.freq)}</div></td><td>${lvSeg(x.t.id)}</td>
+      <div class="row" style="margin-top:.3rem">${Object.keys(s.w).map((t) => `<span class="chip" data-ctx="t:${t}" title="${esc(TOPIC[t].name)}">${dot(t)} ${esc(SHORT[t])}</span>`).join('')}</div></div>`).join('')
+  const rows = R.map((x) => `<tr data-ctx="t:${x.t.id}"><td>${dot(x.t.id)} ${esc(x.t.name)}<div class="small muted">${esc(x.t.freq)}</div></td><td>${lvSeg(x.t.id)}</td>
     <td class="num">+${fmt1(x.gain)}</td><td class="num">${fmt1(x.hrs)} h</td><td class="num"><b>${fmt1(x.rate)}</b>/h</td>
     <td>${x.t.unit ? `<a class="btn sm" href="#notes/${x.t.id}">Notes</a>` : `<a class="btn sm" href="#code">Code</a>`}</td></tr>`).join('')
   return `<div class="row spread" style="margin-bottom:.8rem"><h2>Marks map</h2>
@@ -291,14 +292,14 @@ function viewCheck() {
   let html = `<div class="row spread"><h2>Checklist</h2><span class="small muted">Ticking a PYQ moves that topic up to “PYQ”.</span></div>`
   for (const u of [1, 2, 3, 4, 5, 0]) {
     const ts = TOPICS.filter((t) => t.unit === u)
-    html += `<div class="unit-h"><span class="ubadge" style="background:var(--u${u})">${u ? 'U' + u : '</>'}</span><h3 style="margin:0">${esc(UNITS[u])}</h3></div><div class="grid g2">`
+    html += `<div class="unit-h" data-ctx="${u ? `u:${u}` : 't:t-code'}"><span class="ubadge" style="background:var(--u${u})">${u ? 'U' + u : '</>'}</span><h3 style="margin:0">${esc(UNITS[u])}</h3></div><div class="grid g2">`
     for (const t of ts) {
       const list = PYQS[t.id] || []
       const done = list.filter((_, i) => S.checks[`pyq:${t.id}:${i}`]).length
-      html += `<section class="card topic"><div class="head"><div><div class="name">${esc(t.name)}</div><div class="small muted">${esc(t.freq)} · ~${t.hours} h</div></div>${lvSeg(t.id)}</div>
+      html += `<section class="card topic" data-ctx="t:${t.id}"><div class="head"><div><div class="name">${esc(t.name)}</div><div class="small muted">${esc(t.freq)} · ~${t.hours} h</div></div>${lvSeg(t.id)}</div>
         <div class="row" style="margin-top:.5rem">${t.unit ? `<a class="btn sm" href="#notes/${t.id}">Notes</a>` : ''}${askBtn(askTopic(t), 'Teach me')}${list.length ? `<span class="small muted">${done}/${list.length} PYQs</span>` : ''}</div>`
       if (list.length) {
-        html += `<ul class="pyqs">${list.map(([src, q], i) => { const k = `pyq:${t.id}:${i}`; return `<li class="${S.checks[k] ? 'done' : ''}">
+        html += `<ul class="pyqs">${list.map(([src, q], i) => { const k = `pyq:${t.id}:${i}`; return `<li class="${S.checks[k] ? 'done' : ''}" data-ctx="pyq:${t.id}:${i}">
           <input type="checkbox" data-chk="${k}" data-topic="${t.id}" ${S.checks[k] ? 'checked' : ''} aria-label="Solved ${esc(src)}">
           <div><span class="src">${esc(src)}</span><span class="qt">${esc(q)}</span></div>${askBtn(askPyq(src, q), 'Solve')}</li>` }).join('')}</ul>`
       }
@@ -367,7 +368,7 @@ function viewNotes(arg) {
   const list = t ? PYQS[t.id] || [] : []
   const pyqs = list.length ? `<section class="note-block"><h3>Past-paper questions on this topic</h3><ul class="pyqs">${list.map(([src, q], i) => {
     const k = `pyq:${t.id}:${i}`
-    return `<li class="${S.checks[k] ? 'done' : ''}"><input type="checkbox" data-chk="${k}" data-topic="${t.id}" ${S.checks[k] ? 'checked' : ''} aria-label="Solved ${esc(src)}">
+    return `<li class="${S.checks[k] ? 'done' : ''}" data-ctx="pyq:${t.id}:${i}"><input type="checkbox" data-chk="${k}" data-topic="${t.id}" ${S.checks[k] ? 'checked' : ''} aria-label="Solved ${esc(src)}">
       <div><span class="src">${esc(src)}</span><span class="qt">${esc(q)}</span>${pyqSolution(src)}</div>${askBtn(askPyq(src, q), 'Solve')}</li>` }).join('')}</ul></section>` : ''
   const progs = P.code?.length ? `<section class="note-block"><h3>Programs for this topic</h3><div class="row">${P.code.map((id) =>
     `<a class="btn sm" href="#code/${id}">${esc((PROGS || []).find((x) => x.id === id)?.title || id)}</a>`).join('')}</div></section>` : ''
@@ -376,7 +377,7 @@ function viewNotes(arg) {
   return `<div class="notes-layout">
     <nav class="card notes-nav" aria-label="Notes pages">${nav}</nav>
     <article style="min-width:0">${jump}
-      <header class="note-head" style="${u ? `--uc:var(--u${u})` : ''}">${head}</header>
+      <header class="note-head" ${t ? `data-ctx="t:${t.id}"` : u ? `data-ctx="u:${u}"` : ''} style="${u ? `--uc:var(--u${u})` : ''}">${head}</header>
       ${videos}<div class="notes">${P.html}</div>${pyqs}${progs}${pager}
     </article></div>`
 }
@@ -391,7 +392,7 @@ function viewRevise(arg) {
   if (rv.tab === 'formulas') {
     const us = rv.unit ? [rv.unit] : [1, 2, 3, 4, 5]
     body = `<div class="row" style="margin-bottom:.8rem"><span class="seg">${[0, 1, 2, 3, 4, 5].map((u) => `<button type="button" data-act="f-unit" data-u="${u}" aria-pressed="${rv.unit === u}">${u ? 'Unit ' + u : 'All'}</button>`).join('')}</span></div>
-      <div class="grid fgrid">${us.map((u) => `<section class="card formula-card" style="--uc:var(--u${u})"><div class="row spread"><h3 style="color:var(--u${u})">Unit ${u} · ${esc(UNITS[u])}</h3><a class="btn sm" href="#notes/f-u${u}">Full sheet</a></div><div class="md">${mdc(FORMULAS[u])}</div></section>`).join('')}</div>`
+      <div class="grid fgrid">${us.map((u) => `<section class="card formula-card" data-ctx="u:${u}" style="--uc:var(--u${u})"><div class="row spread"><h3 style="color:var(--u${u})">Unit ${u} · ${esc(UNITS[u])}</h3><a class="btn sm" href="#notes/f-u${u}">Full sheet</a></div><div class="md">${mdc(FORMULAS[u])}</div></section>`).join('')}</div>`
   } else if (rv.tab === 'tricks') {
     body = `<section class="card" style="max-width:860px"><div class="md">${mdc(TRICKS)}</div></section>`
   } else if (rv.tab === 'cards') {
@@ -409,7 +410,7 @@ function viewRevise(arg) {
       : `<section class="card"><p>Deck empty: you know every card in this filter. 🎉</p></section>`}
       <div class="fc stats" style="margin-top:.8rem"><span>known ${known}/${CARDS.length}</span><button class="btn sm ghost" data-act="c-reset" type="button">reset</button></div></div>`
   } else {
-    body = `<div class="grid g3">${[1, 2, 3, 4, 5].map((u) => `<section class="card"><h3 style="color:var(--u${u})">Unit ${u}</h3><p class="small muted">${esc(UNITS[u])}</p>
+    body = `<div class="grid g3">${[1, 2, 3, 4, 5].map((u) => `<section class="card" data-ctx="u:${u}"><h3 style="color:var(--u${u})">Unit ${u}</h3><p class="small muted">${esc(UNITS[u])}</p>
       ${askBtn(`Rapid-fire quiz on Unit ${u} (${UNITS[u]}): 8 short questions mixing 2-mark theory and quick numericals from the past papers. Ask ONE at a time, wait for my answer, grade it out of 2 with the ideal answer, then ask the next. Keep a running score.`, 'Start quiz')}</section>`).join('')}
       <section class="card"><h3>Mixed Q1 mock</h3><p class="small muted">10 parts, 2 units each, like the real Q1.</p>${askBtn('Give me a full mock Q1: 10 two-mark parts (2 per unit) in the style of the 2023-26 papers. Show all 10 at once; I will answer them all in one message and then you grade each out of 2.', 'Start mock Q1')}</section>
       <section class="card"><h3>Program viva</h3><p class="small muted">Algorithm steps and code from memory.</p>${askBtn('Quiz me on the Unit 1–3 programs (code/ folder): name a method, I write the algorithm in steps and the key loop in C; you check it against the reference. One at a time.', 'Start')}</section></div>`
@@ -445,7 +446,7 @@ function viewCode(arg) {
     <nav class="card prog-list" aria-label="Programs">${list}</nav>
     <section class="stack">
       <div class="card">
-        <div class="row spread"><div><div class="eyebrow">Unit ${p.unit} · ${esc(p.pyq || '')}</div><h2 style="margin:.2rem 0">${esc(p.title)}</h2></div>
+        <div class="row spread"><div><div class="eyebrow">Unit ${p.unit} · ${esc(p.pyq || '')}</div><h2 style="margin:.2rem 0" data-ctx="p:${p.id}">${esc(p.title)}</h2></div>
           <div class="row"><span class="seg" role="group" aria-label="Language">${LANGS.map(([l, n]) => `<button type="button" data-act="lang" data-v="${l}" aria-pressed="${cv.lang === l}">${n}</button>`).join('')}</span>
           <span class="seg" role="group" aria-label="Mode"><button type="button" data-act="mode" data-v="ref" aria-pressed="${cv.mode === 'ref'}">Reference</button><button type="button" data-act="mode" data-v="practice" aria-pressed="${cv.mode === 'practice'}">Practice from memory</button></span></div></div>
         <div class="callout exam small" style="margin-top:.6rem"><b>Formula:</b> ${esc(p.hint)}</div>
@@ -623,6 +624,131 @@ document.addEventListener('keydown', (e) => {
   }
   if (!typing && (e.key === 'Enter' || e.key === ' ') && t.matches?.('.metro .st')) { e.preventDefault(); t.dispatchEvent(new MouseEvent('click', { bubbles: true })) }
 })
+
+// ───────── right-click menu: notes / agy actions for whatever topic, question, program or unit is under the pointer ─────────
+const askQuiz = (t) => `Quiz me on "${t.name}" for the exam: 5 questions, ONE at a time, mixing 2-mark theory and short numericals in the style of the past papers (see notes.md). Wait for my answer, grade it with the ideal exam answer, then ask the next. Keep a running score.`
+const askRecap = (t) => `Give me a 2-minute recap of "${t.name}" for the exam: the formulas I must write, the steps, and the twists sir uses. Short, no long worked example.`
+const askPractice = (t) => `Give me ONE past-paper question on "${t.name}" (from notes.md or sources/) that I haven't seen in this chat. Let me solve it step by step: check each step I send, give hints rather than the answer, and show the model answer only when I ask or get it right.`
+const askUnit = (u) => `Give me a 10-minute overview of Unit ${u} (${UNITS[u]}) for the exam: which topics come in which questions, the must-know formulas, and the one question type I should practise first.`
+const askRapid = (u) => `Rapid-fire quiz on Unit ${u} (${UNITS[u]}): 8 short questions mixing 2-mark theory and quick numericals from the past papers. Ask ONE at a time, wait for my answer, grade it out of 2 with the ideal answer, then ask the next. Keep a running score.`
+const ICON = {
+  notes: 'M5 4h10l4 4v12H5zM15 4v4h4M8 12h8M8 16h6',
+  teach: 'M3 9l9-5 9 5-9 5zM7 11.5V16c0 1.5 2.2 3 5 3s5-1.5 5-3v-4.5',
+  quiz: 'M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
+  recap: 'M13 3 5 14h6l-1 7 8-11h-6z',
+  pen: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',
+  list: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',
+  sigma: 'M18 5H6l6 7-6 7h12',
+  code: 'm8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14',
+  check: 'm5 12.5 4.5 4.5L19 7',
+  search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',
+  copy: 'M9 9h10v11H9zM5 15V4h10',
+}
+const ico = (k) => `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="${ICON[k]}"/></svg>`
+function ctxTopicItems(t) {
+  const it = []
+  if (t.unit) { if (location.hash.split('#')[1] !== `notes/${t.id}`) it.push(['notes', 'Open notes', () => { location.hash = `#notes/${t.id}` }]) }
+  else it.push(['code', 'Open the Code tab', () => { location.hash = '#code' }])
+  it.push(['teach', 'Teach me this (agy)', () => askAgy(askTopic(t))],
+    ['recap', '2-minute recap (agy)', () => askAgy(askRecap(t))],
+    ['quiz', 'Quiz me on this (agy)', () => askAgy(askQuiz(t))])
+  if (t.unit) it.push(['pen', 'Practise a past-paper question (agy)', () => askAgy(askPractice(t))])
+  if (t.unit) it.push('-', ['list', `Unit ${t.unit} 2-mark answers`, () => { location.hash = `#notes/u${t.unit}-2m` }], ['sigma', `Unit ${t.unit} formula sheet`, () => { location.hash = `#notes/f-u${t.unit}` }])
+  return it
+}
+function ctxTarget(el) {
+  const near = el.closest('[data-ctx], a[href^="#notes/"], a[href^="#code/"]'), c = near?.dataset.ctx
+  if (c) { const [k, a, b] = c.split(':'); return { k, a, b } }
+  const href = near?.getAttribute('href')
+  if (href?.startsWith('#code/')) return { k: 'p', a: href.slice(6) }
+  if (href) { const id = href.slice(7), u = id.match(/^(?:u|f-u)(\d)(?:-2m)?$/)?.[1]; if (TOPIC[id]) return { k: 't', a: id }; if (u) return { k: 'u', a: u } }
+  const dt = el.closest('[data-t]')?.dataset.t; if (dt && TOPIC[dt]) return { k: 't', a: dt }
+  const h = el.closest('.notes h3, .notes h4'); if (h) { const pg = route().arg.split('#')[0]; return { k: 'sec', a: h.textContent.trim(), b: TOPIC[pg] ? pg : null } }
+  return null
+}
+function ctxBuild(tg, sel) {
+  let head = '', items = [], lv = null
+  if (sel) {
+    const s = sel.length > 60 ? sel.slice(0, 60) + '…' : sel
+    head = `“${esc(s)}”`
+    items = [['teach', 'Explain this (agy)', () => askAgy(`Explain this briefly, exam-style, using the notes: "${sel}"`)],
+      ['search', 'Search notes for this', async () => { await openSearch(); $('#sq').value = sel.slice(0, 80); $('#sq').dispatchEvent(new Event('input', { bubbles: true })) }],
+      ['copy', 'Copy', async () => { try { await navigator.clipboard.writeText(sel); toast('Copied') } catch {} }]]
+  } else if (tg.k === 't' && TOPIC[tg.a]) {
+    const t = TOPIC[tg.a]; head = `${dot(t.id)} ${esc(t.name)}<small>${esc(t.freq)}</small>`; items = ctxTopicItems(t); lv = t.id
+  } else if (tg.k === 'pyq') {
+    const t = TOPIC[tg.a], [src, q] = (PYQS[tg.a] || [])[+tg.b] || []; if (!q) return null
+    const k = `pyq:${t.id}:${tg.b}`, done = !!S.checks[k]
+    head = `${esc(src)}<small>${esc(q.length > 110 ? q.slice(0, 110) + '…' : q)}</small>`
+    items = [['pen', 'Solve it (agy)', () => askAgy(askPyq(src, q))],
+      ['recap', 'Just give me a hint (agy)', () => askAgy(`Past-paper question ${src}: "${q}". Look up the full question in notes.md. Give me ONLY the method and the first step as a hint, then wait for me to try.`)],
+      ['check', done ? 'Mark as not solved' : 'Mark as solved', () => { const cb = document.querySelector(`input[data-chk="${k}"]`); if (cb) cb.click(); else { S.checks[k] = !done; save(); render() } }],
+      '-', ...ctxTopicItems(t).filter((x) => x === '-' || x[0] === 'notes' || x[0] === 'teach' || x[0] === 'quiz')]
+    lv = t.id
+  } else if (tg.k === 'p') {
+    const p = (PROGS || []).find((x) => x.id === tg.a); if (!p) return null
+    head = `${esc(p.title)}<small>Unit ${p.unit} program${p.pyq ? ' · ' + esc(p.pyq) : ''}</small>`
+    items = [['code', 'Open in the Code tab', () => { location.hash = `#code/${p.id}` }],
+      ['pen', 'Practise it from memory', () => { cv.mode = 'practice'; cv.out = null; cv.cmp = null; if (location.hash === `#code/${p.id}`) render(); else location.hash = `#code/${p.id}` }],
+      ['teach', 'Explain it line by line (agy)', () => askAgy(`Explain the ${langName(cv.lang)} program for "${p.title}" (code/${cv.lang}/${p.id}.${cv.lang}) line by line, then give the algorithm in 4–6 exam steps.`)],
+      ['quiz', 'Viva on this program (agy)', () => askAgy(`Viva on the "${p.title}" program (code/ folder): ask me ONE question at a time about its algorithm, key loop, stopping condition and output; check my answer, then ask the next. 5 questions.`)]]
+  } else if (tg.k === 'u') {
+    const u = +tg.a; if (!UNITS[u] || !u) return null
+    head = `Unit ${u}<small>${esc(UNITS[u])}</small>`
+    items = [['list', '2-mark answers', () => { location.hash = `#notes/u${u}-2m` }], ['sigma', 'Formula sheet', () => { location.hash = `#notes/f-u${u}` }],
+      ['teach', 'Unit overview (agy)', () => askAgy(askUnit(u))], ['quiz', 'Rapid-fire quiz (agy)', () => askAgy(askRapid(u))]]
+  } else if (tg.k === 'sec') {
+    head = `${esc(tg.a)}${tg.b ? `<small>${esc(TOPIC[tg.b].name)}</small>` : ''}`
+    items = [['teach', 'Explain this section (agy)', () => askAgy(`Explain the "${tg.a}" part${tg.b ? ` of ${TOPIC[tg.b].name}` : ''} from notes.md, exam-style, with one short solved example.`)],
+      ['quiz', 'Quiz me on this section (agy)', () => askAgy(`Quiz me on "${tg.a}"${tg.b ? ` (${TOPIC[tg.b].name})` : ''}: 3 questions, ONE at a time, wait for my answer and grade it with the ideal exam answer.`)]]
+    if (tg.b) items.push('-', ...ctxTopicItems(TOPIC[tg.b]).filter((x) => x[0] === 'teach' || x[0] === 'pen'))
+  } else return null
+  return { head, items, lv }
+}
+let ctxFns = []
+function ctxClose() { const m = $('#ctx'); if (m && !m.hidden) { m.hidden = true; ctxFns = [] } }
+function ctxOpen(menu, x, y, fromKey) {
+  let m = $('#ctx')
+  if (!m) { m = document.createElement('div'); m.id = 'ctx'; m.className = 'ctx-menu'; m.setAttribute('role', 'menu'); document.body.append(m) }
+  ctxFns = []
+  m.innerHTML = `<div class="ctx-h">${menu.head}</div>` + menu.items.map((it) => {
+    if (it === '-') return '<div class="ctx-sep" role="separator"></div>'
+    ctxFns.push(it[2]); return `<button type="button" role="menuitem" data-ctx-i="${ctxFns.length - 1}">${ico(it[0])}<span>${esc(it[1])}</span></button>`
+  }).join('') + (menu.lv ? `<div class="ctx-sep" role="separator"></div><div class="ctx-lv"><span class="small muted">Readiness</span>${lvSeg(menu.lv)}</div>` : '')
+  m.hidden = false
+  const r = m.getBoundingClientRect(), pad = 8
+  m.style.left = Math.max(pad, Math.min(x, innerWidth - r.width - pad)) + 'px'
+  m.style.top = Math.max(pad, y + r.height > innerHeight - pad ? y - r.height : y) + 'px'
+  if (fromKey) m.querySelector('[role=menuitem]')?.focus()
+}
+document.addEventListener('contextmenu', (e) => {
+  const el = e.target
+  if (el.closest('#ctx')) { e.preventDefault(); return }
+  if (el.closest('input, textarea, select, [contenteditable], .dock, dialog')) return ctxClose()
+  const sel = String(getSelection() || '').replace(/\s+/g, ' ').trim()
+  const tg = ctxTarget(el), menu = sel && sel.length < 400 && getSelection().containsNode(el, true) ? ctxBuild(null, sel) : tg && ctxBuild(tg)
+  if (!menu) return ctxClose() // nothing we know: keep the browser's own menu
+  e.preventDefault()
+  const fromKey = e.clientX === 0 && e.clientY === 0, b = el.getBoundingClientRect()
+  ctxOpen(menu, fromKey ? b.left + 8 : e.clientX, fromKey ? b.bottom + 4 : e.clientY, fromKey)
+})
+document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#ctx')) ctxClose() }, true)
+document.addEventListener('click', (e) => {
+  const m = $('#ctx'); if (!m || m.hidden) return
+  const b = e.target.closest('[data-ctx-i]')
+  if (b) { const fn = ctxFns[+b.dataset.ctxI]; ctxClose(); fn?.(); return }
+  if (e.target.closest('#ctx [data-act="lvl"]')) { setTimeout(ctxClose, 0); return }
+  if (!e.target.closest('#ctx')) ctxClose()
+}, true)
+document.addEventListener('keydown', (e) => {
+  const m = $('#ctx'); if (!m || m.hidden) return
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); ctxClose(); return }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault(); const bs = [...m.querySelectorAll('[role=menuitem]')], i = bs.indexOf(document.activeElement)
+    bs[(i + (e.key === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length]?.focus()
+  }
+}, true)
+for (const ev of ['scroll', 'resize', 'hashchange', 'blur']) addEventListener(ev, ctxClose, ev === 'scroll' ? { capture: true, passive: true } : undefined)
 
 // keep the colour layer under the editor in step with its text and scroll
 function paintEditor() {
