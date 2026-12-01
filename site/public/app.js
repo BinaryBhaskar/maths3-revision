@@ -81,9 +81,11 @@ function save() {
   saveTimer = setTimeout(() => fetch('/api/state', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(S) }).catch(() => {}), 500)
 }
 let toastTimer
-function toast(msg) {
+function toast(msg, action) {
   let t = $('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.append(t) }
-  t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true }, 2200)
+  t.textContent = msg; t.hidden = false; clearTimeout(toastTimer)
+  if (action) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm'; b.textContent = action.label; b.onclick = () => { t.hidden = true; action.fn() }; t.append(' ', b) }
+  toastTimer = setTimeout(() => { t.hidden = true }, action ? 6000 : 2200)
 }
 
 // ───────── marks model ─────────
@@ -550,6 +552,12 @@ document.addEventListener('click', async (e) => {
       if (q.endsWith(': ')) { const ta = $('#prompt'); ta.value = q; ta.focus(); autosize() } else send(q)
       break
     }
+    case 'm-edit': if (busy) { toast('Wait for the answer or press Stop'); break } editing = +el.dataset.i; renderMsgs(); { const ta = $('#edit-ta'); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); ta.style.height = Math.min(260, ta.scrollHeight + 4) + 'px' } break
+    case 'm-edit-cancel': editing = -1; renderMsgs(); break
+    case 'm-edit-save': editSave(+el.dataset.i); break
+    case 'm-rewind': rewindTo(+el.dataset.i); break
+    case 'm-retry': retry(+el.dataset.i); break
+    case 'm-fork': forkAt(+el.dataset.i); break
     case 'copy-msg': { const m = curThread().msgs[+el.dataset.i]; try { await navigator.clipboard.writeText(m.text); toast('Copied') } catch {} break }
   }
 })
@@ -584,6 +592,11 @@ document.addEventListener('keydown', (e) => {
   if (t.id === 'editor') {
     if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); const s = t.selectionStart; t.setRangeText('    ', s, t.selectionEnd, 'end'); t.dispatchEvent(new Event('input', { bubbles: true })) }
     if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); doRun(cv.mode === 'practice') }
+    return
+  }
+  if (t.id === 'edit-ta') {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); editSave(+t.closest('.msg').dataset.i) }
+    else if (e.key === 'Escape') { e.preventDefault(); editing = -1; renderMsgs() }
     return
   }
   if (t.id === 'prompt' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('#composer').requestSubmit(); return }
@@ -764,13 +777,65 @@ function newThread() {
   const t = { id: uid(), title: 'New chat', conversationId: null, msgs: [] }
   threads.unshift(t); curId = t.id; saveThreads(); renderThreads(); renderMsgs(); warm(); $('#prompt').focus()
 }
+// ── edit / rewind / retry / fork ──
+// agy can't branch a live conversation, so a changed history starts a fresh agy conversation
+// and the kept messages are sent with the next question (see historyPrefix).
+let editing = -1
+function resetContext(th) {
+  th.conversationId = null; th.replay = th.msgs.length > 0; th.fresh = true; warmed.delete(th.id)
+}
+const snapshot = (th) => ({ msgs: th.msgs.map((m) => ({ ...m })), conversationId: th.conversationId, replay: th.replay, fresh: true })
+function truncate(th, i, verb) {
+  const snap = snapshot(th)
+  th.msgs = th.msgs.slice(0, i); resetContext(th); saveThreads(); renderMsgs()
+  return () => { Object.assign(th, snap); if (!th.replay) warmed.delete(th.id); saveThreads(); if (curId === th.id) renderMsgs(); toast(`${verb} undone`) }
+}
+function rewindTo(i) {
+  if (busy) return toast('Wait for the answer or press Stop')
+  const th = curThread(), text = th.msgs[i]?.text || ''
+  const undo = truncate(th, i, 'Rewind')
+  const ta = $('#prompt'); ta.value = text; autosize(); ta.focus()
+  toast('Rewound. Your message is back in the box.', { label: 'Undo', fn: () => { undo(); ta.value = ''; autosize() } })
+}
+function editSave(i) {
+  const v = $('#edit-ta')?.value.trim(); editing = -1
+  if (!v) return renderMsgs()
+  const th = curThread(); if (v === th.msgs[i].text && i === th.msgs.length - 2) return renderMsgs()
+  const undo = truncate(th, i, 'Edit')
+  send(v).then(() => toast('Edited and resent.', { label: 'Undo', fn: undo }))
+}
+function retry(i) {
+  if (busy) return toast('Wait for the answer or press Stop')
+  const th = curThread(); let u = i; while (u >= 0 && th.msgs[u].role !== 'user') u--
+  if (u < 0) return
+  const text = th.msgs[u].text; truncate(th, u, 'Retry'); send(text)
+}
+function forkAt(i) {
+  if (busy) return toast('Wait for the answer or press Stop')
+  const src = curThread(), msgs = src.msgs.slice(0, i + 1).filter((m) => !m.pending).map((m) => ({ ...m, note: undefined }))
+  const t = { id: uid(), title: `⑂ ${src.title.replace(/^⑂ /, '')}`.slice(0, 60), conversationId: null, replay: msgs.length > 0, msgs }
+  threads.unshift(t); curId = t.id; saveThreads(); renderThreads(); renderMsgs()
+  toast(msgs.length ? `Forked with ${msgs.length} message${msgs.length > 1 ? 's' : ''}. The original chat is unchanged.` : 'Forked into an empty chat.')
+  $('#prompt').focus()
+}
+// the kept conversation, sent once with the first question after an edit / rewind / fork
+function historyPrefix(msgs) {
+  const MAX = 24000, parts = []; let used = 0
+  for (let k = msgs.length - 1; k >= 0; k--) {
+    const m = msgs[k]; if (!m.text) continue
+    let t = m.text; if (t.length > 4000) t = t.slice(0, 4000) + ' …[trimmed]'
+    if (used + t.length > MAX) { parts.unshift('…[older messages omitted]'); break }
+    used += t.length; parts.unshift(`${m.role === 'user' ? 'STUDENT' : 'YOU (tutor)'}: ${t}`)
+  }
+  return parts.length ? `[This chat was edited, rewound or forked, so you are picking it up fresh. The conversation so far is below; treat it as what was already said and continue from it. Don't repeat or summarise it.]\n\n${parts.join('\n\n')}\n\n[End of earlier conversation. The student's new message:]\n\n` : ''
+}
 function renderThreads() {
   curThread()
   $('#thread-sel').innerHTML = threads.map((t) => `<option value="${t.id}" ${t.id === curId ? 'selected' : ''}>${esc(t.title.slice(0, 60))}</option>`).join('')
 }
 $('#thread-sel').addEventListener('change', (e) => {
   if (busy) { e.target.value = curId; return toast('Wait for the answer or press Stop') }
-  curId = e.target.value; saveThreads(); renderMsgs(); warm()
+  curId = e.target.value; editing = -1; saveThreads(); renderMsgs(); warm()
 })
 function toggleDock(open) {
   const d = $('#dock'), show = open ?? d.hidden
@@ -782,11 +847,16 @@ function warm() {
   fetch('/api/warm', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ threadId: t.id, conversationId: t.conversationId, model: $('#model-sel').value }) }).catch(() => {})
 }
 function msgHtml(m, i) {
-  if (m.role === 'user') return `<div class="msg user">${esc(m.text)}</div>`
+  if (m.role === 'user') {
+    if (editing === i) return `<div class="msg user editing" data-i="${i}"><textarea class="edit-ta" id="edit-ta" rows="3" aria-label="Edit your message">${esc(m.text)}</textarea>
+      <div class="msg-acts show"><span class="hint">Enter to resend · Esc to cancel</span><button class="btn sm" type="button" data-act="m-edit-cancel">Cancel</button><button class="btn sm primary" type="button" data-act="m-edit-save" data-i="${i}">Save &amp; resend</button></div></div>`
+    return `<div class="msg user" data-i="${i}"><div class="ububble">${esc(m.text)}</div>
+      <div class="msg-acts"><button class="btn sm ghost" type="button" data-act="m-edit" data-i="${i}" title="Edit and resend (drops the replies after it)">Edit</button><button class="btn sm ghost" type="button" data-act="m-rewind" data-i="${i}" title="Remove this message and everything after it">Rewind</button><button class="btn sm ghost" type="button" data-act="m-fork" data-i="${i - 1}" title="New chat with only the messages before this one">Fork</button></div></div>`
+  }
   const tools = m.tools?.length ? `<div class="tools"><details><summary>${m.pending ? 'working · ' : ''}${m.tools.length} step${m.tools.length > 1 ? 's' : ''}: ${esc(m.tools[m.tools.length - 1])}</summary>${m.tools.map((x) => `<div>· ${esc(x)}</div>`).join('')}</details></div>` : ''
   const body = m.text ? `<div class="md">${renderMd(m.text)}</div>` : m.pending ? '<div class="typing" aria-label="agy is thinking"><i></i><i></i><i></i></div>' : ''
-  const meta = !m.pending ? `<div class="meta">${m.secs ? `${m.secs}s` : ''}${m.text ? `<button class="btn sm ghost" type="button" data-act="copy-msg" data-i="${i}">copy</button>` : ''}</div>` : ''
-  return `<div class="msg agy" data-i="${i}">${tools}${body}${m.err ? `<div class="error">${esc(m.err)}</div>` : ''}${meta}</div>`
+  const meta = !m.pending ? `<div class="meta">${m.secs ? `${m.secs}s` : ''}${m.text ? `<button class="btn sm ghost" type="button" data-act="copy-msg" data-i="${i}">copy</button>` : ''}<button class="btn sm ghost" type="button" data-act="m-retry" data-i="${i}" title="Ask the same question again">retry</button><button class="btn sm ghost" type="button" data-act="m-fork" data-i="${i}" title="New chat that branches from this answer">fork</button></div>` : ''
+  return `<div class="msg agy" data-i="${i}">${m.note ? `<div class="branch-note">${esc(m.note)}</div>` : ''}${tools}${body}${m.err ? `<div class="error">${esc(m.err)}</div>` : ''}${meta}</div>`
 }
 function renderMsgs() {
   const t = curThread(), box = $('#msgs')
@@ -823,7 +893,8 @@ function askAgy(text) {
 }
 async function send(text) {
   if (busy) return
-  const th = curThread()
+  const th = curThread(), prefix = th.replay ? historyPrefix(th.msgs) : '', fresh = !!th.fresh
+  editing = -1
   th.msgs.push({ role: 'user', text })
   if (th.title === 'New chat') th.title = text.replace(/\s+/g, ' ').slice(0, 60)
   const m = { role: 'agy', text: '', tools: [], pending: true }
@@ -834,13 +905,13 @@ async function send(text) {
   ctrl = new AbortController()
   try {
     const r = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, signal: ctrl.signal,
-      body: JSON.stringify({ threadId: th.id, text, conversationId: th.conversationId || undefined, model: $('#model-sel').value }) })
+      body: JSON.stringify({ threadId: th.id, text: prefix + text, fresh, conversationId: th.conversationId || undefined, model: $('#model-sel').value }) })
     if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || `HTTP ${r.status}`) }
     const rd = r.body.getReader(), dec = new TextDecoder(); let buf = ''
     const handle = (ev) => {
       if (ev.type === 'delta') { m.text += ev.text; scheduleLast() }
       else if (ev.type === 'tool') { m.tools.push(ev.detail ? `${ev.name}: ${ev.detail}` : ev.name); scheduleLast() }
-      else if (ev.type === 'done') { if (ev.conversationId) th.conversationId = ev.conversationId }
+      else if (ev.type === 'done') { if (ev.conversationId) th.conversationId = ev.conversationId; th.replay = false; th.fresh = false }
       else if (ev.type === 'error') m.err = ev.message
     }
     for (;;) {

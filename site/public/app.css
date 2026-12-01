@@ -407,3 +407,16 @@ dialog.search::backdrop { background: rgb(8 16 20 / .45); backdrop-filter: blur(
 .flash { animation: flash 1.6s ease-out; border-radius: 6px; }
 @keyframes flash { 0%, 30% { background: color-mix(in srgb, var(--accent) 22%, transparent); } }
 @media (prefers-reduced-motion: reduce) { dialog.search[open], .flash { animation: none; } }
+
+/* chat: edit / rewind / fork */
+.msg.user { background: none; padding: 0; border-radius: 0; color: inherit; display: flex; flex-direction: column; align-items: flex-end; gap: .25rem; }
+.msg.user .ububble { background: var(--accent); color: var(--on-accent); padding: .5rem .8rem; border-radius: 14px 14px 4px 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg-acts { display: flex; gap: .3rem; align-items: center; opacity: 0; transition: opacity .15s; }
+.msg-acts .btn { font-size: .72rem; padding: .1rem .45rem; }
+.msg.user:hover .msg-acts, .msg.user:focus-within .msg-acts, .msg-acts.show { opacity: 1; }
+@media (hover: none) { .msg-acts { opacity: .8; } }
+.msg.user.editing { align-self: stretch; max-width: 100%; }
+.edit-ta { width: 100%; font: inherit; font-size: .95rem; padding: .55rem .7rem; border: 1.5px solid var(--accent); border-radius: 12px; background: var(--card, var(--bg)); color: var(--ink); resize: vertical; min-height: 4.5rem; }
+.msg-acts .hint { font-size: .72rem; color: var(--muted); margin-right: auto; }
+.branch-note { font-size: .75rem; color: var(--muted); }
+.toast .btn { margin-left: .5rem; }

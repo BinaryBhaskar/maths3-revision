@@ -170,9 +170,11 @@ createServer(async (req, res) => {
   const p = decodeURIComponent(url.pathname)
   try {
     if (p === '/api/chat' && req.method === 'POST') {
-      const { threadId, text, conversationId, model } = await readBody(req)
+      const { threadId, text, conversationId, model, fresh } = await readBody(req)
       if (typeof threadId !== 'string' || typeof text !== 'string' || !text.trim()) return json(res, 400, { error: 'threadId and text required' })
       let s = sessions.get(threadId)
+      // after an edit / rewind / fork the old agy conversation is stale: start a new one
+      if (s && fresh && !s.turn) { kill(threadId); s = undefined }
       if (s && (s.model || '') !== (model || '')) { kill(threadId); s = undefined }
       if (s?.turn) return json(res, 409, { error: 'Still answering the previous message.' })
       s ??= startAgy(threadId, model || '', typeof conversationId === 'string' ? conversationId : undefined)
