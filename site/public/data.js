@@ -128,7 +128,7 @@ export const PYQS = {
     ['Sir notes', 'Function whose first difference is 2x³+3x²+2x−10 (Δ⁻¹).'],
   ],
   't-newton': [
-    ['2023-24 Q4(ii)', 'y at x = 2.65 from x −1..3, f −211 6 15 12 3 (misprint twist).'],
+    ['2023-24 Q4(ii)', 'y at x = 2.65 from x −1..3, f −211 6 15 12 3 (Newton backward, up to ∇⁴).'],
     ['2024-25 Q4(A)', 'sin 52° from sin 45°..60° by Newton forward; estimate error.'],
     ['2025-26 Q4(A)', '492 candidates: number between 48–50 and 45–48 marks.'],
     ['CT-2 2025-26 Q2', 'Missing terms of 0, –, 8, 15, –, 35.'],
@@ -193,13 +193,12 @@ export const TRICKS = R`
 
 ### Examiner twists seen in past papers
 1. **Data that comes from an exact polynomial.** Differences become constant at Δ³ or Δ⁴, so stop there and say so.
-2. **Misprints.** 2023-24 Q4(ii) printed −211, which should be −21. If the differences explode, mention a likely misprint and continue with the corrected value. You get credit for spotting it.
-3. **"Minimum" when the table has a maximum.** In 2024-25 Q5(A), check the sign of $\frac{d^2y}{dx^2}$ and state which it really is.
-4. **Counting constants.** In $y_n = A\sin n\theta + \cos n\theta$ only **A** is arbitrary, so the result is a **first-order** difference equation.
-5. **Diagonal dominance.** Reorder the rows before Gauss-Seidel/Jacobi, and write the reordered system first.
-6. **Symmetry in Laplace grids.** Spot equal values, e.g. $u_1 = u_3$, to cut the unknowns, and state the symmetry.
-7. **Simpson/Weddle need the right number of strips.** Simpson 1/3 needs an even $n$, Simpson 3/8 needs $n$ divisible by 3, and Weddle needs $n = 6$ (or a multiple of 6).
-8. **Units of angles.** For sin x = 1/x and similar, put the calculator in **radians**.
+2. **"Minimum" when the table has a maximum.** In 2024-25 Q5(A), check the sign of $\frac{d^2y}{dx^2}$ and state which it really is.
+3. **Counting constants.** In $y_n = A\sin n\theta + \cos n\theta$ only **A** is arbitrary, so the result is a **first-order** difference equation.
+4. **Diagonal dominance.** Reorder the rows before Gauss-Seidel/Jacobi, and write the reordered system first.
+5. **Symmetry in Laplace grids.** Spot equal values, e.g. $u_1 = u_3$, to cut the unknowns, and state the symmetry.
+6. **Simpson/Weddle need the right number of strips.** Simpson 1/3 needs an even $n$, Simpson 3/8 needs $n$ divisible by 3, and Weddle needs $n = 6$ (or a multiple of 6).
+7. **Units of angles.** For sin x = 1/x and similar, put the calculator in **radians**.
 
 ### How to write numericals for full marks
 - Formula first, then a **table** of iterations, then **bold or boxed answer**.

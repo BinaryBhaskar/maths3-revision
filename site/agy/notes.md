@@ -32,7 +32,6 @@ About the "trick" questions
 Most of this professor's "new" questions are standard questions with one twist. Look for the twist before you start calculating: 
  The data is secretly exact. A table may be an exact polynomial, so the differences become 0. In 2025-26 Q5A the data is exactly y = x²(x−2)²/4. In 2025-26 Q6 the boundary values come from u = 2x − y. Spotting this saves 20 minutes and lets you check your answer. 
  The question asks for the wrong thing. 2024-25 Q5A asks for a "minimum", but the table has a maximum (Δ² < 0). Say so, then find the max. 
- A misprint. 2023-24 Q4(ii) prints −211 where −21 makes the data an exact cubic. Solve with the printed value, then add one line about the likely misprint. 
  Count the constants. y n = A sin nθ + cos nθ has only one arbitrary constant, so the difference equation is first order, not second. 
  Reorder before you iterate. A system that is "not diagonally dominant" often becomes dominant if you swap the equations. 
  Use symmetry in Laplace/Poisson grids to cut 9 unknowns down to 3 or 4. 
@@ -850,17 +849,15 @@ x = 1, y = 3, z = 5. Check: 1 + 3 + 5 = 9 ✓
 E⁻¹x³ = (x−1)³, and Δ²(x−1)³ = (x+1)³ − 2x³ + (x−1)³ = 6x (h = 1; in general 6h²x). 
  Q4 (ii) x = −1, 0, 1, 2, 3 and f = −211, 6, 15, 12, 3. Find y(2.65). 
 2.65 is near the end of the table, so use Newton backward with xₙ = 3 and p = (2.65 − 3)/1 = −0.35. 
-Spot the misprint 
-With f(−1) = −21 , the 4th difference is exactly 0 and the data is the cubic x³ − 9x² + 17x + 6. The printed −211 is almost certainly a typo. Solve with the printed value if you must, but write this note. 
  x y ∇ ∇² ∇³ ∇⁴ 
- −1 −21 
- 0 6 27 
- 1 15 9 −18 
- 2 12 −3 −12 6 
- 3 3 −9 −6 6 0 
- \[ y = 3 + (-0.35)(-9) + \frac{(-0.35)(0.65)}{2}(-6) + \frac{(-0.35)(0.65)(1.65)}{6}(6) = 3 + 3.15 + 0.6825 - 0.375375 \]
-y(2.65) = 6.4571 
-With −211 as printed: Δ⁴ = −190 and the extra term is \(\frac{(-0.35)(0.65)(1.65)(2.65)}{24}(-190) = +7.875\), giving 14.332. 
+ −1 −211 
+ 0 6 217 
+ 1 15 9 −208 
+ 2 12 −3 −12 196 
+ 3 3 −9 −6 6 −190 
+ \[ y = 3 + (-0.35)(-9) + \frac{(-0.35)(0.65)}{2}(-6) + \frac{(-0.35)(0.65)(1.65)}{6}(6) + \frac{(-0.35)(0.65)(1.65)(2.65)}{24}(-190) \]
+ \[ = 3 + 3.15 + 0.6825 - 0.3754 + 7.8751 \]
+y(2.65) ≈ 14.332 
  Q5 Solve u n+2 + u n+1 + u n = n² + n + 1. 
  CF: m² + m + 1 = 0, so m = (−1 ± i√3)/2 = cos(2π/3) ± i sin(2π/3), with r = 1. CF = c₁cos(2πn/3) + c₂sin(2πn/3). 
  PI: in factorial form, n² + n + 1 = n⁽²⁾ + 2n⁽¹⁾ + 1 (since n² = n⁽²⁾ + n⁽¹⁾). Put E = 1 + Δ: f(E) = (1+Δ)² + (1+Δ) + 1 = 3 + 3Δ + Δ². 
