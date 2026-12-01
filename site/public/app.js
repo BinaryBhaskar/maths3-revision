@@ -21,10 +21,16 @@ const SHORT = {
 // ───────── markdown + KaTeX ─────────
 const md = new marked.Marked({ gfm: true })
 md.use(markedKatex({ throwOnError: false, nonStandard: true }))
+// Display maths must sit on its own lines for marked-katex ("$$\n…\n$$"). Models often write
+// "$$\boxed{…" with the maths on the same line, or \[ … \]; normalise both, but leave code alone.
+const mathPre = (s) => s
+  .replace(/\\\[([\s\S]+?)\\\]/g, (_, m) => `\n$$\n${m.trim()}\n$$\n`)
+  .replace(/\$\$([\s\S]+?)\$\$/g, (all, m) => m.includes('\n') ? `\n\n$$\n${m.trim()}\n$$\n\n` : all)
+  .replace(/\\\(([\s\S]+?)\\\)/g, (_, m) => `$${m.trim()}$`)
+  .replace(/\n{3,}/g, '\n\n')
 const mdPre = (s) => s
   .replace(/\[([^\]\n]+)\]\(file:\/\/[^)\s]+\)/g, (_, t) => '`' + t.replace(/`/g, '') + '`')
-  .replace(/\\\[([\s\S]+?)\\\]/g, (_, m) => `\n$$\n${m.trim()}\n$$\n`)
-  .replace(/\\\(([\s\S]+?)\\\)/g, (_, m) => `$${m.trim()}$`)
+  .split(/(```[\s\S]*?(?:```|$)|`[^`\n]*`)/).map((part, i) => i % 2 ? part : mathPre(part)).join('')
 // ───────── syntax colours (C / Python) ─────────
 const KW = {
   c: new Set('if else for while do return break continue switch case default goto sizeof struct union enum typedef static const extern register volatile'.split(' ')),
