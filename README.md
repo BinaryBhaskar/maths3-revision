@@ -38,6 +38,8 @@ The site runs on Linux too: run `cd site && npm install && node server.mjs`.
 | Code | 18 Unit 1–3 programs in C and Python with syntax colours. Use Run, Practice from memory, and Check against the reference |
 | Notes | Notes for each topic, each with YouTube videos, its past-paper questions and worked solutions, and related programs. Also the 2-mark answers, the three solved papers and a formula sheet |
 
+**Search:** press `/` or `⌘K` from any tab to search the notes, formulas, programs, 2-mark answers and every solved past-paper question. Picking a result jumps straight to that section or question.
+
 Progress is saved in your browser and in `site/data/state.json`, which is not committed.
 
 ## Layout

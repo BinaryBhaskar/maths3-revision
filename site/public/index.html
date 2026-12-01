@@ -18,11 +18,18 @@
       <a class="brand" href="#dash">Maths<span>·III</span></a>
       <nav class="tabs" id="tabs" aria-label="Sections"></nav>
       <div class="top-right">
+        <button class="btn sm search-btn" id="search-btn" type="button" title="Search (/ or ⌘K)"><span aria-hidden="true">⌕</span> <span class="lbl">Search</span> <kbd>/</kbd></button>
         <span class="pill-count" id="top-count" title="Time left to the exam"></span>
         <button class="btn icon-btn ghost" id="theme-btn" type="button" title="Theme" aria-label="Toggle theme">◐</button>
       </div>
     </div>
   </header>
+
+  <dialog class="search" id="search" aria-label="Search the site">
+    <div class="search-box"><span class="s-ic" aria-hidden="true">⌕</span><input id="sq" type="search" placeholder="Search notes, formulas, programs, past papers…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="sres" aria-autocomplete="list"><kbd>esc</kbd></div>
+    <div class="search-meta"><span id="sres-count">Topics</span><span>↑↓ move · ↵ open · ⌘-click new tab</span></div>
+    <ul id="sres" role="listbox" aria-label="Results"></ul>
+  </dialog>
 
   <main id="view" tabindex="-1"></main>
 

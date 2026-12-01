@@ -493,6 +493,7 @@ function render() {
   main.innerHTML = html
   const at = nt?.at && document.getElementById(nt.at)
   if (at && at.tagName !== 'SECTION') at.scrollIntoView(); else if (key === lastKey) scrollTo(0, y); else scrollTo(0, 0)
+  if (v === 'notes') applyJump(at)
   lastView = v; lastKey = key
   tickTop()
 }
@@ -572,6 +573,8 @@ document.addEventListener('input', (e) => {
 })
 document.addEventListener('keydown', (e) => {
   const t = e.target, typing = t.matches?.('input, textarea, select, [contenteditable]')
+  if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); return }
+  if (!typing && e.key === '/' && !e.metaKey && !e.ctrlKey) { e.preventDefault(); openSearch(); return }
   if (t.id === 'editor') {
     if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); const s = t.selectionStart; t.setRangeText('    ', s, t.selectionEnd, 'end'); t.dispatchEvent(new Event('input', { bubbles: true })) }
     if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); doRun(cv.mode === 'practice') }
@@ -596,6 +599,141 @@ function paintEditor() {
 document.addEventListener('scroll', (e) => {
   if (e.target.id === 'editor') { const pre = $('#code-hl'); if (pre) { pre.scrollTop = e.target.scrollTop; pre.scrollLeft = e.target.scrollLeft } }
 }, true)
+
+// ───────── quick search ( / or ⌘K ) ─────────
+const snorm = (s) => String(s).toLowerCase().replace(/[^\p{L}\p{N}]/gu, ' ')
+const mdPlain = (s) => String(s).replace(/\$+([^$]*)\$+/g, ' $1 ').replace(/\\[a-zA-Z]+/g, ' ').replace(/[*_`{}]/g, '')
+let SIDX = null, sres = [], sAt = 0, pendingJump = null
+function htmlPlain(html) {
+  const d = new DOMParser().parseFromString(`<div>${html}</div>`, 'text/html').body.firstChild
+  d.querySelectorAll('.katex').forEach((k) => {
+    const m = k.querySelector('.katex-mathml'); m?.querySelector('annotation')?.remove()
+    const leaves = m ? [...m.querySelectorAll('mi,mn,mo,mtext')].map((x) => x.textContent.trim()).filter(Boolean) : []
+    k.replaceWith(` ${leaves.join(' ').replace(/([(\[{]) /g, '$1').replace(/ ([)\]},])/g, '$1')} `)
+  })
+  return d
+}
+const squash = (s) => s.replace(/\s+/g, ' ').trim()
+// extra words so symbol-heavy titles can be typed: "delta inverse", "rk4", "gs"
+const ALIAS = [[/Δ/, 'delta forward difference'], [/∇/, 'nabla backward difference'], [/[ΕE] ?(?:operator|=)|shift/i, 'shift operator E'], [/Runge/i, 'rk rk4'], [/Gauss-Seidel/i, 'gs'], [/Newton-Raphson/i, 'nr'], [/Regula/i, 'rf false position'], [/⁻¹|inverse/i, 'inverse'], [/Simpson/i, '1/3 3/8'], [/least squares/i, 'curve fitting lsm']]
+const alias = (t) => ' ' + ALIAS.filter(([re]) => re.test(t)).map(([, w]) => w).join(' ')
+function buildIndex() {
+  const E = []
+  const add = (kind, title, sub, text, href, jump) => E.push({ kind, title, sub, text: squash(text), href, jump, nt: snorm(title + alias(title)), nb: snorm(squash(text)) })
+  for (const t of TOPICS) if (t.unit) add('Topic', t.name, `Unit ${t.unit} · ${t.freq}`, `${SHORT[t.id] || ''} ${UNITS[t.unit]}`, `#notes/${t.id}`)
+  if (NOTES) {
+    for (const [pid, P] of Object.entries(NOTES.pages)) {
+      if (pid.startsWith('pyq-')) continue
+      const root = htmlPlain(P.html), label = TOPIC[pid] ? SHORT[pid] : pageShort(pid)
+      let cur = null
+      for (const el of root.children) {
+        if (el.tagName === 'H3' && el.id) {
+          cur = { title: squash(el.textContent.replace(/^[\d.★✎\s]+(?=\p{L})/u, '')), id: el.id, text: '' }
+          add('Notes', cur.title, label, '', `#notes/${el.id}`); cur.e = E[E.length - 1]
+        } else if (cur) { cur.e.text += ' ' + el.textContent }
+        else if (pid === 'start') { /* plan page: one entry */ }
+      }
+      if (pid === 'start') add('Notes', P.title, 'Start here', root.textContent, '#notes/start')
+    }
+    for (const e of E) if (e.kind === 'Notes') { e.text = squash(e.text); e.nb = snorm(e.text) }
+    for (const [pid, year] of [['pyq-2324', '2023-24'], ['pyq-2425', '2024-25'], ['pyq-2526', '2025-26']])
+      for (const [src, html] of Object.entries(NOTES.pyq[year] || {})) {
+        const t = htmlPlain(html).textContent, q = squash(t.replace(src, '')).slice(0, 110)
+        add('Solved paper', `${year} ${src}`, q, t, `#notes/${pid}`, src)
+      }
+  }
+  for (const p of PROGS || []) add('Program', p.title, `Code · Unit ${p.unit}`, `${p.hint || ''} ${p.pyq || ''} ${p.id.replace(/_/g, ' ')} program code c python`, `#code/${p.id}`)
+  for (const [tid, list] of Object.entries(PYQS)) for (const [src, q] of list)
+    if (NOTES && !pyqSolution(src)) add('Question', q, `${src} · ${SHORT[tid] || ''}`, '', `#notes/${tid}`)
+  for (const [, u, q, a] of CARDS) add('2-mark', mdPlain(q), `Unit ${u} · 2-mark answer`, mdPlain(a), `#notes/u${u}-2m`)
+  return E
+}
+const KIND_W = { Topic: 8, Program: 5, Notes: 4, '2-mark': 3, 'Solved paper': 2, Question: 2 }
+const tokRe = (t) => t.length < 2 ? new RegExp(`(?:^| )${t}(?= |$)`, 'g') : null
+function findTok(hay, t, from = 0) {
+  const re = tokRe(t); if (!re) return hay.indexOf(t, from)
+  re.lastIndex = from; const m = re.exec(hay); return m ? m.index + (m[0].length - t.length) : -1
+}
+function searchIdx(q) {
+  const toks = snorm(q).split(' ').filter(Boolean)
+  if (!toks.length) return SIDX.filter((e) => e.kind === 'Topic')
+  const phrase = toks.join(' '), out = []
+  for (const e of SIDX) {
+    let s = 0
+    for (const t of toks) {
+      const ti = findTok(e.nt, t)
+      if (ti >= 0) s += (ti === 0 || e.nt[ti - 1] === ' ') ? 14 : 8
+      else if (findTok(e.nb, t) >= 0) s += 1
+      else { s = -1; break }
+    }
+    if (s < 0) continue
+    if (toks.length > 1) { if (e.nt.includes(phrase)) s += 12; else if (e.nb.includes(phrase)) s += 5 }
+    out.push([s + KIND_W[e.kind], e])
+  }
+  return out.sort((a, b) => b[0] - a[0]).slice(0, 40).map((x) => x[1])
+}
+// wrap query words in <mark> (positions line up because snorm() keeps length)
+function hiText(s, toks) {
+  const n = snorm(s), on = new Array(s.length).fill(false)
+  for (const t of toks) { let i = 0; while ((i = findTok(n, t, i)) >= 0) { on.fill(true, i, i + t.length); i += t.length } }
+  let out = '', open = false
+  for (let i = 0; i < s.length; i++) { if (on[i] !== open) { out += on[i] ? '<mark>' : '</mark>'; open = on[i] } out += esc(s[i]) }
+  return out + (open ? '</mark>' : '')
+}
+function snippet(e, toks) {
+  if (!toks.length || !e.text) return ''
+  const ph = toks.length > 1 ? e.nb.indexOf(toks.join(' ')) : -1
+  let i = ph; if (i < 0) for (const t of toks) { const j = findTok(e.nb, t); if (j >= 0 && (i < 0 || j < i)) i = j }
+  if (i < 0) return ''
+  const a = Math.max(0, i - 50), b = Math.min(e.text.length, i + 110)
+  return (a ? '…' : '') + hiText(e.text.slice(a, b), toks) + (b < e.text.length ? '…' : '')
+}
+function paintSearch() {
+  const q = $('#sq').value, toks = snorm(q).split(' ').filter(Boolean)
+  sres = SIDX ? searchIdx(q) : []; sAt = Math.min(sAt, Math.max(0, sres.length - 1))
+  $('#sres').innerHTML = !SIDX ? '<li class="s-empty">Loading…</li>' : sres.length ? sres.map((e, i) =>
+    `<li role="option" id="sr-${i}" aria-selected="${i === sAt}"><a href="${e.href}" data-si="${i}" tabindex="-1">
+      <span class="s-kind k-${snorm(e.kind).replace(/ /g, '')}">${esc(e.kind)}</span>
+      <span class="s-main"><span class="s-title">${hiText(e.title, toks)}</span><span class="s-sub">${esc(e.sub)}</span>${snippet(e, toks) ? `<span class="s-snip">${snippet(e, toks)}</span>` : ''}</span></a></li>`).join('')
+    : `<li class="s-empty">Nothing for “${esc(q)}”. Try fewer words, or <button type="button" class="btn sm" data-act="s-ask">ask agy</button>.</li>`
+  $('#sq').setAttribute('aria-activedescendant', sres.length ? `sr-${sAt}` : '')
+  $('#sres-count').textContent = SIDX && toks.length ? `${sres.length}${sres.length === 40 ? '+' : ''} results` : 'Topics'
+}
+function moveSearch(d) {
+  if (!sres.length) return
+  sAt = (sAt + d + sres.length) % sres.length
+  $$('#sres [role=option]').forEach((li, i) => li.setAttribute('aria-selected', i === sAt))
+  $('#sq').setAttribute('aria-activedescendant', `sr-${sAt}`)
+  $(`#sr-${sAt}`)?.scrollIntoView({ block: 'nearest' })
+}
+async function openSearch() {
+  const dlg = $('#search'); if (dlg.open) { $('#sq').select(); return }
+  dlg.showModal(); $('#sq').select(); sAt = 0; paintSearch()
+  if (!SIDX) { await Promise.all([loadNotes(), loadProgs()]); SIDX = buildIndex(); paintSearch() }
+}
+function goSearch(i) {
+  const e = sres[i]; if (!e) return
+  $('#search').close(); pendingJump = e.jump || null
+  if (location.hash === e.href) render(); else location.hash = e.href
+}
+// after a render: jump to a solved-paper block by its label, and flash whatever we landed on
+function applyJump(at) {
+  let el = at
+  if (pendingJump) { el = $$('.notes .ex .src').find((s) => s.textContent.replace(/\s+/g, ' ').trim() === pendingJump)?.closest('.ex'); pendingJump = null; el?.scrollIntoView() }
+  if (el && el.tagName !== 'SECTION') { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash') }
+}
+$('#search-btn').addEventListener('click', openSearch)
+$('#sq').addEventListener('input', () => { sAt = 0; paintSearch(); $('#sres').scrollTop = 0 })
+$('#sq').addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowDown') { e.preventDefault(); moveSearch(1) }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); moveSearch(-1) }
+  else if (e.key === 'Enter') { e.preventDefault(); goSearch(sAt) }
+})
+$('#sres').addEventListener('click', (e) => {
+  const a = e.target.closest('a[data-si]'); if (a && !e.metaKey && !e.ctrlKey) { e.preventDefault(); goSearch(+a.dataset.si) }
+  if (e.target.closest('[data-act="s-ask"]')) { e.stopPropagation(); const q = $('#sq').value; $('#search').close(); askAgy(`Explain briefly, exam-style: ${q}`) }
+})
+$('#search').addEventListener('click', (e) => { if (e.target.id === 'search') $('#search').close() })
 
 // theme
 function applyTheme() {
