@@ -558,6 +558,7 @@ document.addEventListener('click', async (e) => {
     case 'chat-close': toggleDock(false); break
     case 'chat-full': $('#dock').classList.toggle('full'); break
     case 'chat-new': newThread(); break
+    case 'chat-del': deleteThread(); break
     case 'chat-stop': stopChat(); break
     case 'mic': micToggle(); break
     case 'qp': {
@@ -789,6 +790,22 @@ function newThread() {
   if (busy) return toast('Wait for the answer or press Stop')
   const t = { id: uid(), title: 'New chat', conversationId: null, msgs: [] }
   threads.unshift(t); curId = t.id; saveThreads(); renderThreads(); renderMsgs(); warm(); $('#prompt').focus()
+}
+function deleteThread() {
+  if (busy) return toast('Wait for the answer or press Stop')
+  const i = threads.findIndex((x) => x.id === curId); if (i < 0) return
+  const th = threads[i]
+  if (!th.msgs.length && threads.length === 1) return toast('Nothing to delete')
+  threads.splice(i, 1); warmed.delete(th.id); editing = -1
+  fetch('/api/chat/stop', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ threadId: th.id }) }).catch(() => {})
+  curId = threads[Math.min(i, threads.length - 1)]?.id ?? null
+  saveThreads(); renderThreads(); renderMsgs()
+  const filler = threads.length === 1 && !threads[0].msgs.length ? threads[0].id : null // made by curThread() when the last chat went
+  toast(`Deleted “${th.title.slice(0, 40)}”.`, { label: 'Undo', fn: () => {
+    if (threads.includes(th)) return
+    threads = threads.filter((x) => x.id !== filler || x.msgs.length)
+    threads.splice(Math.min(i, threads.length), 0, th); curId = th.id; saveThreads(); renderThreads(); renderMsgs(); toast('Chat restored')
+  } })
 }
 // ── edit / rewind / retry / fork ──
 // agy can't branch a live conversation, so a changed history starts a fresh agy conversation
