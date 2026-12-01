@@ -934,33 +934,84 @@ async function stopChat() {
   await fetch('/api/chat/stop', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ threadId: th.id }) }).catch(() => {})
   ctrl?.abort(); warmed.delete(th.id)
 }
-// ── voice to text (Web Speech API: Chrome, Edge, Safari) ──
+// ── voice to text ──
+// Two engines: on-device Whisper (server runs whisper.cpp; text appears when you stop) and
+// the browser's Web Speech API (live words; Chrome sends audio to Google). Toggle remembers the choice.
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition
-let rec = null
-function micStop() { try { rec?.stop() } catch {} }
+const voice = { local: false, browser: !!SR, mode: lsGet('m3.voice', 'local'), rec: null, mrec: null, busy: false, timer: 0 }
+const voiceMode = () => (voice.mode === 'local' && voice.local) || !voice.browser ? 'local' : 'browser'
+function paintMic(state) {
+  const btn = $('#mic-btn'), mb = $('#voice-mode'), m = voiceMode()
+  btn.hidden = !(voice.local || voice.browser); mb.hidden = !(voice.local && voice.browser)
+  mb.textContent = m === 'local' ? 'on-device' : 'browser'
+  mb.title = m === 'local' ? 'Voice: on-device Whisper (private, offline; text appears when you stop). Click for browser speech.' : 'Voice: browser speech (live words, needs internet). Click for on-device Whisper.'
+  btn.classList.toggle('rec', state === 'rec'); btn.classList.toggle('busy', state === 'busy')
+  btn.setAttribute('aria-pressed', String(state === 'rec'))
+  btn.title = state === 'rec' ? 'Listening… click to stop' : state === 'busy' ? 'Transcribing…' : `Speak your question (${m === 'local' ? 'on-device Whisper' : 'browser speech'})`
+}
+function insertSpoken(base, said) { const ta = $('#prompt'); ta.value = (base ? base + ' ' : '') + said; autosize(); ta.scrollTop = ta.scrollHeight }
+function micStop() { try { voice.rec?.stop() } catch {} try { if (voice.mrec?.state === 'recording') voice.mrec.stop() } catch {} }
 function micToggle() {
-  if (rec) return micStop()
-  const ta = $('#prompt'), btn = $('#mic-btn'), base = ta.value.replace(/\s+$/, '')
+  if (voice.busy) return
+  if (voice.rec || voice.mrec) return micStop()
+  voiceMode() === 'local' ? localStart() : browserStart()
+}
+function browserStart() {
+  const ta = $('#prompt'), base = ta.value.replace(/\s+$/, '')
   let finalText = ''
-  rec = new SR(); rec.lang = lsGet('m3.voiceLang', 'en-IN'); rec.continuous = true; rec.interimResults = true
+  const rec = voice.rec = new SR(); rec.lang = lsGet('m3.voiceLang', 'en-IN'); rec.continuous = true; rec.interimResults = true
   rec.onresult = (e) => {
     let interim = ''
-    for (let k = e.resultIndex; k < e.results.length; k++) {
-      const r = e.results[k]; if (r.isFinal) finalText += r[0].transcript; else interim += r[0].transcript
-    }
-    const said = (finalText + interim).replace(/\s+/g, ' ').trim()
-    ta.value = (base ? base + ' ' : '') + said; autosize(); ta.scrollTop = ta.scrollHeight
+    for (let k = e.resultIndex; k < e.results.length; k++) { const r = e.results[k]; if (r.isFinal) finalText += r[0].transcript; else interim += r[0].transcript }
+    insertSpoken(base, (finalText + interim).replace(/\s+/g, ' ').trim())
   }
   rec.onerror = (e) => {
     const msg = { 'not-allowed': 'Microphone blocked. Allow it in the address bar, then try again.', 'service-not-allowed': 'Microphone blocked. Allow it in the address bar, then try again.',
-      network: 'Voice typing needs an internet connection.', 'no-speech': 'Didn’t hear anything. Try again.', 'audio-capture': 'No microphone found.' }[e.error]
+      network: 'Browser speech needs internet. Switch to on-device.', 'no-speech': 'Didn’t hear anything. Try again.', 'audio-capture': 'No microphone found.' }[e.error]
     if (msg) toast(msg)
   }
-  rec.onend = () => { rec = null; btn.classList.remove('rec'); btn.setAttribute('aria-pressed', 'false'); btn.title = 'Speak your question (voice to text)'; ta.focus() }
-  try { rec.start() } catch { rec = null; return }
-  btn.classList.add('rec'); btn.setAttribute('aria-pressed', 'true'); btn.title = 'Listening… click to stop'
+  rec.onend = () => { voice.rec = null; paintMic('idle'); ta.focus() }
+  try { rec.start() } catch { voice.rec = null; return }
+  paintMic('rec')
 }
-if (SR) $('#mic-btn').hidden = false
+async function localStart() {
+  let stream
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } }) }
+  catch (e) { return toast(e.name === 'NotAllowedError' ? 'Microphone blocked. Allow it in the address bar, then try again.' : 'No microphone found.') }
+  const chunks = [], t0 = performance.now(), base = $('#prompt').value.replace(/\s+$/, '')
+  const mrec = voice.mrec = new MediaRecorder(stream)
+  mrec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data) }
+  mrec.onstop = async () => {
+    clearTimeout(voice.timer); stream.getTracks().forEach((t) => t.stop()); voice.mrec = null
+    if (performance.now() - t0 < 400) return paintMic('idle')
+    voice.busy = true; paintMic('busy')
+    try {
+      const wav = await toWav16k(new Blob(chunks, { type: mrec.mimeType }))
+      const r = await fetch('/api/stt', { method: 'POST', headers: { 'content-type': 'audio/wav' }, body: wav })
+      const j = await r.json().catch(() => ({}))
+      if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`)
+      if (j.text) insertSpoken(base, j.text); else toast('Didn’t catch anything. Try again.')
+    } catch (e) { toast(`Voice failed: ${e.message}`) }
+    finally { voice.busy = false; paintMic('idle'); $('#prompt').focus() }
+  }
+  mrec.start(); paintMic('rec')
+  voice.timer = setTimeout(micStop, 120_000)
+}
+// decode whatever MediaRecorder produced (webm/opus, mp4) → 16 kHz mono 16-bit WAV for whisper.cpp
+async function toWav16k(blob) {
+  const ac = new AudioContext(), src = await ac.decodeAudioData(await blob.arrayBuffer()); ac.close()
+  const off = new OfflineAudioContext(1, Math.max(1, Math.ceil(src.duration * 16000)), 16000), node = off.createBufferSource()
+  node.buffer = src; node.connect(off.destination); node.start()
+  const pcm = (await off.startRendering()).getChannelData(0), out = new DataView(new ArrayBuffer(44 + pcm.length * 2))
+  const str = (o, t) => [...t].forEach((c, k) => out.setUint8(o + k, c.charCodeAt(0)))
+  str(0, 'RIFF'); out.setUint32(4, 36 + pcm.length * 2, true); str(8, 'WAVEfmt '); out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true)
+  out.setUint32(24, 16000, true); out.setUint32(28, 32000, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true); str(36, 'data'); out.setUint32(40, pcm.length * 2, true)
+  for (let k = 0; k < pcm.length; k++) out.setInt16(44 + k * 2, Math.max(-1, Math.min(1, pcm[k])) * 0x7fff, true)
+  return new Blob([out], { type: 'audio/wav' })
+}
+$('#voice-mode').addEventListener('click', () => { if (voice.rec || voice.mrec || voice.busy) return; voice.mode = voiceMode() === 'local' ? 'browser' : 'local'; lsSet('m3.voice', voice.mode); paintMic('idle'); toast(voice.mode === 'local' ? 'Voice: on-device Whisper' : 'Voice: browser speech (needs internet)') })
+paintMic('idle')
+fetch('/api/stt').then((r) => r.json()).then((j) => { voice.local = !!j.ok; paintMic('idle') }).catch(() => {})
 async function loadModels() {
   try {
     const { models } = await (await fetch('/api/models')).json()

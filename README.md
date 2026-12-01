@@ -22,6 +22,7 @@ Optional extras:
 |---|---|
 | Running C in the Code tab | `xcode-select --install` (gives you `clang`) |
 | Running Python in the Code tab | `python3` (included with the Xcode tools above) |
+| On-device voice typing | `brew install whisper-cpp` plus a Whisper model, e.g. `mkdir -p site/models && curl -L -o site/models/ggml-small.en.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.en.bin`. The server also finds models in `~/.cache/whisper`, other apps' `Application Support/*/whisper` folders, or `WHISPER_MODEL=/path/to/ggml-*.bin`. |
 | The **Ask agy** chat tutor | The `agy` CLI on your PATH, signed in. Without it, everything except the chat still works. |
 
 The site runs on Linux too: run `cd site && npm install && node server.mjs`.
@@ -40,7 +41,7 @@ The site runs on Linux too: run `cd site && npm install && node server.mjs`.
 
 **Search:** press `/` or `⌘K` from any tab to search the notes, formulas, programs, 2-mark answers and every solved past-paper question. Picking a result jumps straight to that section or question.
 
-**Chat:** hover a message to **Edit**, **Rewind** or **Fork** it (with Undo), or press **retry** / **fork** under an answer. The 🎤 button types what you say (Chrome, Edge or Safari; it uses the browser's speech service, so it needs internet).
+**Chat:** hover a message to **Edit**, **Rewind** or **Fork** it (with Undo), or press **retry** / **fork** under an answer. The 🎤 button types what you say. The small toggle next to it switches between **on-device** (Whisper, private and offline; the text appears when you stop) and **browser** (live words as you speak; Chrome, Edge or Safari, needs internet).
 
 Progress is saved in your browser and in `site/data/state.json`, which is not committed.
 

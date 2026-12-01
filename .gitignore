@@ -5,3 +5,4 @@ site/data/
 .DS_Store
 # old single-file notes, replaced by site/public/notes.json
 /notes.html
+site/models/

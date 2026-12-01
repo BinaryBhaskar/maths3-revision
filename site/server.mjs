@@ -3,9 +3,9 @@
 // turns skip startup and hit the prompt cache. Idle processes are killed after IDLE_MS.
 import { spawn } from 'node:child_process'
 import { createServer } from 'node:http'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync, createReadStream } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { extname, join, normalize } from 'node:path'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync, createReadStream } from 'node:fs'
+import { homedir, tmpdir } from 'node:os'
+import { basename, delimiter, extname, join, normalize } from 'node:path'
 import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
 
@@ -151,6 +151,47 @@ async function runCode(lang, code, stdin) {
   } finally { rmSync(dir, { recursive: true, force: true }) }
 }
 
+// ───── on-device speech to text (whisper.cpp) ─────
+// Uses `whisper-cli` (brew install whisper-cpp) and the first ggml model found:
+// $WHISPER_MODEL, site/models/, ~/.cache/whisper/, ~/Library/Application Support/*/whisper/ (e.g. Recordly), Homebrew's share dir.
+const which = (cmd) => [...(process.env.PATH || '').split(delimiter), '/opt/homebrew/bin', '/usr/local/bin']
+  .map((d) => join(d, cmd)).find((f) => existsSync(f)) ?? null
+function findWhisperModel() {
+  const env = process.env.WHISPER_MODEL
+  if (env && existsSync(env)) return env
+  const AS = join(homedir(), 'Library', 'Application Support')
+  const dirs = [join(ROOT, 'models'), join(homedir(), '.cache', 'whisper'), '/opt/homebrew/share/whisper-cpp', '/usr/local/share/whisper-cpp']
+  try { for (const app of readdirSync(AS)) dirs.push(join(AS, app, 'whisper'), join(AS, app, 'models')) } catch {}
+  const rank = (f) => ['large-v3-turbo', 'large', 'medium', 'small', 'base', 'tiny'].findIndex((k) => f.includes(k)) >>> 0
+  for (const d of dirs) {
+    let files; try { files = readdirSync(d).filter((f) => /^ggml-.+\.bin$/.test(f) && !/silero|vad/.test(f)) } catch { continue }
+    files = files.filter((f) => statSync(join(d, f)).size > 3e7).sort((a, b) => rank(a) - rank(b))
+    if (files.length) return join(d, files[0])
+  }
+  return null
+}
+let stt
+const sttInfo = () => (stt ??= { cli: which('whisper-cli'), model: findWhisperModel() })
+// biases spelling of subject words
+const STT_PROMPT = 'Numerical methods: Liebmann, Gauss-Seidel, Gauss-Jordan, Jacobi, Runge-Kutta, RK4, Newton-Raphson, regula falsi, bisection, Simpson 1/3, Simpson 3/8, trapezoidal, Weddle, Lagrange, Newton forward and backward difference, Stirling, Bessel, Laplace, Poisson, Crank-Nicolson, Bender-Schmidt, Taylor series, Euler, Milne, Adams, least squares.'
+async function transcribe(buf) {
+  const { cli, model } = sttInfo()
+  if (!cli || !model) return { error: 'On-device speech is not set up (needs whisper-cli and a ggml model).' }
+  const dir = mkdtempSync(join(tmpdir(), 'm3stt-'))
+  try {
+    writeFileSync(join(dir, 'a.wav'), buf)
+    const r = await exec(cli, ['-m', model, '-l', 'en', '-nt', '-np', '-t', '4', '--prompt', STT_PROMPT, '-f', join(dir, 'a.wav')], { timeout: 90_000 })
+    if (r.code !== 0) return { error: `whisper failed: ${r.err.trim().split('\n').pop()}` }
+    const text = r.out.replace(/\[(BLANK_AUDIO|MUSIC|NOISE|SILENCE)[^\]]*\]|\((?:silence|music|noise)[^)]*\)/gi, '').replace(/\s+/g, ' ').trim()
+    return { text }
+  } finally { rmSync(dir, { recursive: true, force: true }) }
+}
+const readRaw = (req, max = 30e6) => new Promise((resolve, reject) => {
+  const chunks = []; let n = 0
+  req.on('data', (c) => { n += c.length; if (n > max) { reject(new Error('too large')); req.destroy() } else chunks.push(c) })
+  req.on('end', () => resolve(Buffer.concat(chunks)))
+})
+
 // ───── http ─────
 const readBody = (req, max = 2e6) => new Promise((resolve, reject) => {
   let body = ''
@@ -192,6 +233,11 @@ createServer(async (req, res) => {
       const { threadId, conversationId, model } = await readBody(req)
       if (typeof threadId === 'string' && !sessions.has(threadId)) startAgy(threadId, model || '', conversationId || undefined)
       return json(res, 200, { ok: true })
+    }
+    if (p === '/api/stt' && req.method === 'GET') { const { cli, model } = sttInfo(); return json(res, 200, { ok: !!(cli && model), model: model ? basename(model) : null }) }
+    if (p === '/api/stt' && req.method === 'POST') {
+      const r = await transcribe(await readRaw(req))
+      return json(res, r.error ? 500 : 200, r)
     }
     if (p === '/api/models') return json(res, 200, { models: await listModels() })
     if (p === '/api/code') {
