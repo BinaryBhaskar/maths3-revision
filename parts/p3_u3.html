@@ -1,0 +1,164 @@
+
+<!-- ======================= UNIT 3 ======================= -->
+<section class="view" id="u3">
+  <div class="view-head">
+    <div class="eyebrow">Unit III</div>
+    <h2>Finite Differences &amp; Interpolation</h2>
+    <ul class="toc">
+      <li><a href="#u3-ops">3.1 Operators</a></li>
+      <li><a href="#u3-rel">3.2 Relations between operators</a></li>
+      <li><a href="#u3-fact">3.3 Factorial polynomials</a></li>
+      <li><a href="#u3-zero">3.4 Differences of zero</a></li>
+      <li><a href="#u3-miss">3.5 Missing terms</a></li>
+      <li><a href="#u3-newton">3.6 Newton forward/backward</a></li>
+      <li><a href="#u3-lag">3.7 Lagrange</a></li>
+      <li><a href="#u3-inv">3.8 Inverse interpolation</a></li>
+      <li><a href="#u3-dd">3.9 Divided differences</a></li>
+      <li><a href="#u3-2m">2-mark answers</a></li>
+    </ul>
+  </div>
+
+  <h3 id="u3-ops"><span class="num">3.1</span>The finite difference operators</h3>
+  <p>Data at equally spaced points: \(x_0,\ x_1 = x_0 + h,\ \ldots\) with \(y_r = f(x_r)\).</p>
+  <div class="tbl"><table>
+  <tr><th class="l">Operator</th><th class="l">Name</th><th class="l">Definition</th></tr>
+  <tr><td class="l">Δ</td><td class="l">forward difference</td><td class="l">Δf(x) = f(x+h) − f(x); Δy<sub>0</sub> = y<sub>1</sub> − y<sub>0</sub></td></tr>
+  <tr><td class="l">∇</td><td class="l">backward difference</td><td class="l">∇f(x) = f(x) − f(x−h); ∇y<sub>1</sub> = y<sub>1</sub> − y<sub>0</sub></td></tr>
+  <tr><td class="l">E</td><td class="l">shift</td><td class="l">Ef(x) = f(x+h); E<sup>n</sup>f(x) = f(x+nh)</td></tr>
+  <tr><td class="l">δ</td><td class="l">central difference</td><td class="l">δf(x) = f(x+h/2) − f(x−h/2)</td></tr>
+  <tr><td class="l">μ</td><td class="l">averaging (mean)</td><td class="l">μf(x) = ½[f(x+h/2) + f(x−h/2)]</td></tr>
+  <tr><td class="l">D</td><td class="l">differential</td><td class="l">Df(x) = f′(x)</td></tr>
+  </table></div>
+  <p>Higher differences: \(\Delta^2 y_0 = \Delta y_1 - \Delta y_0 = y_2 - 2y_1 + y_0\), \(\Delta^3 y_0 = y_3 - 3y_2 + 3y_1 - y_0\). The signs follow the binomial coefficients with alternating signs.</p>
+  <div class="box formula"><div class="tag">Key fact</div><p>The n-th difference of a polynomial of degree n is <strong>constant</strong> (\(= a_0\,n!\,h^n\)), and all higher differences are <strong>zero</strong>. So if a table's Δ³ column is constant, the data is a cubic.</p></div>
+
+  <h3 id="u3-rel"><span class="num">3.2</span>Relations between the operators</h3>
+  <div class="box formula"><div class="tag">Memorise this block</div>
+  \[ \Delta = E - 1,\qquad \nabla = 1 - E^{-1},\qquad \delta = E^{1/2} - E^{-1/2},\qquad \mu = \tfrac12\left(E^{1/2} + E^{-1/2}\right) \]
+  \[ E = e^{hD} \;\Rightarrow\; hD = \log E = \log(1 + \Delta) = -\log(1 - \nabla) \]
+  \[ D = \frac1h\left(\Delta - \frac{\Delta^2}{2} + \frac{\Delta^3}{3} - \cdots\right) = \frac1h\left(\nabla + \frac{\nabla^2}{2} + \frac{\nabla^3}{3} + \cdots\right) \]
+  \[ \nabla = \Delta E^{-1} = E^{-1}\Delta,\qquad \delta = \Delta E^{-1/2} = \nabla E^{1/2},\qquad \mu^2 = 1 + \tfrac14\delta^2 \]
+  \[ (1 + \Delta)(1 - \nabla) = 1,\qquad \Delta - \nabla = \Delta\nabla = \delta^2 \]</div>
+  <p><strong>Why \(E = e^{hD}\):</strong> by Taylor, \(Ef(x) = f(x+h) = f + hf' + \tfrac{h^2}{2!}f'' + \cdots = \left(1 + hD + \tfrac{(hD)^2}{2!} + \cdots\right)f = e^{hD}f\).</p>
+
+  <div class="ex"><div class="q"><span class="src">2023-24 · Q1(v)</span>Prove that \(E\Delta = \Delta E\).</div>
+  <div class="s">
+  \[ E\Delta f(x) = E[f(x+h) - f(x)] = f(x+2h) - f(x+h) \]
+  \[ \Delta E f(x) = \Delta f(x+h) = f(x+2h) - f(x+h) \]
+  <p>The results are equal for every f, so <span class="ans">EΔ = ΔE</span>. (Or: \(\Delta = E - 1\), and E commutes with \(E - 1\).)</p></div></div>
+  <div class="ex"><div class="q"><span class="src">2024-25 · Q1(F)</span>Prove \(\Delta \log f(x) = \log\left[1 + \dfrac{\Delta f(x)}{f(x)}\right]\).</div>
+  <div class="s">
+  \[ \Delta\log f(x) = \log f(x+h) - \log f(x) = \log\frac{f(x+h)}{f(x)} = \log\frac{f(x) + \Delta f(x)}{f(x)} = \log\left[1 + \frac{\Delta f(x)}{f(x)}\right] \]
+  <p class="small">The key step: \(f(x+h) = Ef(x) = (1+\Delta)f(x) = f(x) + \Delta f(x)\).</p></div></div>
+  <div class="ex"><div class="q"><span class="src">2023-24 · Q4(i)</span>Evaluate \(\left(\dfrac{\Delta^2}{E}\right)x^3\) (h = 1).</div>
+  <div class="s">
+  <p>\(E^{-1}x^3 = (x-1)^3\), so we need \(\Delta^2 (x-1)^3\). For \(g(x) = (x-1)^3\): \(\Delta^2 g(x) = g(x+2) - 2g(x+1) + g(x) = (x+1)^3 - 2x^3 + (x-1)^3 = 6x\).</p>
+  <p class="ans">(Δ²/E) x³ = 6x  (with general step h: 6h²x)</p></div></div>
+  <div class="ex"><div class="q"><span class="src">2025-26 · Q1(F)</span>Express D in terms of Δ and ∇.</div>
+  <div class="s">\(E = e^{hD}\), so \(hD = \log E\). With \(E = 1 + \Delta\): \(D = \frac1h\log(1+\Delta) = \frac1h\left(\Delta - \frac{\Delta^2}{2} + \frac{\Delta^3}{3} - \cdots\right)\). With \(E = (1-\nabla)^{-1}\): \(D = -\frac1h\log(1-\nabla) = \frac1h\left(\nabla + \frac{\nabla^2}{2} + \frac{\nabla^3}{3} + \cdots\right)\).</div></div>
+
+  <h3 id="u3-fact"><span class="num">3.3</span>Factorial polynomials</h3>
+  <p>\(x^{(n)} = x(x-h)(x-2h)\cdots(x-(n-1)h)\). With h = 1: \(x^{(1)} = x\), \(x^{(2)} = x(x-1)\), \(x^{(3)} = x(x-1)(x-2)\).</p>
+  <div class="box formula"><div class="tag">Why we use it</div><p>\(\Delta x^{(n)} = n\,h\,x^{(n-1)}\). It behaves exactly like \(\frac{d}{dx}x^n = nx^{n-1}\). So to find differences of a polynomial, convert it to factorial form, then "differentiate".</p></div>
+  <h4>Conversion by synthetic division (h = 1)</h4>
+  <p>Divide the polynomial by x, then the quotient by (x − 1), then that quotient by (x − 2), and so on. The remainders, read from the bottom up, are the coefficients.</p>
+  <div class="ex"><div class="q"><span class="src">Example</span>Express \(2x^3 - 3x^2 + 3x - 10\) in factorial form, and find \(\Delta\) and \(\Delta^2\).</div>
+  <div class="s">
+  <div class="tbl"><table><tr><th class="l">divide by</th><th>2</th><th>−3</th><th>3</th><th>−10</th></tr>
+  <tr><td class="l">x − 0</td><td>2</td><td>−3</td><td>3</td><td class="l">rem −10</td></tr>
+  <tr><td class="l">x − 1</td><td>2</td><td>−1</td><td class="l">rem 2</td><td></td></tr>
+  <tr><td class="l">x − 2</td><td>2</td><td class="l">rem 3</td><td></td><td></td></tr>
+  <tr><td class="l">last</td><td class="l">2</td><td></td><td></td><td></td></tr></table></div>
+  <p class="small">Row 2: bring down 2; 2·1 + (−3) = −1; −1·1 + 3 = 2 (remainder). Row 3: bring down 2; 2·2 + (−1) = 3 (remainder).</p>
+  <p class="ans">2x³ − 3x² + 3x − 10 = 2x⁽³⁾ + 3x⁽²⁾ + 2x⁽¹⁾ − 10</p>
+  <p>So \(\Delta f = 6x^{(2)} + 6x^{(1)} + 2 = 6x^2 + 2\) and \(\Delta^2 f = 12x^{(1)} + 6 = 12x + 6\). Also \(\Delta^3 f = 12\) (= 2·3!).</p></div></div>
+  <div class="box trick"><div class="tag">Trick: shortcut for degree 2</div><p>\(x^2 = x^{(2)} + x^{(1)}\) and \(x^3 = x^{(3)} + 3x^{(2)} + x^{(1)}\). For quick conversions, just substitute these.</p></div>
+
+  <h3 id="u3-zero"><span class="num">3.4</span>Differences of zero</h3>
+  <p>\(\Delta^n 0^r\) means \(\Delta^n x^r\) evaluated at \(x = 0\) (h = 1). Since \(\Delta^n = (E-1)^n\):</p>
+  \[ \Delta^n 0^r = \sum_{k=0}^{n}(-1)^k\binom nk (n-k)^r = n^r - \binom n1(n-1)^r + \binom n2(n-2)^r - \cdots \]
+  <p>Facts: \(\Delta^n 0^r = 0\) if \(r \lt n\); \(\Delta^n 0^n = n!\). Example: \(\Delta^2 0^3 = 2^3 - 2\cdot1^3 + 0 = 6\).</p>
+  <p>The proof of \(\Delta^n 0^r = n\left[\Delta^{n-1}0^{r-1} + \Delta^n 0^{r-1}\right]\) (2024-25 Q4B) is in <a href="#pyq-2425">Past papers</a>.</p>
+
+  <h3 id="u3-miss"><span class="num">3.5</span>Finding missing terms</h3>
+  <p>If n values are given (one is missing), assume the data is a polynomial of degree n − 1. Then \(\Delta^{n} y_0 = 0\), i.e. \((E-1)^n y_0 = 0\). Expand it and solve for the missing value.</p>
+  <div class="ex"><div class="q"><span class="src">2023-24 · Q1(vi)</span>\(y_0 = 2,\ y_2 = 4\). Find \(y_1\).</div>
+  <div class="s">Two known values, so assume a straight line: \(\Delta^2 y_0 = 0\), i.e. \(y_2 - 2y_1 + y_0 = 0\). Then \(4 - 2y_1 + 2 = 0\), so <span class="ans">y₁ = 3</span>.</div></div>
+  <div class="ex"><div class="q"><span class="src">Example</span>Find the missing term: x = 0, 1, 2, 3, 4 and y = 1, 3, 9, ?, 81.</div>
+  <div class="s">Four values are known, so take \(\Delta^4 y_0 = 0\): \(y_4 - 4y_3 + 6y_2 - 4y_1 + y_0 = 0\). Then \(81 - 4y_3 + 54 - 12 + 1 = 0\), so <span class="ans">y₃ = 31</span>. (Not 27! The method assumes a cubic, not 3ˣ.)</div></div>
+
+  <h3 id="u3-newton"><span class="num">3.6</span>Newton's forward and backward interpolation</h3>
+  <div class="box formula"><div class="tag">Newton forward (near the START of the table)</div>
+  \[ y = y_0 + p\Delta y_0 + \frac{p(p-1)}{2!}\Delta^2y_0 + \frac{p(p-1)(p-2)}{3!}\Delta^3y_0 + \cdots,\qquad p = \frac{x - x_0}{h} \]</div>
+  <div class="box formula"><div class="tag">Newton backward (near the END of the table)</div>
+  \[ y = y_n + p\nabla y_n + \frac{p(p+1)}{2!}\nabla^2y_n + \frac{p(p+1)(p+2)}{3!}\nabla^3y_n + \cdots,\qquad p = \frac{x - x_n}{h}\ (\text{negative}) \]
+  <p class="small">The ∇ values are the <strong>last</strong> entries on the bottom diagonal of the same difference table.</p></div>
+  <p><strong>Error term</strong> (forward): \(R = \dfrac{p(p-1)\cdots(p-n)}{(n+1)!}\,h^{n+1}f^{(n+1)}(\xi)\), which is approximately the next unused term.</p>
+  <div class="box trick"><div class="tag">Trick: which formula and which x₀?</div><p>The x₀ you choose does not have to be the first table entry. For sin 52° with data at 45, 50, 55, 60, take x₀ = 45, so p = 1.4. You can also take x₀ = 50 (p = 0.4), but then you must use the differences starting at 50, i.e. the second row of the table. A common mistake is to use p = 0.4 with the differences from 45, which gives a wrong answer.</p></div>
+  <div class="ex"><div class="q"><span class="src">Example (both formulas)</span>Population (in thousands): 1891: 46, 1901: 66, 1911: 81, 1921: 93, 1931: 101. Estimate it for 1895 and 1925.</div>
+  <div class="s">
+  <div class="tbl"><table><tr><th>x</th><th>y</th><th>Δ</th><th>Δ²</th><th>Δ³</th><th>Δ⁴</th></tr>
+  <tr><td>1891</td><td>46</td><td>20</td><td>−5</td><td>2</td><td>−3</td></tr>
+  <tr><td>1901</td><td>66</td><td>15</td><td>−3</td><td>−1</td><td></td></tr>
+  <tr><td>1911</td><td>81</td><td>12</td><td>−4</td><td></td><td></td></tr>
+  <tr><td>1921</td><td>93</td><td>8</td><td></td><td></td><td></td></tr>
+  <tr><td>1931</td><td>101</td><td></td><td></td><td></td><td></td></tr></table></div>
+  <p><strong>1895 (forward):</strong> p = (1895 − 1891)/10 = 0.4.</p>
+  \[ y = 46 + 0.4(20) + \tfrac{0.4(-0.6)}{2}(-5) + \tfrac{0.4(-0.6)(-1.6)}{6}(2) + \tfrac{0.4(-0.6)(-1.6)(-2.6)}{24}(-3) = 54.8528 \]
+  <p><strong>1925 (backward):</strong> p = (1925 − 1931)/10 = −0.6. The bottom diagonal is ∇ = 8, ∇² = −4, ∇³ = −1, ∇⁴ = −3.</p>
+  \[ y = 101 + (-0.6)(8) + \tfrac{(-0.6)(0.4)}{2}(-4) + \tfrac{(-0.6)(0.4)(1.4)}{6}(-1) + \tfrac{(-0.6)(0.4)(1.4)(2.4)}{24}(-3) = 96.8368 \]
+  <p class="ans">1895: 54.85 thousand; 1925: 96.84 thousand</p></div></div>
+
+  <h3 id="u3-lag"><span class="num">3.7</span>Lagrange's interpolation (unequal spacing)</h3>
+  <div class="box formula"><div class="tag">Formula</div>
+  \[ y = \frac{(x-x_1)(x-x_2)\cdots(x-x_n)}{(x_0-x_1)(x_0-x_2)\cdots(x_0-x_n)}y_0 + \frac{(x-x_0)(x-x_2)\cdots(x-x_n)}{(x_1-x_0)(x_1-x_2)\cdots(x_1-x_n)}y_1 + \cdots \]
+  <p class="small">For the term with \(y_i\): the numerator leaves out \((x - x_i)\), and the denominator is the same product with x replaced by \(x_i\).</p></div>
+  <h4>Deduction from Newton's divided-difference formula (asked in 2025-26 Q4B)</h4>
+  <p>Let the interpolating polynomial of degree n be \(f(x) = \sum_{i=0}^{n} A_i\prod_{j\ne i}(x - x_j)\). Put \(x = x_0\): every term except the first vanishes, so \(y_0 = A_0\prod_{j\ne0}(x_0 - x_j)\), giving \(A_0 = y_0/\prod_{j\ne0}(x_0-x_j)\). In the same way, \(A_i = y_i/\prod_{j\ne i}(x_i - x_j)\). Substituting the \(A_i\) back gives Lagrange's formula.</p>
+  <p>The PYQs (2024-25 Q7A and 2025-26 Q4B) are fully solved in <a href="#pyq">Past papers</a>.</p>
+  <div class="box trick"><div class="tag">Trick: check the polynomial</div><p>If asked for "the polynomial", expand it and then check it at one data point. In 2024-25 Q7A, \(x^3 - 7x^2 + 18x - 12\) at x = 1 gives 1 − 7 + 18 − 12 = 0 ✓.</p></div>
+
+  <h3 id="u3-inv"><span class="num">3.8</span>Inverse interpolation</h3>
+  <p>Given y, find x. Swap the roles: treat y as the independent variable and use Lagrange with x and y interchanged:</p>
+  \[ x = \sum_i \frac{\prod_{j\ne i}(y - y_j)}{\prod_{j\ne i}(y_i - y_j)}\,x_i \]
+  <div class="ex"><div class="q"><span class="src">Example</span>x = 30, 34, 38, 42 and y = −30, −13, 3, 18. Find x when y = 0.</div>
+  <div class="s">
+  \[ x = \frac{(13)(-3)(-18)}{(-17)(-33)(-48)}30 + \frac{(30)(-3)(-18)}{(17)(-16)(-31)}34 + \frac{(30)(13)(-18)}{(33)(16)(-15)}38 + \frac{(30)(13)(-3)}{(48)(31)(15)}42 \]
+  <p>= −0.7821 + 6.5323 + 33.6818 − 2.2016 = <span class="ans">37.2304</span></p></div></div>
+
+  <h3 id="u3-dd"><span class="num">3.9</span>Divided differences and Newton's general formula</h3>
+  \[ f(x_0, x_1) = \frac{f(x_1) - f(x_0)}{x_1 - x_0},\qquad f(x_0, x_1, x_2) = \frac{f(x_1, x_2) - f(x_0, x_1)}{x_2 - x_0}, \ldots \]
+  <div class="box formula"><div class="tag">Newton's divided difference formula</div>
+  \[ f(x) = f(x_0) + (x - x_0)f(x_0, x_1) + (x-x_0)(x-x_1)f(x_0,x_1,x_2) + (x-x_0)(x-x_1)(x-x_2)f(x_0,\ldots,x_3) + \cdots \]</div>
+  <h4>Properties (2024-25 Q1E asks for two)</h4>
+  <ol>
+    <li><strong>Symmetric:</strong> the value does not depend on the order of the arguments: \(f(x_0, x_1) = f(x_1, x_0)\), and \(f(x_0, x_1, x_2) = f(x_2, x_0, x_1)\), etc.</li>
+    <li><strong>Linear:</strong> the divided difference of \(af + bg\) is \(a\cdot(\text{dd of } f) + b\cdot(\text{dd of } g)\).</li>
+    <li>The n-th divided differences of a polynomial of degree n are <strong>constant</strong>.</li>
+    <li>Symmetric form: \(f(x_0, x_1) = \dfrac{f(x_0)}{x_0 - x_1} + \dfrac{f(x_1)}{x_1 - x_0}\).</li>
+  </ol>
+  <div class="ex"><div class="q"><span class="src">Example</span>x = 4, 5, 7, 10, 11, 13 and f = 48, 100, 294, 900, 1210, 2028. Find f(8).</div>
+  <div class="s">
+  <div class="tbl"><table><tr><th>x</th><th>f</th><th>1st</th><th>2nd</th><th>3rd</th><th>4th</th></tr>
+  <tr><td>4</td><td>48</td><td>52</td><td>15</td><td>1</td><td>0</td></tr>
+  <tr><td>5</td><td>100</td><td>97</td><td>21</td><td>1</td><td>0</td></tr>
+  <tr><td>7</td><td>294</td><td>202</td><td>27</td><td>1</td><td></td></tr>
+  <tr><td>10</td><td>900</td><td>310</td><td>33</td><td></td><td></td></tr>
+  <tr><td>11</td><td>1210</td><td>409</td><td></td><td></td><td></td></tr>
+  <tr><td>13</td><td>2028</td><td></td><td></td><td></td><td></td></tr></table></div>
+  <p class="small">For example, 2nd: (97 − 52)/(7 − 4) = 15; 3rd: (21 − 15)/(10 − 4) = 1.</p>
+  \[ f(8) = 48 + (4)(52) + (4)(3)(15) + (4)(3)(1)(1) = 48 + 208 + 180 + 12 = 448 \]
+  <p class="ans">f(8) = 448 (the data is x³ − x², and 512 − 64 = 448 ✓)</p></div></div>
+  <div class="box trick"><div class="tag">Trick: divided differences of 1/x and 1/x²</div>
+  <p>For \(f = 1/x\): \(f(a,b) = \dfrac{1/b - 1/a}{b - a} = -\dfrac{1}{ab}\), and \(f(a,b,c) = \dfrac{1}{abc}\). In general \(f(x_0,\ldots,x_n) = \dfrac{(-1)^n}{x_0x_1\cdots x_n}\).</p>
+  <p>For \(f = 1/x^2\) (2025-26 Q7B, where the "+1" disappears because differences of a constant are 0): see <a href="#pyq-2526">Past papers</a>.</p></div>
+  <p>Fully solved PYQ: slope from unequally spaced points (2023-24 Q7(ii)), in <a href="#pyq-2324">Past papers</a>.</p>
+
+  <h3 id="u3-2m"><span class="num">✎</span>Ready-made 2-mark answers</h3>
+  <div class="box exam"><div class="tag">Write these as they are</div>
+  <p><strong>Uses of interpolating polynomials</strong> (2025-26 Q1E): (1) estimating values of a function between tabulated points (e.g. from log/trig tables, census data); (2) numerical differentiation and integration: Simpson, Trapezoidal and the derivative formulas are obtained by differentiating or integrating interpolating polynomials; (3) inverse interpolation, i.e. finding x for a given y, such as roots of tabulated functions.</p>
+  <p><strong>Why Lagrange instead of Newton:</strong> Lagrange works for unequally spaced x. Newton forward/backward needs equal spacing. Lagrange's disadvantage is that adding one more point means recomputing every term.</p>
+  <p><strong>Two properties of divided differences:</strong> they are symmetric in their arguments, and the n-th divided differences of an n-th degree polynomial are constant.</p>
+  </div>
+  <div class="pager"><a href="#u2">← Unit 2</a><a href="#u4">Unit 4 →</a></div>
+</section>

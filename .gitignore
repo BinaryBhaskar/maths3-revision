@@ -1,0 +1,7 @@
+node_modules/
+site/data/
+*.log
+*.pid
+.DS_Store
+# old single-file notes, replaced by site/public/notes.json
+/notes.html

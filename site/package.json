@@ -1,0 +1,19 @@
+{
+  "name": "site",
+  "version": "1.0.0",
+  "description": "Maths-III revision site",
+  "main": "index.js",
+  "scripts": {
+    "start": "node server.mjs",
+    "build-notes": "node tools/build-notes.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "katex": "^0.16.47",
+    "marked": "^15.0.12",
+    "marked-katex-extension": "^5.1.13"
+  }
+}

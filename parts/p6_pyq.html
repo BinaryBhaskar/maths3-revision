@@ -1,0 +1,371 @@
+
+<!-- ======================= PAST PAPERS ======================= -->
+<section class="view" id="pyq">
+  <div class="view-head">
+    <div class="eyebrow">Every question, solved</div>
+    <h2>Past papers: 2023-24, 2024-25, 2025-26</h2>
+    <ul class="toc">
+      <li><a href="#pyq-2324">2023-24 (ITUCTE1)</a></li>
+      <li><a href="#pyq-2425">2024-25 (CSUCTE1/ITUCTE1)</a></li>
+      <li><a href="#pyq-2526">2025-26</a></li>
+    </ul>
+  </div>
+  <p class="small">All numbers were checked by computer. Try each question yourself first, then compare.</p>
+
+  <!-- ============ 2023-24 ============ -->
+  <h3 id="pyq-2324"><span class="num">P1</span>2023-24 paper</h3>
+  <h4>Q1: short answers (2 marks each)</h4>
+  <div class="ex"><div class="q"><span class="src">Q1 (i)</span>What are inherent errors?</div><div class="s">Errors already present in the data or in the mathematical model before any computation starts, e.g. from imperfect measuring instruments or rounded constants such as π ≈ 3.14. They cannot be removed by a better method; they can only be reduced by more accurate data.</div></div>
+  <div class="ex"><div class="q"><span class="src">Q1 (ii)</span>Round off 2.385 to two decimal places.</div><div class="s"><span class="ans">2.38</span>. The dropped digit is exactly 5, so we round to the even digit, and 8 is already even. <span class="small">(If you are using "5 always rounds up": 2.39.)</span></div></div>
+  <div class="ex"><div class="q"><span class="src">Q1 (iii)</span>Advantages and disadvantages of the bisection method.</div><div class="s">+ It always converges; it is simple; it needs no derivative; its error bound is known, (b−a)/2ⁿ. − It is slow (linear convergence); it needs a bracket with a sign change; it cannot find double roots.</div></div>
+  <div class="ex"><div class="q"><span class="src">Q1 (iv)</span>Is the system x₁ + x₂ + 4x₃ = 9, 8x₁ − 3x₂ + 2x₃ = 20, 4x₁ + 11x₂ − x₃ = 33 diagonally dominant?</div><div class="s">Not as given: in row 1, |1| &lt; 1 + 4. Reorder the rows as (8, −3, 2), (4, 11, −1), (1, 1, 4): then 8 &gt; 5, 11 &gt; 5 and 4 &gt; 2, so <span class="ans">the reordered system is diagonally dominant</span>. Its solution is (3, 2, 1).</div></div>
+  <div class="ex"><div class="q"><span class="src">Q1 (v)</span>Prove EΔ = ΔE.</div><div class="s">EΔf(x) = E[f(x+h) − f(x)] = f(x+2h) − f(x+h), and ΔEf(x) = Δf(x+h) = f(x+2h) − f(x+h). They are equal.</div></div>
+  <div class="ex"><div class="q"><span class="src">Q1 (vi)</span>y₀ = 2 and y₂ = 4. Find y₁.</div><div class="s">Δ²y₀ = 0 gives y₂ − 2y₁ + y₀ = 0, so <span class="ans">y₁ = 3</span>.</div></div>
+  <div class="ex"><div class="q"><span class="src">Q1 (vii)</span>State the Trapezoidal rule.</div><div class="s">\(\int_{x_0}^{x_n}y\,dx = \frac h2[(y_0 + y_n) + 2(y_1 + \cdots + y_{n-1})]\). Error \(-\frac{(b-a)h^2}{12}f''(\xi)\).</div></div>
+  <div class="ex"><div class="q"><span class="src">Q1 (viii)</span>Formula for dy/dx at the end point xₙ.</div><div class="s">\(\left(\frac{dy}{dx}\right)_{x_n} = \frac1h\left[\nabla y_n + \frac12\nabla^2y_n + \frac13\nabla^3y_n + \cdots\right]\) (from Newton's backward formula).</div></div>
+  <div class="ex"><div class="q"><span class="src">Q1 (ix)</span>Taylor series algorithm for y′ = f(x, y).</div><div class="s">Find y′, y″, y‴, … by differentiating the ODE; evaluate them at (x₀, y₀); then \(y_1 = y_0 + hy_0' + \frac{h^2}{2!}y_0'' + \frac{h^3}{3!}y_0''' + \cdots\). Repeat from (x₁, y₁).</div></div>
+  <div class="ex"><div class="q"><span class="src">Q1 (x)</span>Laplace's equation with u = 100 on the boundary. Find the value at an interior point.</div><div class="s">Each SFPF value is the average of four neighbours that are all 100, so <span class="ans">u = 100 at every interior point</span>.</div></div>
+
+  <div class="ex"><div class="q"><span class="src">Q2 (i)</span>\(u = 5xy^2/z^3\), with errors of 0.001 in x, y, z at x = y = z = 1. Find the relative error.</div><div class="s">\(\frac{\delta u}{u} = \frac{\delta x}{x} + 2\frac{\delta y}{y} + 3\frac{\delta z}{z} = 0.001 + 0.002 + 0.003 = \) <span class="ans">0.006</span>. Since u = 5, the absolute error is δu = 0.03.</div></div>
+  <div class="ex"><div class="q"><span class="src">Q2 (ii)</span>Fit y = ab<sup>x</sup> to: x = 2, 3, 4, 5, 6 and y = 8.3, 15.4, 33.1, 65.2, 127.4.</div><div class="s">
+  <p>Take logs: log y = log a + x log b, i.e. Y = A + Bx.</p>
+  <div class="tbl"><table><tr><th>x</th><th>y</th><th>Y = log₁₀y</th><th>x²</th><th>xY</th></tr>
+  <tr><td>2</td><td>8.3</td><td>0.9191</td><td>4</td><td>1.8382</td></tr>
+  <tr><td>3</td><td>15.4</td><td>1.1875</td><td>9</td><td>3.5625</td></tr>
+  <tr><td>4</td><td>33.1</td><td>1.5198</td><td>16</td><td>6.0792</td></tr>
+  <tr><td>5</td><td>65.2</td><td>1.8142</td><td>25</td><td>9.0710</td></tr>
+  <tr><td>6</td><td>127.4</td><td>2.1052</td><td>36</td><td>12.6312</td></tr>
+  <tr><th>20</th><th></th><th>7.5458</th><th>90</th><th>33.1821</th></tr></table></div>
+  \[ 7.5458 = 5A + 20B,\qquad 33.1821 = 20A + 90B \]
+  <p>Multiply the first equation by 4 and subtract it from the second: 3.0989 = 10B, so B = 0.29989 and A = (7.5458 − 20B)/5 = 0.30960.</p>
+  <p>a = 10^0.3096 = 2.0399 and b = 10^0.29989 = 1.9948. <span class="ans">y = 2.04 (1.995)ˣ ≈ 2·2ˣ</span>.</p></div></div>
+
+  <div class="ex"><div class="q"><span class="src">Q3 (i)</span>Regula falsi: x² − log₁₀x − 12 = 0 in (3, 4), to 3 decimals.</div><div class="s">
+  <p>f(3) = 9 − 0.47712 − 12 = −3.47712 and f(4) = 16 − 0.60206 − 12 = 3.39794.</p>
+  <p>\(x_1 = \frac{3(3.39794) - 4(-3.47712)}{3.39794 + 3.47712} = 3.50576\), with f = −0.25444, so the root is in (3.50576, 4).</p>
+  <div class="tbl"><table><tr><th>n</th><th>x</th><th>f(x)</th><th>new interval</th></tr>
+  <tr><td>1</td><td>3.50576</td><td>−0.25444</td><td>(3.50576, 4)</td></tr>
+  <tr><td>2</td><td>3.54019</td><td>−0.01609</td><td>(3.54019, 4)</td></tr>
+  <tr><td>3</td><td>3.54236</td><td>−0.00101</td><td>(3.54236, 4)</td></tr>
+  <tr><td>4</td><td>3.54249</td><td>−0.00006</td><td></td></tr></table></div>
+  <p class="ans">Root = 3.542 (to 3 decimals). x₃ and x₄ agree.</p></div></div>
+  <div class="ex"><div class="q"><span class="src">Q3 (ii)</span>Gauss-Jordan: x + y + z = 9, 2x − 3y + 4z = 13, 3x + 4y + 5z = 40.</div><div class="s">
+  \[ \left[\begin{array}{ccc|c}1&amp;1&amp;1&amp;9\\2&amp;-3&amp;4&amp;13\\3&amp;4&amp;5&amp;40\end{array}\right] \xrightarrow[R_3-3R_1]{R_2-2R_1} \left[\begin{array}{ccc|c}1&amp;1&amp;1&amp;9\\0&amp;-5&amp;2&amp;-5\\0&amp;1&amp;2&amp;13\end{array}\right] \xrightarrow{R_2 \div (-5)} \left[\begin{array}{ccc|c}1&amp;1&amp;1&amp;9\\0&amp;1&amp;-0.4&amp;1\\0&amp;1&amp;2&amp;13\end{array}\right] \]
+  \[ \xrightarrow[R_3 - R_2]{R_1 - R_2} \left[\begin{array}{ccc|c}1&amp;0&amp;1.4&amp;8\\0&amp;1&amp;-0.4&amp;1\\0&amp;0&amp;2.4&amp;12\end{array}\right] \xrightarrow{R_3\div2.4} \left[\begin{array}{ccc|c}1&amp;0&amp;1.4&amp;8\\0&amp;1&amp;-0.4&amp;1\\0&amp;0&amp;1&amp;5\end{array}\right] \xrightarrow[R_2+0.4R_3]{R_1-1.4R_3} \left[\begin{array}{ccc|c}1&amp;0&amp;0&amp;1\\0&amp;1&amp;0&amp;3\\0&amp;0&amp;1&amp;5\end{array}\right] \]
+  <p class="ans">x = 1, y = 3, z = 5. Check: 1 + 3 + 5 = 9 ✓</p></div></div>
+
+  <div class="ex"><div class="q"><span class="src">Q4 (i)</span>Evaluate (Δ²/E)x³.</div><div class="s">E⁻¹x³ = (x−1)³, and Δ²(x−1)³ = (x+1)³ − 2x³ + (x−1)³ = <span class="ans">6x</span> (h = 1; in general 6h²x).</div></div>
+  <div class="ex"><div class="q"><span class="src">Q4 (ii)</span>x = −1, 0, 1, 2, 3 and f = −211, 6, 15, 12, 3. Find y(2.65).</div><div class="s">
+  <p>2.65 is near the end of the table, so use <strong>Newton backward</strong> with xₙ = 3 and p = (2.65 − 3)/1 = −0.35.</p>
+  <div class="box trick"><div class="tag">Spot the misprint</div><p>With f(−1) = <strong>−21</strong>, the 4th difference is exactly 0 and the data is the cubic x³ − 9x² + 17x + 6. The printed −211 is almost certainly a typo. Solve with the printed value if you must, but write this note.</p></div>
+  <div class="tbl"><table><tr><th>x</th><th>y</th><th>∇</th><th>∇²</th><th>∇³</th><th>∇⁴</th></tr>
+  <tr><td>−1</td><td>−21</td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>0</td><td>6</td><td>27</td><td></td><td></td><td></td></tr>
+  <tr><td>1</td><td>15</td><td>9</td><td>−18</td><td></td><td></td></tr>
+  <tr><td>2</td><td>12</td><td>−3</td><td>−12</td><td>6</td><td></td></tr>
+  <tr><td>3</td><td>3</td><td>−9</td><td>−6</td><td>6</td><td>0</td></tr></table></div>
+  \[ y = 3 + (-0.35)(-9) + \frac{(-0.35)(0.65)}{2}(-6) + \frac{(-0.35)(0.65)(1.65)}{6}(6) = 3 + 3.15 + 0.6825 - 0.375375 \]
+  <p class="ans">y(2.65) = 6.4571</p>
+  <p class="small">With −211 as printed: Δ⁴ = −190 and the extra term is \(\frac{(-0.35)(0.65)(1.65)(2.65)}{24}(-190) = +7.875\), giving 14.332.</p></div></div>
+
+  <div class="ex"><div class="q"><span class="src">Q5</span>Solve u<sub>n+2</sub> + u<sub>n+1</sub> + u<sub>n</sub> = n² + n + 1.</div><div class="s">
+  <p><strong>CF:</strong> m² + m + 1 = 0, so m = (−1 ± i√3)/2 = cos(2π/3) ± i sin(2π/3), with r = 1. CF = c₁cos(2πn/3) + c₂sin(2πn/3).</p>
+  <p><strong>PI:</strong> in factorial form, n² + n + 1 = n⁽²⁾ + 2n⁽¹⁾ + 1 (since n² = n⁽²⁾ + n⁽¹⁾). Put E = 1 + Δ: f(E) = (1+Δ)² + (1+Δ) + 1 = 3 + 3Δ + Δ².</p>
+  \[ \text{PI} = \frac{1}{3\left(1 + \Delta + \frac{\Delta^2}{3}\right)}\phi = \frac13\left[1 - \left(\Delta + \tfrac{\Delta^2}{3}\right) + \left(\Delta + \tfrac{\Delta^2}{3}\right)^2 - \cdots\right]\phi = \frac13\left[1 - \Delta + \tfrac23\Delta^2\right]\phi \]
+  <p>With φ = n⁽²⁾ + 2n⁽¹⁾ + 1: Δφ = 2n⁽¹⁾ + 2 and Δ²φ = 2.</p>
+  \[ \text{PI} = \tfrac13\left[n^{(2)} + 2n^{(1)} + 1 - 2n^{(1)} - 2 + \tfrac43\right] = \tfrac13\left[n(n-1) + \tfrac13\right] = \frac{n^2}{3} - \frac n3 + \frac19 \]
+  <p class="ans">uₙ = c₁cos(2πn/3) + c₂sin(2πn/3) + (3n² − 3n + 1)/9</p>
+  <p class="small">Check at n = 0: PI₀ = 1/9, PI₁ = 1/9, PI₂ = 7/9, and the sum is 1 = 0 + 0 + 1 ✓.</p></div></div>
+
+  <div class="ex"><div class="q"><span class="src">Q6</span>Solve u<sub>xx</sub> + u<sub>yy</sub> = 0 on the square 0 ≤ x, y ≤ 4 with u(0, y) = 0, u(4, y) = 12 + y, u(x, 0) = 3x, u(x, 4) = x², dividing it into 16 meshes (h = 1). Answers to 2 decimals.</div><div class="s">
+  <p><strong>Boundary values:</strong> x = 0: all 0. x = 4: 12, 13, 14, 15, 16 (y = 0..4). y = 0: 0, 3, 6, 9, 12. y = 4: 0, 1, 4, 9, 16.</p>
+  <p>Write u<sub>ij</sub> = u(i, j) for the 9 interior points (i, j = 1, 2, 3).</p>
+  <p><strong>Starting values:</strong></p>
+  <ul>
+  <li>Centre by SFPF: u₂₂ = ¼[u(0,2) + u(4,2) + u(2,0) + u(2,4)] = ¼[0 + 14 + 6 + 4] = 6.</li>
+  <li>Corner points by DFPF: u₁₁ = ¼[0 + 6 + 0 + 6] = 3 (using u(0,0), u(2,2), u(0,2), u(2,0)); u₃₁ = ¼[6 + 6 + 14 + 12] = 9.5; u₁₃ = ¼[0 + 6 + 4 + 0] = 2.5; u₃₃ = ¼[6 + 16 + 4 + 14] = 10.</li>
+  <li>The rest by SFPF: u₂₁ = ¼[3 + 9.5 + 6 + 6] = 6.12; u₁₂ = ¼[0 + 6 + 3 + 2.5] = 2.88; u₃₂ = ¼[6 + 14 + 9.5 + 10] = 9.88; u₂₃ = ¼[2.5 + 10 + 6 + 4] = 5.62.</li>
+  </ul>
+  <p><strong>Liebmann iterations</strong> (each value = the average of its 4 neighbours, using the newest values):</p>
+  <div class="tbl"><table><tr><th>iter</th><th>u₁₁</th><th>u₁₂</th><th>u₁₃</th><th>u₂₁</th><th>u₂₂</th><th>u₂₃</th><th>u₃₁</th><th>u₃₂</th><th>u₃₃</th></tr>
+  <tr><td>0</td><td>3</td><td>2.88</td><td>2.5</td><td>6.12</td><td>6</td><td>5.62</td><td>9.5</td><td>9.88</td><td>10</td></tr>
+  <tr><td>1</td><td>3.00</td><td>2.88</td><td>2.38</td><td>6.12</td><td>6.13</td><td>5.63</td><td>9.50</td><td>9.91</td><td>9.88</td></tr>
+  <tr><td>2</td><td>3.00</td><td>2.88</td><td>2.38</td><td>6.16</td><td>6.14</td><td>5.60</td><td>9.52</td><td>9.88</td><td>9.87</td></tr>
+  <tr><td>3</td><td>3.01</td><td>2.88</td><td>2.37</td><td>6.17</td><td>6.13</td><td>5.59</td><td>9.51</td><td>9.88</td><td>9.87</td></tr>
+  <tr><td>4</td><td>3.01</td><td>2.88</td><td>2.37</td><td>6.16</td><td>6.13</td><td>5.59</td><td>9.51</td><td>9.88</td><td>9.87</td></tr></table></div>
+  <p class="ans">Converged: u₁₁ = 3.01, u₁₂ = 2.88, u₁₃ = 2.37, u₂₁ = 6.16, u₂₂ = 6.13, u₂₃ = 5.59, u₃₁ = 9.51, u₃₂ = 9.88, u₃₃ = 9.87</p>
+  <p class="small">The exact solution of the 9 equations is 3.0089, 2.8750, 2.3661, 6.1607, 6.1250, 5.5893, 9.5089, 9.8750, 9.8661, so the iteration is correct. The order of sweeping may change the middle iterations slightly, but the final values are the same.</p></div></div>
+
+  <div class="ex"><div class="q"><span class="src">Q7 (i)</span>Geometric meaning of Newton-Raphson.</div><div class="s">At (x₀, f(x₀)), draw the tangent y − f(x₀) = f′(x₀)(x − x₀). It cuts the x-axis at x₁ = x₀ − f(x₀)/f′(x₀), which is the next approximation. Repeat with tangents at x₁, x₂, …, which slide towards the root. (Draw a convex curve with two tangent lines stepping down to the root.) The method fails when f′ ≈ 0, because the tangent is nearly horizontal.</div></div>
+  <div class="ex"><div class="q"><span class="src">Q7 (ii)</span>Points (0, 18), (1, 10), (3, −18), (6, 90). Find the slope at x = 2.</div><div class="s">
+  <p>The x values are unequally spaced, so use divided differences.</p>
+  <div class="tbl"><table><tr><th>x</th><th>f</th><th>1st</th><th>2nd</th><th>3rd</th></tr>
+  <tr><td>0</td><td>18</td><td>−8</td><td>−2</td><td>2</td></tr>
+  <tr><td>1</td><td>10</td><td>−14</td><td>10</td><td></td></tr>
+  <tr><td>3</td><td>−18</td><td>36</td><td></td><td></td></tr>
+  <tr><td>6</td><td>90</td><td></td><td></td><td></td></tr></table></div>
+  \[ f(x) = 18 - 8x - 2x(x-1) + 2x(x-1)(x-3) = 2x^3 - 10x^2 + 18 \]
+  <p>f′(x) = 6x² − 20x, so <span class="ans">f′(2) = 24 − 40 = −16</span>.</p></div></div>
+
+  <div class="ex"><div class="q"><span class="src">Q8 (i)</span>Simpson 1/3 for ∫₀¹ dx/(1+x²) with h = 1/6, and hence π.</div><div class="s">
+  <div class="tbl"><table><tr><th>x</th><th>0</th><th>1/6</th><th>2/6</th><th>3/6</th><th>4/6</th><th>5/6</th><th>1</th></tr>
+  <tr><td class="l">y</td><td>1</td><td>0.97297</td><td>0.9</td><td>0.8</td><td>0.69231</td><td>0.59016</td><td>0.5</td></tr></table></div>
+  \[ I = \frac{1}{18}\Big[(1 + 0.5) + 4(0.97297 + 0.8 + 0.59016) + 2(0.9 + 0.69231)\Big] = \frac{1}{18}[1.5 + 9.45253 + 3.18462] = 0.785398 \]
+  <p>Since I = tan⁻¹1 = π/4, <span class="ans">π = 4 × 0.785398 = 3.14159</span>.</p></div></div>
+  <div class="ex"><div class="q"><span class="src">Q8 (ii)</span>Euler for y′ = 1 − y, y(0) = 0. Find y(0.1) and y(0.2), and compare with the exact solution.</div><div class="s">h = 0.1: y₁ = 0 + 0.1(1 − 0) = 0.1, and y₂ = 0.1 + 0.1(1 − 0.1) = 0.19. The exact solution is y = 1 − e⁻ˣ, giving 0.09516 and 0.18127. <span class="ans">Errors: 0.0048 and 0.0087.</span> The error grows with each step because Euler's method is only first order.</div></div>
+
+  <!-- ============ 2024-25 ============ -->
+  <h3 id="pyq-2425"><span class="num">P2</span>2024-25 paper</h3>
+  <h4>Q1: short answers</h4>
+  <div class="ex"><div class="q"><span class="src">1A</span>Forward error analysis.</div><div class="s">It estimates how far the computed output is from the true output, |ŷ − y|, by tracking how the errors in each step propagate forward to the result. Example: e ≈ 1 + 1 + ½ = 2.5 has a forward error of 0.218.</div></div>
+  <div class="ex"><div class="q"><span class="src">1B</span>Condition of a problem.</div><div class="s">It measures how sensitive the solution is to small changes in the data. Small changes in input causing small changes in output means well-conditioned; large changes means ill-conditioned. Condition number ≈ |x f′(x)/f(x)|. Example: x + y = 2, x + 1.01y = 2.01 has the solution (1, 1); changing 2.01 to 2.02 gives (0, 2), so the system is ill-conditioned.</div></div>
+  <div class="ex"><div class="q"><span class="src">1C</span>Complete pivoting.</div><div class="s">At each elimination step, pick the element of largest absolute value in the whole remaining submatrix as the pivot, and bring it to the pivot position by swapping both rows and columns (recording the reordering of the unknowns). This gives maximum numerical stability.</div></div>
+  <div class="ex"><div class="q"><span class="src">1D</span>Convergence condition for iterative methods for AX = B.</div><div class="s">A should be diagonally dominant: |aᵢᵢ| ≥ Σ<sub>j≠i</sub>|aᵢⱼ| for every row, with strict inequality in at least one row. This is sufficient for Jacobi and Gauss-Seidel to converge.</div></div>
+  <div class="ex"><div class="q"><span class="src">1E</span>Two properties of divided differences.</div><div class="s">(1) They are symmetric: the value does not change if the arguments are reordered, e.g. f(x₀, x₁) = f(x₁, x₀). (2) The n-th divided differences of a polynomial of degree n are constant. (Also: they are linear.)</div></div>
+  <div class="ex"><div class="q"><span class="src">1F</span>Prove Δ log f(x) = log[1 + Δf(x)/f(x)].</div><div class="s">Δ log f(x) = log f(x+h) − log f(x) = log[f(x+h)/f(x)] = log[(f(x) + Δf(x))/f(x)] = log[1 + Δf(x)/f(x)]. ∎</div></div>
+  <div class="ex"><div class="q"><span class="src">1G</span>Simpson for ∫₀⁴ eˣ dx, with e⁰..e⁴ = 1, 2.72, 7.39, 20.09, 54.6.</div><div class="s">h = 1: ⅓[(1 + 54.6) + 4(2.72 + 20.09) + 2(7.39)] = ⅓[55.6 + 91.24 + 14.78] = <span class="ans">53.873</span> (exact e⁴ − 1 = 53.598).</div></div>
+  <div class="ex"><div class="q"><span class="src">1H</span>Eliminate the constants from yₙ = (A + Bn)2ⁿ.</div><div class="s">This is the CF for the double root m = 2, so (E − 2)²yₙ = 0: <span class="ans">y<sub>n+2</sub> − 4y<sub>n+1</sub> + 4yₙ = 0</span>. (Unit 4 §4.8 shows the direct verification.)</div></div>
+  <div class="ex"><div class="q"><span class="src">1I</span>When and how is Liebmann's method used?</div><div class="s">When: to solve Laplace's or Poisson's equation on a mesh with many interior points. How: get rough starting values with SFPF/DFPF, then repeatedly replace each interior value by the average of its 4 neighbours (Gauss-Seidel style, using the latest values) until successive iterations agree.</div></div>
+  <div class="ex"><div class="q"><span class="src">1J</span>Euler: y′ = x + y, y(1) = 0. Find y(1.1).</div><div class="s">h = 0.1: y = 0 + 0.1(1 + 0) = <span class="ans">0.1</span>. With h = 0.05 in two steps: 0.05, then 0.105. Exact: 2e^0.1 − 2.1 = 0.11034.</div></div>
+
+  <div class="ex"><div class="q"><span class="src">Q2</span>Fit y = ax² + bx + c to: x = 20, 40, 60, 80, 100, 120 and y = 5.5, 9.1, 14.9, 22.8, 33.3, 46.</div><div class="s">
+  <p>Even number of points, so put u = (x − 70)/10, giving u = −5, −3, −1, 1, 3, 5. Fit y = a₀ + a₁u + a₂u².</p>
+  <div class="tbl"><table><tr><th>u</th><th>y</th><th>u²</th><th>u⁴</th><th>uy</th><th>u²y</th></tr>
+  <tr><td>−5</td><td>5.5</td><td>25</td><td>625</td><td>−27.5</td><td>137.5</td></tr>
+  <tr><td>−3</td><td>9.1</td><td>9</td><td>81</td><td>−27.3</td><td>81.9</td></tr>
+  <tr><td>−1</td><td>14.9</td><td>1</td><td>1</td><td>−14.9</td><td>14.9</td></tr>
+  <tr><td>1</td><td>22.8</td><td>1</td><td>1</td><td>22.8</td><td>22.8</td></tr>
+  <tr><td>3</td><td>33.3</td><td>9</td><td>81</td><td>99.9</td><td>299.7</td></tr>
+  <tr><td>5</td><td>46</td><td>25</td><td>625</td><td>230</td><td>1150</td></tr>
+  <tr><th>Σ</th><th>131.6</th><th>70</th><th>1414</th><th>283</th><th>1706.8</th></tr></table></div>
+  <p>Σu = Σu³ = 0, so the normal equations are:</p>
+  \[ 131.6 = 6a_0 + 70a_2,\qquad 283 = 70a_1,\qquad 1706.8 = 70a_0 + 1414a_2 \]
+  <p>a₁ = 4.04286. From the 1st and 3rd equations: 597.333a₂ = 171.467, so a₂ = 0.287054 and a₀ = 18.58437.</p>
+  <p>Substitute u = (x − 70)/10: y = 18.58437 + 0.404286(x − 70) + 0.00287054(x − 70)².</p>
+  <p class="ans">y = 0.0028705x² + 0.0024107x + 4.35</p></div></div>
+
+  <div class="ex"><div class="q"><span class="src">Q3</span>Bisection for sin x = 1/x in [1, 1.5] (radians), up to the 7th stage.</div><div class="s">
+  <p>f(x) = sin x − 1/x. f(1) = −0.1585 and f(1.5) = 0.3308.</p>
+  <div class="tbl"><table><tr><th>stage</th><th>a</th><th>b</th><th>m</th><th>f(m)</th></tr>
+  <tr><td>1</td><td>1</td><td>1.5</td><td>1.25</td><td>+0.14898</td></tr>
+  <tr><td>2</td><td>1</td><td>1.25</td><td>1.125</td><td>+0.01338</td></tr>
+  <tr><td>3</td><td>1</td><td>1.125</td><td>1.0625</td><td>−0.06760</td></tr>
+  <tr><td>4</td><td>1.0625</td><td>1.125</td><td>1.09375</td><td>−0.02593</td></tr>
+  <tr><td>5</td><td>1.09375</td><td>1.125</td><td>1.109375</td><td>−0.00599</td></tr>
+  <tr><td>6</td><td>1.109375</td><td>1.125</td><td>1.1171875</td><td>+0.00377</td></tr>
+  <tr><td>7</td><td>1.109375</td><td>1.1171875</td><td>1.1132813</td><td>−0.00109</td></tr></table></div>
+  <p class="ans">Root ≈ 1.1133 after 7 stages (true root 1.11416).</p></div></div>
+
+  <div class="ex"><div class="q"><span class="src">Q4 (A)</span>Newton forward: sin 45° = 0.7071, sin 50° = 0.7660, sin 55° = 0.8192, sin 60° = 0.8660. Find sin 52° and estimate the error.</div><div class="s">
+  <p>Differences from 45°: Δ = 0.0589, Δ² = −0.0057, Δ³ = −0.0007. h = 5, so p = (52 − 45)/5 = 1.4.</p>
+  \[ y = 0.7071 + 1.4(0.0589) + \frac{1.4(0.4)}{2}(-0.0057) + \frac{1.4(0.4)(-0.6)}{6}(-0.0007) \]
+  \[ = 0.7071 + 0.08246 - 0.001596 + 0.0000392 = 0.78800 \]
+  <p class="ans">sin 52° ≈ 0.7880 (true value 0.78801)</p>
+  <p><strong>Error:</strong> \(R = \frac{p(p-1)(p-2)(p-3)}{4!}h^4 f^{(4)}(\xi)\) with h = 5° = 0.0873 rad and f⁽⁴⁾ = sin ξ ≈ 0.79. This gives R ≈ \(\frac{(1.4)(0.4)(-0.6)(-1.6)}{24}(0.0873)^4(0.79) \approx 1\times10^{-6}\), so the answer is correct to about 5 decimals.</p></div></div>
+  <div class="ex"><div class="q"><span class="src">Q4 (B)</span>Prove Δⁿ0ʳ = n[Δⁿ⁻¹0ʳ⁻¹ + Δⁿ0ʳ⁻¹].</div><div class="s">
+  \[ \Delta^n0^r = (E-1)^n0^r = \sum_{k=0}^{n}(-1)^k\binom nk (n-k)^r \]
+  <p>Write (n−k)ʳ = (n−k)·(n−k)ʳ⁻¹ and use \((n-k)\binom nk = n\binom{n-1}{k}\) (the k = n term is zero):</p>
+  \[ \Delta^n0^r = n\sum_{k=0}^{n-1}(-1)^k\binom{n-1}{k}(n-k)^{r-1} = n\,E(E-1)^{n-1}0^{r-1} \]
+  <p>since \(\sum(-1)^k\binom{n-1}{k}E^{n-k} = E\cdot(E-1)^{n-1}\). Now E = 1 + Δ, so</p>
+  \[ \Delta^n0^r = n(1+\Delta)\Delta^{n-1}0^{r-1} = n\left[\Delta^{n-1}0^{r-1} + \Delta^n0^{r-1}\right].\ \blacksquare \]
+  <p class="small">Check with n = 2, r = 3: LHS = 6. RHS = 2[Δ0² + Δ²0²] = 2[1 + 2] = 6 ✓.</p></div></div>
+
+  <div class="ex"><div class="q"><span class="src">Q5 (A)</span>x = 3, 4, 5, 6, 7, 8 and y = 0.205, 0.240, 0.259, 0.262, 0.250, 0.224. Find where y is a "minimum".</div><div class="s">
+  <div class="box trick"><div class="tag">The trap</div><p>y rises to about 0.262 and then falls, and Δ² is negative, so this table has a <strong>maximum</strong>, not a minimum (within the range, the smallest value is just the end point 0.205). Say this, then find the maximum.</p></div>
+  <div class="tbl"><table><tr><th>x</th><th>y</th><th>Δ</th><th>Δ²</th><th>Δ³</th></tr>
+  <tr><td>3</td><td>0.205</td><td>0.035</td><td>−0.016</td><td>0.000</td></tr>
+  <tr><td>4</td><td>0.240</td><td>0.019</td><td>−0.016</td><td>0.001</td></tr>
+  <tr><td>5</td><td>0.259</td><td>0.003</td><td>−0.015</td><td>0.001</td></tr>
+  <tr><td>6</td><td>0.262</td><td>−0.012</td><td>−0.014</td><td></td></tr>
+  <tr><td>7</td><td>0.250</td><td>−0.026</td><td></td><td></td></tr>
+  <tr><td>8</td><td>0.224</td><td></td><td></td><td></td></tr></table></div>
+  <p>Δ³ ≈ 0, so keep terms up to Δ². With x₀ = 3:</p>
+  \[ \frac{dy}{dp} = \Delta y_0 + \frac{2p-1}{2}\Delta^2y_0 = 0.035 - 0.008(2p-1) = 0 \Rightarrow p = 2.6875 \]
+  <p>x = 3 + 2.6875 = 5.6875, and y = 0.205 + 2.6875(0.035) + \(\frac{2.6875(1.6875)}{2}\)(−0.016) = 0.205 + 0.09406 − 0.03628 = 0.2628.</p>
+  <p>d²y/dp² = Δ² = −0.016 &lt; 0, so it is a maximum.</p>
+  <p class="ans">Maximum y ≈ 0.2628 at x ≈ 5.69. No interior minimum exists.</p></div></div>
+  <div class="ex"><div class="q"><span class="src">Q5 (B)</span>Solve y<sub>n+2</sub> − 2cos α · y<sub>n+1</sub> + yₙ = cos αn.</div><div class="s">
+  <p><strong>CF:</strong> m² − 2cos α · m + 1 = 0, so m = cos α ± i sin α = e^{±iα}, with r = 1. CF = c₁cos nα + c₂sin nα.</p>
+  <p><strong>PI:</strong> cos αn = Re(e^{iα})ⁿ. Put a = e^{iα}: f(a) = 0, the <strong>failure case</strong>. So PI = Re[n aⁿ⁻¹ / f′(a)], where f′(a) = 2a − 2cos α = 2i sin α.</p>
+  \[ \text{PI} = \operatorname{Re}\frac{n\,e^{i(n-1)\alpha}}{2i\sin\alpha} = \operatorname{Re}\frac{n[\cos(n-1)\alpha + i\sin(n-1)\alpha]}{2i\sin\alpha} = \frac{n\sin(n-1)\alpha}{2\sin\alpha} \]
+  <p class="ans">yₙ = c₁cos nα + c₂sin nα + n sin(n−1)α / (2 sin α)</p></div></div>
+
+  <div class="ex"><div class="q"><span class="src">Q6</span>Solve u<sub>xx</sub> + u<sub>yy</sub> = x² − 1 for |x| ≤ 1, |y| ≤ 1, with u = 0 on the boundary and h = ½.</div><div class="s">
+  <p>Interior points: x, y ∈ {−½, 0, ½}. The equation and the boundary are symmetric under x → −x and y → −y, so there are only 4 different unknowns: A = u(0,0), B = u(±½, 0), C = u(0, ±½), D = u(±½, ±½).</p>
+  <p>Formula: (sum of 4 neighbours) − 4u = h²(x² − 1) = ¼(x² − 1).</p>
+  <ul>
+  <li>At (0, 0): 2B + 2C − 4A = −0.25</li>
+  <li>At (½, 0): A + 2D + 0 − 4B = ¼(¼ − 1) = −0.1875</li>
+  <li>At (0, ½): A + 2D + 0 − 4C = −0.25</li>
+  <li>At (½, ½): B + C + 0 + 0 − 4D = −0.1875</li>
+  </ul>
+  <p>(2nd) − (3rd): 4C − 4B = 0.0625, so C = B + 1/64. Solving the rest:</p>
+  <p class="ans">u(0,0) = 0.25, u(±½, 0) = 0.1797, u(0, ±½) = 0.1953, u(±½, ±½) = 0.1406</p>
+  <p class="small">Exact fractions: A = 1/4, B = 23/128, C = 25/128, D = 9/64. Check the first equation: 2(48/128) − 1 = −0.25 ✓.</p></div></div>
+
+  <div class="ex"><div class="q"><span class="src">Q7 (A)</span>Lagrange polynomial through (0, −12), (1, 0), (3, 6), (4, 12).</div><div class="s">
+  \[ f(x) = \frac{(x-1)(x-3)(x-4)}{(-1)(-3)(-4)}(-12) + 0 + \frac{x(x-1)(x-4)}{(3)(2)(-1)}(6) + \frac{x(x-1)(x-3)}{(4)(3)(1)}(12) \]
+  \[ = (x-1)\big[(x-3)(x-4) - x(x-4) + x(x-3)\big] = (x-1)(x^2 - 6x + 12) \]
+  <p class="ans">f(x) = x³ − 7x² + 18x − 12</p></div></div>
+  <div class="ex"><div class="q"><span class="src">Q7 (B)</span>Weddle for ∫₄^5.2 ln x dx.</div><div class="s">
+  <p>h = 0.2 (6 strips). ln x at 4.0, 4.2, …, 5.2: 1.3863, 1.4351, 1.4816, 1.5261, 1.5686, 1.6094, 1.6487.</p>
+  \[ I = \frac{3(0.2)}{10}\Big[1.3863 + 5(1.4351) + 1.4816 + 6(1.5261) + 1.5686 + 5(1.6094) + 1.6487\Big] = 0.06 \times 30.4641 \]
+  <p class="ans">I = 1.8278 (exact 1.827847)</p></div></div>
+
+  <div class="ex"><div class="q"><span class="src">Q8 (A)</span>√12 by Newton-Raphson to 4 decimals.</div><div class="s">
+  <p>f = x² − 12, so x<sub>n+1</sub> = ½(xₙ + 12/xₙ). Since 3² = 9 &lt; 12 &lt; 16 = 4², start at x₀ = 3.5.</p>
+  <p>x₁ = ½(3.5 + 3.428571) = 3.4642857. x₂ = ½(3.4642857 + 3.4639175) = 3.4641016. x₃ = 3.4641016.</p>
+  <p class="ans">√12 = 3.4641</p></div></div>
+  <div class="ex"><div class="q"><span class="src">Q8 (B)</span>RK4: y′ + y/x = 1/x², y(1) = 1. Find y(1.1).</div><div class="s">
+  <p>Rearrange first: f(x, y) = 1/x² − y/x, with h = 0.1.</p>
+  <ul>
+  <li>k₁ = 0.1 f(1, 1) = 0.1(1 − 1) = 0</li>
+  <li>k₂ = 0.1 f(1.05, 1) = 0.1(0.907029 − 0.952381) = −0.0045351</li>
+  <li>k₃ = 0.1 f(1.05, 0.9977324) = −0.0043192</li>
+  <li>k₄ = 0.1 f(1.1, 0.9956808) = −0.0078718</li>
+  </ul>
+  \[ y(1.1) = 1 + \tfrac16\big[0 + 2(-0.0045351) + 2(-0.0043192) - 0.0078718\big] = 1 - 0.0042634 \]
+  <p class="ans">y(1.1) = 0.99574 (exact (1 + ln x)/x = 0.99574 ✓)</p>
+  <p class="small">The handwritten "1.0477" on the question paper copy is wrong.</p></div></div>
+
+  <!-- ============ 2025-26 ============ -->
+  <h3 id="pyq-2526"><span class="num">P3</span>2025-26 paper</h3>
+  <h4>Q1: short answers</h4>
+  <div class="ex"><div class="q"><span class="src">1A</span>Objective of curve fitting and its two approaches.</div><div class="s">The objective is to find a simple mathematical relation y = f(x) that best represents the observed data, for prediction, interpolation and describing trends. The two approaches are (1) the method of least squares, which minimises Σ(residual)², and (2) the method of moments, which equates the moments of the data to those of the curve.</div></div>
+  <div class="ex"><div class="q"><span class="src">1B</span>z = a²b^{2/3}/(√c d³) with errors 2%, 1.5%, 4%, 2.5%.</div><div class="s">2(2) + ⅔(1.5) + ½(4) + 3(2.5) = <span class="ans">14.5%</span></div></div>
+  <div class="ex"><div class="q"><span class="src">1C</span>Disadvantage of the false position method.</div><div class="s">One endpoint often stays fixed, so convergence is slow (linear), sometimes slower than bisection, and the bracket does not shrink to zero. It also needs a starting interval with a sign change.</div></div>
+  <div class="ex"><div class="q"><span class="src">1D</span>How do we avoid computational errors in Gauss elimination?</div><div class="s">Use partial or complete pivoting (no zero or small pivots), scale the equations, carry extra digits and round only at the end, and check the answer by substitution or iterative refinement.</div></div>
+  <div class="ex"><div class="q"><span class="src">1E</span>Two uses of interpolating polynomials.</div><div class="s">(1) Estimating intermediate values of tabulated functions. (2) As the basis of numerical differentiation and integration formulas (Trapezoidal, Simpson). Also inverse interpolation.</div></div>
+  <div class="ex"><div class="q"><span class="src">1F</span>D in terms of Δ and ∇.</div><div class="s">\(hD = \log(1+\Delta) = -\log(1-\nabla)\), so \(D = \frac1h\left[\Delta - \frac{\Delta^2}{2} + \frac{\Delta^3}{3} - \cdots\right] = \frac1h\left[\nabla + \frac{\nabla^2}{2} + \frac{\nabla^3}{3} + \cdots\right]\).</div></div>
+  <div class="ex"><div class="q"><span class="src">1G</span>Eliminate the arbitrary constant from yₙ = A sin nθ + cos nθ.</div><div class="s">
+  <p><strong>Trick:</strong> only <em>A</em> is arbitrary (cos nθ has no constant), so the answer is a <strong>first-order</strong> equation.</p>
+  <p>From yₙ: A = (yₙ − cos nθ)/sin nθ. Put it into y<sub>n+1</sub> = A sin(n+1)θ + cos(n+1)θ and multiply by sin nθ:</p>
+  \[ y_{n+1}\sin n\theta = y_n\sin(n+1)\theta - [\cos n\theta\sin(n+1)\theta - \sin n\theta\cos(n+1)\theta] = y_n\sin(n+1)\theta - \sin\theta \]
+  <p class="ans">y<sub>n+1</sub> sin nθ − yₙ sin(n+1)θ + sin θ = 0</p></div></div>
+  <div class="ex"><div class="q"><span class="src">1H</span>Weddle for ∫₀⁶ dx/(1+x).</div><div class="s">h = 1: 0.3[1 + 5(½) + ⅓ + 6(¼) + ⅕ + 5(⅙) + 1/7] = 0.3 × 6.50952 = <span class="ans">1.95286</span> (exact ln 7 = 1.94591).</div></div>
+  <div class="ex"><div class="q"><span class="src">1I</span>Why is RK4 the most commonly used?</div><div class="s">It is 4th-order accurate (equal to Taylor up to h⁴) without needing any derivatives of f; it needs only 4 evaluations of f per step; it is self-starting; and changing h is easy. It gives the best balance of accuracy and effort.</div></div>
+  <div class="ex"><div class="q"><span class="src">1J</span>Euler: y′ = y + eˣ, y(0) = 0. Find y(0.2).</div><div class="s">h = 0.2: y = 0 + 0.2(0 + 1) = <span class="ans">0.2</span>. With h = 0.1: y₁ = 0.1, y₂ = 0.1 + 0.1(0.1 + 1.10517) = 0.22052. Exact xeˣ = 0.24428.</div></div>
+
+  <div class="ex"><div class="q"><span class="src">Q2 (A)</span>Most plausible values: x + y = 3.01, 2x − y = 0.03, x + 3y = 7.03, 3x + y = 4.97.</div><div class="s">Normal equations: 15x + 5y = 25.01 and 5x + 12y = 29.04. <span class="ans">x = 0.9995, y = 2.0036.</span> The full table is in Unit 1 §1.8.</div></div>
+  <div class="ex"><div class="q"><span class="src">Q2 (B)</span>Method of moments: fit a parabola y = c + bx + ax² to (1, 0.17), (2, 0.18), (3, 0.23), (4, 0.32).</div><div class="s">
+  <p>h = 1, so integrate from 0.5 to 4.5. Data moments: Σy = 0.9, Σxy = 2.5, Σx²y = 8.08.</p>
+  <p>Integrals: ∫1 = 4, ∫x = 10, ∫x² = 91/3, ∫x³ = 205/2, ∫x⁴ = 7381/20. Equate \(\int x^r(c + bx + ax^2)\,dx = \sum x^r y\) for r = 0, 1, 2:</p>
+  \[ 4c + 10b + \tfrac{91}{3}a = 0.9 \]
+  \[ 10c + \tfrac{91}{3}b + \tfrac{205}{2}a = 2.5 \]
+  \[ \tfrac{91}{3}c + \tfrac{205}{2}b + \tfrac{7381}{20}a = 8.08 \]
+  <p class="ans">a = 0.000879, b = 0.04248, c = 0.11213, so y = 0.1121 + 0.0425x + 0.00088x²</p>
+  <div class="box trick"><div class="tag">Worth noticing</div><p>The four points lie <strong>exactly</strong> on y = 0.2 − 0.05x + 0.02x² (check: x = 1 gives 0.17 ✓, x = 4 gives 0.32 ✓). Least squares (or a moments method that uses sums instead of integrals) returns exactly this curve. The integral version above gives a different answer because the system is ill-conditioned: the ~4% "strip" correction in the moments moves the coefficients a lot. In the exam, show the integral method as above, then add one line noting the exact parabola. That covers either marking scheme.</p></div></div></div>
+
+  <div class="ex"><div class="q"><span class="src">Q3 (A)</span>Inverse by Gauss-Jordan with partial pivoting: A = [[1, 1, 1], [4, 3, −1], [3, 5, 3]].</div><div class="s">
+  <p>Start with [A | I].</p>
+  <ol>
+  <li><strong>Column 1:</strong> the largest |entry| is 4 (row 2). Swap R1 ↔ R2. R1 ÷ 4 gives [1, ¾, −¼ | 0, ¼, 0].</li>
+  <li>R2 − R1 gives [0, ¼, 5/4 | 1, −¼, 0]. R3 − 3R1 gives [0, 11/4, 15/4 | 0, −¾, 1].</li>
+  <li><strong>Column 2:</strong> the largest among ¼ and 11/4 is 11/4 (row 3). Swap R2 ↔ R3. R2 ÷ (11/4) gives [0, 1, 15/11 | 0, −3/11, 4/11].</li>
+  <li>R1 − ¾R2 gives [1, 0, −14/11 | 0, 5/11, −3/11]. R3 − ¼R2 gives [0, 0, 10/11 | 1, −2/11, −1/11].</li>
+  <li><strong>Column 3:</strong> R3 ÷ (10/11) gives [0, 0, 1 | 11/10, −1/5, −1/10].</li>
+  <li>R1 + (14/11)R3 gives [1, 0, 0 | 7/5, 1/5, −2/5]. R2 − (15/11)R3 gives [0, 1, 0 | −3/2, 0, 1/2].</li>
+  </ol>
+  \[ A^{-1} = \frac1{10}\begin{bmatrix}14 &amp; 2 &amp; -4\\ -15 &amp; 0 &amp; 5\\ 11 &amp; -2 &amp; -1\end{bmatrix} \]
+  <p class="small">Check row 1 of A times column 1 of A⁻¹: (14 − 15 + 11)/10 = 1 ✓. det A = 10.</p></div></div>
+  <div class="ex"><div class="q"><span class="src">Q3 (B)</span>Secant method for x − e⁻ˣ = 0, to 3 decimals.</div><div class="s">
+  <p>x₀ = 0 and x₁ = 1: f(0) = −1, f(1) = 0.63212.</p>
+  <div class="tbl"><table><tr><th>n</th><th>x<sub>n+1</sub> = xₙ − (xₙ − xₙ₋₁) f(xₙ) / [f(xₙ) − f(xₙ₋₁)]</th><th>f</th></tr>
+  <tr><td>2</td><td>1 − (1)(0.63212)/1.63212 = 0.61270</td><td>0.07081</td></tr>
+  <tr><td>3</td><td>0.56384</td><td>−0.00518</td></tr>
+  <tr><td>4</td><td>0.56717</td><td>0.00004</td></tr>
+  <tr><td>5</td><td>0.56714</td><td>≈ 0</td></tr></table></div>
+  <p class="ans">Root = 0.567</p></div></div>
+
+  <div class="ex"><div class="q"><span class="src">Q4 (A)</span>Marks of 492 candidates: 0–40: 210, 40–45: 43, 45–50: 54, 50–55: 74, 55–60: 32, 60–65: 79. Find the number of candidates with (i) more than 48 but not more than 50 marks, and (ii) less than 48 but not less than 45.</div><div class="s">
+  <p><strong>Trick:</strong> interpolate the <strong>cumulative</strong> frequency ("number of candidates with marks below x"), not the class frequencies.</p>
+  <div class="tbl"><table><tr><th>marks below</th><th>F</th><th>Δ</th><th>Δ²</th><th>Δ³</th><th>Δ⁴</th><th>Δ⁵</th></tr>
+  <tr><td>40</td><td>210</td><td>43</td><td>11</td><td>9</td><td>−71</td><td>222</td></tr>
+  <tr><td>45</td><td>253</td><td>54</td><td>20</td><td>−62</td><td>151</td><td></td></tr>
+  <tr><td>50</td><td>307</td><td>74</td><td>−42</td><td>89</td><td></td><td></td></tr>
+  <tr><td>55</td><td>381</td><td>32</td><td>47</td><td></td><td></td><td></td></tr>
+  <tr><td>60</td><td>413</td><td>79</td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>65</td><td>492</td><td></td><td></td><td></td><td></td><td></td></tr></table></div>
+  <p>Newton forward with p = (48 − 40)/5 = 1.6:</p>
+  \[ F(48) = 210 + 1.6(43) + \tfrac{1.6(0.6)}{2}(11) + \tfrac{1.6(0.6)(-0.4)}{6}(9) + \tfrac{1.6(0.6)(-0.4)(-1.4)}{24}(-71) + \tfrac{1.6(0.6)(-0.4)(-1.4)(-2.4)}{120}(222) \]
+  \[ = 210 + 68.8 + 5.28 - 0.576 - 1.5904 - 2.3869 = 279.53 \]
+  <p>(i) F(50) − F(48) = 307 − 279.53 ≈ <span class="ans">27 candidates</span>.</p>
+  <p>(ii) F(48) − F(45) = 279.53 − 253 = 26.5 ≈ <span class="ans">27 candidates</span> (some books say 26; either is fine with working shown).</p></div></div>
+  <div class="ex"><div class="q"><span class="src">Q4 (B)</span>Deduce Lagrange's formula. Then, given f(3) = 168, f(7) = 120, f(9) = 72, f(10) = 63, estimate f(6).</div><div class="s">
+  <p><strong>Deduction:</strong> see Unit 3 §3.7. Write f(x) = Σ Aᵢ ∏<sub>j≠i</sub>(x − xⱼ) and put x = xᵢ to get Aᵢ = yᵢ / ∏<sub>j≠i</sub>(xᵢ − xⱼ).</p>
+  \[ f(6) = \frac{(6-7)(6-9)(6-10)}{(3-7)(3-9)(3-10)}168 + \frac{(6-3)(6-9)(6-10)}{(7-3)(7-9)(7-10)}120 + \frac{(6-3)(6-7)(6-10)}{(9-3)(9-7)(9-10)}72 + \frac{(6-3)(6-7)(6-9)}{(10-3)(10-7)(10-9)}63 \]
+  \[ = \frac{-12}{-168}(168) + \frac{36}{24}(120) + \frac{12}{-12}(72) + \frac{9}{21}(63) = 12 + 180 - 72 + 27 \]
+  <p class="ans">f(6) = 147</p></div></div>
+
+  <div class="ex"><div class="q"><span class="src">Q5 (A)</span>Find the maximum and minimum values from: x = 0..5 and y = 0, 0.25, 0, 2.25, 16, 56.25.</div><div class="s">
+  <div class="tbl"><table><tr><th>x</th><th>y</th><th>Δ</th><th>Δ²</th><th>Δ³</th><th>Δ⁴</th><th>Δ⁵</th></tr>
+  <tr><td>0</td><td>0</td><td>0.25</td><td>−0.5</td><td>3</td><td>6</td><td>0</td></tr>
+  <tr><td>1</td><td>0.25</td><td>−0.25</td><td>2.5</td><td>9</td><td>6</td><td></td></tr>
+  <tr><td>2</td><td>0</td><td>2.25</td><td>11.5</td><td>15</td><td></td><td></td></tr>
+  <tr><td>3</td><td>2.25</td><td>13.75</td><td>26.5</td><td></td><td></td><td></td></tr>
+  <tr><td>4</td><td>16</td><td>40.25</td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>5</td><td>56.25</td><td></td><td></td><td></td><td></td><td></td></tr></table></div>
+  <p>Δ⁴ is constant, so the data is an exact <strong>quartic</strong>. Its leading coefficient is Δ⁴/4! = 6/24 = ¼. It is zero at x = 0 and (doubly, since the value touches 0) at x = 2, so <strong>y = x²(x − 2)²/4</strong>. Check: x = 3 gives 9·1/4 = 2.25 ✓; x = 5 gives 25·9/4 = 56.25 ✓.</p>
+  <p>y′ = ¼[2x(x−2)² + 2x²(x−2)] = x(x−1)(x−2) = 0, so x = 0, 1, 2.</p>
+  <p>y″ = 3x² − 6x + 2: at x = 0 it is 2 &gt; 0 (min); at x = 1 it is −1 &lt; 0 (max); at x = 2 it is 2 &gt; 0 (min).</p>
+  <p class="ans">Minimum y = 0 at x = 0 and x = 2; maximum y = 0.25 at x = 1</p>
+  <p class="small">The general method (Newton's formula, dy/dp = 0) gives the same result, but spotting the exact polynomial is much faster.</p></div></div>
+  <div class="ex"><div class="q"><span class="src">Q5 (B)</span>Solve U<sub>x+1</sub> + V<sub>x</sub> − 3U<sub>x</sub> = x and 3U<sub>x</sub> + V<sub>x+1</sub> − 5V<sub>x</sub> = 4ˣ, with U₁ = 2, V₁ = 0.</div><div class="s">
+  <p>With E: (E − 3)U + V = x … (1) and 3U + (E − 5)V = 4ˣ … (2).</p>
+  <p>Operate on (1) with (E − 5) and subtract (2): [(E−5)(E−3) − 3]U = (E−5)x − 4ˣ = (x + 1 − 5x) − 4ˣ.</p>
+  \[ (E^2 - 8E + 12)U = (E-2)(E-6)U = 1 - 4x - 4^x \]
+  <p><strong>CF:</strong> A·2ˣ + B·6ˣ.</p>
+  <p><strong>PI for −4ˣ:</strong> −4ˣ/f(4) = −4ˣ/(16 − 32 + 12) = 4ˣ/4.</p>
+  <p><strong>PI for 1 − 4x:</strong> with E = 1 + Δ, f = 5 − 6Δ + Δ². So \(\frac{1}{5}\left(1 + \frac{6\Delta}{5} + \cdots\right)(1 - 4x) = \frac15\left(1 - 4x - \frac{24}{5}\right) = -\frac{4x}{5} - \frac{19}{25}\).</p>
+  \[ U_x = A\,2^x + B\,6^x + \frac{4^x}{4} - \frac{4x}{5} - \frac{19}{25} \]
+  <p>From (1): V = x − (E − 3)U = A·2ˣ − 3B·6ˣ − 4ˣ/4 − 3x/5 − 18/25.</p>
+  <p>The conditions U₁ = 2 and V₁ = 0 give 2A + 6B = 2.56 and 2A − 18B = 2.32, so B = 1/100 and A = 5/4.</p>
+  <p class="ans">Uₓ = (5/4)2ˣ + 6ˣ/100 + 4ˣ/4 − 4x/5 − 19/25 and Vₓ = (5/4)2ˣ − 3·6ˣ/100 − 4ˣ/4 − 3x/5 − 18/25</p>
+  <p class="small">Check: from the recurrences directly, U = 2, 7, 25, 93 and V = 0, −2, −15, −86 for x = 1..4, and the formulas match.</p></div></div>
+
+  <div class="ex"><div class="q"><span class="src">Q6</span>Solve u<sub>xx</sub> + u<sub>yy</sub> = 0 on the unit square with u(x, 0) = 2x, u(0, y) = −y, u(x, 1) = 2x − 1, u(1, y) = 2 − y, and h = ⅓.</div><div class="s">
+  <div class="box trick"><div class="tag">Trick</div><p>All four edges come from <strong>u = 2x − y</strong>, which is linear and therefore harmonic. So the exact answer is u = 2x − y at every point, and the 5-point equations reproduce it exactly.</p></div>
+  <p>Interior points: u₁ = (⅓, ⅓), u₂ = (⅔, ⅓), u₃ = (⅓, ⅔), u₄ = (⅔, ⅔). The boundary neighbours are u(⅓, 0) = ⅔, u(⅔, 0) = 4/3, u(0, ⅓) = −⅓, u(0, ⅔) = −⅔, u(1, ⅓) = 5/3, u(1, ⅔) = 4/3, u(⅓, 1) = −⅓ and u(⅔, 1) = ⅓.</p>
+  <ul>
+  <li>4u₁ = u₂ + u₃ − ⅓ + ⅔ = u₂ + u₃ + ⅓</li>
+  <li>4u₂ = u₁ + u₄ + 4/3 + 5/3 = u₁ + u₄ + 3</li>
+  <li>4u₃ = u₁ + u₄ − ⅔ − ⅓ = u₁ + u₄ − 1</li>
+  <li>4u₄ = u₂ + u₃ + 4/3 + ⅓ = u₂ + u₃ + 5/3</li>
+  </ul>
+  <p>(1st) − (4th): 4(u₁ − u₄) = −4/3, so u₄ = u₁ + ⅓. (2nd) − (3rd): u₂ = u₃ + 1. Substituting gives u₁ = ⅓.</p>
+  <p class="ans">u₁ = 1/3, u₂ = 1, u₃ = 0, u₄ = 2/3 (= 2x − y ✓)</p></div></div>
+
+  <div class="ex"><div class="q"><span class="src">Q7 (A)</span>Compute π from ∫₀¹ dx/(1+x²) using 8 intervals, to 4 decimals.</div><div class="s">
+  <p>h = ⅛. y at x = 0, ⅛, …, 1: 1, 0.98462, 0.94118, 0.87671, 0.8, 0.71910, 0.64, 0.56637, 0.5.</p>
+  \[ \text{Simpson: } \frac{1}{24}\Big[(1 + 0.5) + 4(0.98462 + 0.87671 + 0.71910 + 0.56637) + 2(0.94118 + 0.8 + 0.64)\Big] = \frac{1}{24}[1.5 + 12.58720 + 4.76235] = 0.785398 \]
+  <p class="ans">π = 4 × 0.785398 = 3.1416</p>
+  <p class="small">The Trapezoidal rule would give π ≈ 3.1390, so Simpson is far better. Always use Simpson unless the question names a rule.</p></div></div>
+  <div class="ex"><div class="q"><span class="src">Q7 (B)</span>f(x) = 1/x² + 1. Show that f(a, b, c) = (ab + bc + ca)/(a²b²c²).</div><div class="s">
+  <p>The constant 1 has zero divided differences, so work with 1/x² only.</p>
+  \[ f(a,b) = \frac{\frac1{b^2} - \frac1{a^2}}{b - a} = \frac{a^2 - b^2}{a^2b^2(b-a)} = -\frac{a+b}{a^2b^2} \]
+  \[ f(a,b,c) = \frac{f(b,c) - f(a,b)}{c - a} = \frac{1}{c-a}\left[\frac{a+b}{a^2b^2} - \frac{b+c}{b^2c^2}\right] = \frac{(a+b)c^2 - (b+c)a^2}{a^2b^2c^2(c-a)} \]
+  <p>Numerator: ac² + bc² − a²b − a²c = ac(c − a) + b(c − a)(c + a) = (c − a)(ab + bc + ca).</p>
+  <p class="ans">f(a, b, c) = (ab + bc + ca)/(a²b²c²) ∎</p></div></div>
+
+  <div class="ex"><div class="q"><span class="src">Q8 (A)</span>Newton-Raphson for cos x − x² − x = 0 (radians), to 4 decimals.</div><div class="s">
+  <p>f = cos x − x² − x and f′ = −sin x − 2x − 1. f(0) = 1 &gt; 0 and f(1) = −1.46 &lt; 0. Start at x₀ = 0.5.</p>
+  <div class="tbl"><table><tr><th>n</th><th>xₙ</th><th>f(xₙ)</th><th>f′(xₙ)</th></tr>
+  <tr><td>0</td><td>0.5</td><td>0.1275826</td><td>−2.4794255</td></tr>
+  <tr><td>1</td><td>0.5514565</td><td>−0.0037984</td><td>−2.6268414</td></tr>
+  <tr><td>2</td><td>0.5500105</td><td>≈ −0.000003</td><td></td></tr>
+  <tr><td>3</td><td>0.5500093</td><td></td><td></td></tr></table></div>
+  <p class="ans">Root = 0.5500</p></div></div>
+  <div class="ex"><div class="q"><span class="src">Q8 (B)</span>First two non-zero terms of the Taylor series for y′ = x² + y², y(0) = 0.</div><div class="s">
+  <ul>
+  <li>y′ = x² + y², so y′(0) = 0</li>
+  <li>y″ = 2x + 2yy′, so y″(0) = 0</li>
+  <li>y‴ = 2 + 2y′² + 2yy″, so <strong>y‴(0) = 2</strong></li>
+  <li>y⁗ = 6y′y″ + 2yy‴, which is 0 at 0; y⁽⁵⁾ = 6y″² + 8y′y‴ + 2yy⁗, also 0</li>
+  <li>y⁽⁶⁾ = 20y″y‴ + 10y′y⁗ + 2yy⁽⁵⁾, also 0 at 0</li>
+  <li>y⁽⁷⁾ = 20y‴² + (terms with y, y′, y″) gives <strong>y⁽⁷⁾(0) = 80</strong></li>
+  </ul>
+  \[ y = \frac{2}{3!}x^3 + \frac{80}{7!}x^7 = \frac{x^3}{3} + \frac{x^7}{63} \]
+  <p class="ans">y = x³/3 + x⁷/63 (the next term is 2x¹¹/2079)</p>
+  <p class="small">Shortcut: put y ≈ x³/3 into y′ = x² + y² = x² + x⁶/9 and integrate: y = x³/3 + x⁷/63. Same answer, much faster (this is Picard's idea).</p></div></div>
+  <div class="pager"><a href="#u5">← Unit 5</a><a href="#formulas">Formula sheet →</a></div>
+</section>

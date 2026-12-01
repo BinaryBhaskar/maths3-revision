@@ -1,0 +1,193 @@
+
+<!-- ======================= UNIT 2 ======================= -->
+<section class="view" id="u2">
+  <div class="view-head">
+    <div class="eyebrow">Unit II</div>
+    <h2>Roots of Equations &amp; Linear Systems</h2>
+    <ul class="toc">
+      <li><a href="#u2-loc">2.1 Locating a root</a></li>
+      <li><a href="#u2-bis">2.2 Bisection</a></li>
+      <li><a href="#u2-rf">2.3 Regula falsi</a></li>
+      <li><a href="#u2-sec">2.4 Secant</a></li>
+      <li><a href="#u2-nr">2.5 Newton-Raphson</a></li>
+      <li><a href="#u2-nrs">2.6 NR for two equations</a></li>
+      <li><a href="#u2-it">2.7 Iteration method</a></li>
+      <li><a href="#u2-ord">2.8 Order of convergence</a></li>
+      <li><a href="#u2-ge">2.9 Gauss elimination &amp; pivoting</a></li>
+      <li><a href="#u2-gj">2.10 Gauss-Jordan &amp; inverse</a></li>
+      <li><a href="#u2-jgs">2.11 Jacobi &amp; Gauss-Seidel</a></li>
+      <li><a href="#u2-2m">2-mark answers</a></li>
+    </ul>
+  </div>
+
+  <h3 id="u2-loc"><span class="num">2.1</span>Locating a root (graphical method)</h3>
+  <p><strong>Intermediate value property:</strong> if f is continuous on [a, b] and \(f(a)\) and \(f(b)\) have <strong>opposite signs</strong>, then there is at least one root between a and b. Every bracketing method starts by finding such a pair a, b by trying x = 0, 1, 2, …</p>
+  <p><strong>Graphical method:</strong> plot \(y = f(x)\) and read off where it crosses the x-axis. An easier way is to split \(f(x) = 0\) as \(g(x) = h(x)\), plot both simple curves, and read the x of their intersection. Example: \(x - e^{-x} = 0\) becomes \(y = x\) and \(y = e^{-x}\), which cross near x = 0.57. This only gives a rough starting value.</p>
+  <div class="box trick"><div class="tag">Trick</div><p>Switch the calculator to <strong>radians</strong> whenever the equation has sin, cos or tan of x (2024-25 Q3, 2025-26 Q8A). Look for the words "measured in radians". In degrees you get nonsense.</p></div>
+
+  <h3 id="u2-bis"><span class="num">2.2</span>Bisection method (Bolzano)</h3>
+  <p><a class="video" href="https://www.youtube.com/watch?v=gyA68tD7oO4" target="_blank" rel="noopener">Watch: Bisection</a></p>
+  <ol>
+    <li>Find a, b with \(f(a)\,f(b) \lt 0\).</li>
+    <li>Take the midpoint \(x_1 = \dfrac{a + b}{2}\) and compute \(f(x_1)\).</li>
+    <li>If \(f(x_1) = 0\), stop. Otherwise keep the half where the sign changes: replace whichever endpoint has the <strong>same sign</strong> as \(f(x_1)\).</li>
+    <li>Repeat until two successive midpoints agree to the required accuracy.</li>
+  </ol>
+  <p>After n steps the interval length is \(\dfrac{b - a}{2^n}\). So the number of steps needed for accuracy ε is \(n \ge \dfrac{\log\big((b-a)/\varepsilon\big)}{\log 2}\).</p>
+  <div class="ex"><div class="q"><span class="src">Example</span>Find a root of \(x^3 - 4x - 9 = 0\) by bisection.</div>
+  <div class="s">
+  <p>\(f(2) = -9 \lt 0\) and \(f(3) = 6 \gt 0\), so the root is in (2, 3).</p>
+  <div class="tbl"><table><tr><th>n</th><th>a (f −)</th><th>b (f +)</th><th>x = (a+b)/2</th><th>f(x)</th></tr>
+  <tr><td>1</td><td>2</td><td>3</td><td>2.5</td><td>−3.3750</td></tr>
+  <tr><td>2</td><td>2.5</td><td>3</td><td>2.75</td><td>0.7969</td></tr>
+  <tr><td>3</td><td>2.5</td><td>2.75</td><td>2.625</td><td>−1.4121</td></tr>
+  <tr><td>4</td><td>2.625</td><td>2.75</td><td>2.6875</td><td>−0.3391</td></tr>
+  <tr><td>5</td><td>2.6875</td><td>2.75</td><td>2.71875</td><td>0.2209</td></tr>
+  <tr><td>6</td><td>2.6875</td><td>2.71875</td><td>2.703125</td><td>−0.0611</td></tr>
+  <tr><td>7</td><td>2.703125</td><td>2.71875</td><td>2.7109375</td><td>0.0794</td></tr>
+  <tr><td>8</td><td>2.703125</td><td>2.7109375</td><td>2.7070313</td><td>0.0090</td></tr>
+  </table></div>
+  <p class="ans">Root ≈ 2.706 (the true root is 2.7065).</p></div></div>
+  <div class="box exam"><div class="tag">2023-24 Q1(iii): advantages and disadvantages</div>
+  <p><strong>Advantages:</strong> it always converges once the root is bracketed; it is simple and needs only f, not f′; the error bound \((b-a)/2^n\) is known in advance.</p>
+  <p><strong>Disadvantages:</strong> convergence is very slow (linear, error halves each step); it needs a starting interval with a sign change; it cannot find double roots like \((x-1)^2 = 0\), where there is no sign change.</p></div>
+
+  <h3 id="u2-rf"><span class="num">2.3</span>Regula falsi (method of false position)</h3>
+  <p><a class="video" href="https://www.youtube.com/watch?v=X19CiBx9gRM" target="_blank" rel="noopener">Watch: Regula Falsi</a></p>
+  <p>Instead of the midpoint, join \((a, f(a))\) and \((b, f(b))\) by a straight chord and take the point where the chord cuts the x-axis.</p>
+  <div class="box formula"><div class="tag">Formula</div>
+  \[ x = \frac{a\,f(b) - b\,f(a)}{f(b) - f(a)} \qquad \text{equivalently} \qquad x = a - \frac{(b - a)\,f(a)}{f(b) - f(a)} \]
+  <p class="small">Then keep the sub-interval where the sign changes, as in bisection.</p></div>
+  <div class="ex"><div class="q"><span class="src">Example</span>Find the root of \(x^3 - 2x - 5 = 0\) in (2, 3) by regula falsi.</div>
+  <div class="s">
+  <p>\(f(2) = -1\) and \(f(3) = 16\). \(x_1 = \dfrac{2(16) - 3(-1)}{16 - (-1)} = \dfrac{35}{17} = 2.05882\) with \(f(x_1) = -0.3908 \lt 0\), so the new interval is (2.05882, 3).</p>
+  <div class="tbl"><table><tr><th>n</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr>
+  <tr><td class="l">x<sub>n</sub></td><td>2.05882</td><td>2.08126</td><td>2.08964</td><td>2.09274</td><td>2.09388</td><td>2.09431</td></tr>
+  <tr><td class="l">f(x<sub>n</sub>)</td><td>−0.3908</td><td>−0.1472</td><td>−0.0547</td><td>−0.0202</td><td>−0.0075</td><td>−0.0028</td></tr></table></div>
+  <p>Notice that b = 3 never moves. That is why regula falsi is slow here. <span class="ans">Root ≈ 2.0945.</span></p></div></div>
+  <div class="box exam"><div class="tag">2025-26 Q1(C): disadvantage of false position</div>
+  <p>One endpoint often stays <strong>fixed</strong> for many steps (when the curve is convex or concave on the interval), so the interval does not shrink to zero. Convergence is only linear and can be slower than bisection. It also needs an initial bracket with a sign change.</p></div>
+
+  <h3 id="u2-sec"><span class="num">2.4</span>Secant method</h3>
+  <p>The same chord formula as regula falsi, but always use the <strong>last two</strong> points. There is no sign checking and no bracket to maintain.</p>
+  <div class="box formula"><div class="tag">Formula</div>
+  \[ x_{n+1} = x_n - \frac{(x_n - x_{n-1})\,f(x_n)}{f(x_n) - f(x_{n-1})} \]
+  <p class="small">The order is 1.618, faster than regula falsi. It may diverge, because the root is not kept bracketed.</p></div>
+  <p>Fully solved PYQ: 2025-26 Q3(B), \(x - e^{-x} = 0\), in <a href="#pyq-2526">Past papers</a>.</p>
+
+  <h3 id="u2-nr"><span class="num">2.5</span>Newton-Raphson method</h3>
+  <p><strong>Derivation:</strong> let \(x_0\) be an approximation and \(x_0 + h\) the exact root. By Taylor, \(0 = f(x_0 + h) \approx f(x_0) + h\,f'(x_0)\), so \(h = -f(x_0)/f'(x_0)\).</p>
+  <div class="box formula"><div class="tag">Formula</div>
+  \[ x_{n+1} = x_n - \frac{f(x_n)}{f'(x_n)} \]
+  <p class="small">Convergence is quadratic (order 2): the number of correct digits roughly doubles each step. It converges if \(|f(x)\,f''(x)| \lt |f'(x)|^2\) near the root. Start where f and f″ have the same sign (Fourier condition).</p></div>
+  <h4>Graphical interpretation (2023-24 Q7(i))</h4>
+  <p>At the point \(P_0(x_0, f(x_0))\) on the curve, draw the <strong>tangent</strong>. Its equation is \(y - f(x_0) = f'(x_0)(x - x_0)\). Put \(y = 0\): it cuts the x-axis at \(x_1 = x_0 - f(x_0)/f'(x_0)\). This \(x_1\) is the next approximation. Draw the tangent at \((x_1, f(x_1))\), and so on. The tangents slide down the curve towards the root. So Newton-Raphson replaces the curve by its tangent line at each step. It fails when the tangent is nearly horizontal, i.e. \(f'(x) \approx 0\).</p>
+  <div class="ex"><div class="q"><span class="src">Example</span>Solve \(x^3 - 2x - 5 = 0\) by Newton-Raphson.</div>
+  <div class="s">
+  \[ f'(x) = 3x^2 - 2,\qquad x_{n+1} = x_n - \frac{x_n^3 - 2x_n - 5}{3x_n^2 - 2} = \frac{2x_n^3 + 5}{3x_n^2 - 2} \]
+  <p>\(x_0 = 2\): \(x_1 = 21/10 = 2.1\), \(x_2 = 2.094568\), \(x_3 = 2.0945515\). <span class="ans">Root = 2.0946.</span> Compare: regula falsi needed 6+ steps.</p></div></div>
+
+  <h4>Special Newton formulas (derivations are asked often)</h4>
+  <p><a class="video" href="https://www.youtube.com/watch?v=c_Esgec6szc" target="_blank" rel="noopener">Watch: Bakhshali square roots</a></p>
+  <div class="tbl"><table>
+  <tr><th class="l">Find</th><th class="l">Take f(x) =</th><th class="l">Iteration</th></tr>
+  <tr><td class="l">√N</td><td class="l">x² − N</td><td class="l">x<sub>n+1</sub> = ½ (x<sub>n</sub> + N / x<sub>n</sub>)</td></tr>
+  <tr><td class="l">1/N (no division)</td><td class="l">1/x − N</td><td class="l">x<sub>n+1</sub> = x<sub>n</sub> (2 − N x<sub>n</sub>)</td></tr>
+  <tr><td class="l">k-th root of N</td><td class="l">x<sup>k</sup> − N</td><td class="l">x<sub>n+1</sub> = [ (k−1) x<sub>n</sub> + N / x<sub>n</sub><sup>k−1</sup> ] / k</td></tr>
+  <tr><td class="l">1/√N</td><td class="l">1/x² − N</td><td class="l">x<sub>n+1</sub> = ½ x<sub>n</sub> (3 − N x<sub>n</sub>²)</td></tr>
+  </table></div>
+  <p class="small">Derivation for √N: \(f = x^2 - N\), \(f' = 2x\), so \(x - \dfrac{x^2 - N}{2x} = \dfrac{x^2 + N}{2x} = \tfrac12\left(x + \tfrac Nx\right)\). The other rows follow the same way.</p>
+  <p>Fully solved PYQ: √12 (2024-25 Q8A) in <a href="#pyq-2425">Past papers</a>.</p>
+
+  <h3 id="u2-nrs"><span class="num">2.6</span>Newton-Raphson for two non-linear equations</h3>
+  <p>Solve \(f(x, y) = 0,\ g(x, y) = 0\) from a guess \((x_0, y_0)\). Write \(x_1 = x_0 + h,\ y_1 = y_0 + k\) and expand both equations by Taylor to first order:</p>
+  \[ f + h f_x + k f_y = 0, \qquad g + h g_x + k g_y = 0 \]
+  <div class="box formula"><div class="tag">Formula (all values at \((x_0, y_0)\))</div>
+  \[ J = \begin{vmatrix} f_x &amp; f_y \\ g_x &amp; g_y \end{vmatrix},\qquad h = -\frac{f\,g_y - g\,f_y}{J},\qquad k = -\frac{g\,f_x - f\,g_x}{J} \]</div>
+  <div class="ex"><div class="q"><span class="src">Example</span>Solve \(x^2 + y = 11,\ y^2 + x = 7\) starting from \((3.5, -1.8)\).</div>
+  <div class="s">
+  <p>\(f = x^2 + y - 11\), \(g = y^2 + x - 7\), \(f_x = 2x\), \(f_y = 1\), \(g_x = 1\), \(g_y = 2y\).</p>
+  <p><strong>Iteration 1:</strong> \(f = -0.55\), \(g = -0.26\), \(f_x = 7\), \(g_y = -3.6\), so \(J = 7(-3.6) - 1 = -26.2\).</p>
+  \[ h = -\frac{(-0.55)(-3.6) - (-0.26)(1)}{-26.2} = 0.08550,\qquad k = -\frac{(-0.26)(7) - (-0.55)(1)}{-26.2} = -0.04847 \]
+  <p>So \(x_1 = 3.58550,\ y_1 = -1.84847\). <strong>Iteration 2</strong> gives \(x_2 = 3.58443,\ y_2 = -1.84813\), and the third iteration does not change these. <span class="ans">x = 3.5844, y = −1.8481.</span></p></div></div>
+
+  <h3 id="u2-it"><span class="num">2.7</span>Iteration method (fixed point, x = φ(x))</h3>
+  <p>Rewrite \(f(x) = 0\) as \(x = \varphi(x)\) and iterate \(x_{n+1} = \varphi(x_n)\).</p>
+  <div class="box formula"><div class="tag">Convergence condition</div><p>\(|\varphi'(x)| \lt 1\) near the root. The smaller \(|\varphi'|\), the faster the convergence. If the condition fails for one rearrangement, try another.</p></div>
+  <div class="ex"><div class="q"><span class="src">Example</span>Solve \(2x - \log_{10}x = 7\).</div>
+  <div class="s">
+  <p>Rewrite as \(x = \varphi(x) = \tfrac12(\log_{10}x + 7)\). Then \(\varphi'(x) = \dfrac{1}{2x\ln 10} \approx 0.057 \lt 1\) near x = 3.8, so the iteration converges.</p>
+  <p>\(f(3) = -1.48\) and \(f(4) = 0.40\). Start at \(x_0 = 3.6\): 3.77815, 3.78864, 3.78924, 3.78928, 3.78928. <span class="ans">Root = 3.7893.</span></p></div></div>
+
+  <h3 id="u2-ord"><span class="num">2.8</span>Order of convergence</h3>
+  <p>If \(e_n\) is the error at step n and \(|e_{n+1}| \approx C|e_n|^p\), then p is the <strong>order</strong>. p = 1 is linear and p = 2 is quadratic.</p>
+  <div class="tbl"><table><tr><th class="l">Method</th><th>Order</th><th class="l">Needs</th></tr>
+  <tr><td class="l">Bisection</td><td>1 (error halves)</td><td class="l">bracket</td></tr>
+  <tr><td class="l">Regula falsi</td><td>1</td><td class="l">bracket</td></tr>
+  <tr><td class="l">Iteration x = φ(x)</td><td>1</td><td class="l">|φ′| &lt; 1</td></tr>
+  <tr><td class="l">Secant</td><td>1.618</td><td class="l">2 starting values</td></tr>
+  <tr><td class="l">Newton-Raphson</td><td>2</td><td class="l">f′(x)</td></tr></table></div>
+  <p class="small">Proof that NR is quadratic: with \(x_n = \alpha + e_n\), Taylor gives \(e_{n+1} = \dfrac{f''(\alpha)}{2f'(\alpha)}\,e_n^2\).</p>
+
+  <h3 id="u2-ge"><span class="num">2.9</span>Gauss elimination and pivoting</h3>
+  <p><a class="video" href="https://www.youtube.com/watch?v=1_LoKI-qh5U" target="_blank" rel="noopener">Watch: Gauss Elimination</a></p>
+  <p>Reduce the augmented matrix [A | B] to <strong>upper triangular</strong> form with row operations, then solve by <strong>back substitution</strong> (z first, then y, then x).</p>
+  <div class="ex"><div class="q"><span class="src">Example</span>Solve \(x + 4y - z = -5,\ x + y - 6z = -12,\ 3x - y - z = 4\).</div>
+  <div class="s">
+  \[ \left[\begin{array}{ccc|c} 1 &amp; 4 &amp; -1 &amp; -5 \\ 1 &amp; 1 &amp; -6 &amp; -12 \\ 3 &amp; -1 &amp; -1 &amp; 4 \end{array}\right] \xrightarrow[R_3 - 3R_1]{R_2 - R_1} \left[\begin{array}{ccc|c} 1 &amp; 4 &amp; -1 &amp; -5 \\ 0 &amp; -3 &amp; -5 &amp; -7 \\ 0 &amp; -13 &amp; 2 &amp; 19 \end{array}\right] \xrightarrow{R_3 - \frac{13}{3}R_2} \left[\begin{array}{ccc|c} 1 &amp; 4 &amp; -1 &amp; -5 \\ 0 &amp; -3 &amp; -5 &amp; -7 \\ 0 &amp; 0 &amp; \frac{71}{3} &amp; \frac{148}{3} \end{array}\right] \]
+  <p>Back substitution: \(z = 148/71 = 2.0845\). Then \(-3y = -7 + 5z\), so \(y = -81/71 = -1.1408\). Then \(x = -5 - 4y + z = 117/71 = 1.6479\).</p>
+  <p class="ans">x = 1.6479, y = −1.1408, z = 2.0845</p></div></div>
+  <h4>Pivoting</h4>
+  <ul>
+    <li><strong>Partial pivoting:</strong> before eliminating column k, look down that column (from row k downwards), find the entry with the <strong>largest absolute value</strong>, and swap its row into the pivot position. This avoids dividing by zero or by tiny numbers, which magnify round-off.</li>
+    <li><strong>Complete (total) pivoting</strong> (2024-25 Q1C): search the <strong>whole remaining submatrix</strong> for the largest absolute value and bring it to the pivot position by swapping <strong>both rows and columns</strong>. Swapping columns reorders the unknowns, so keep track of which variable each column now represents. It is the most stable choice, but slower, so it is rarely used by hand.</li>
+  </ul>
+  <div class="box exam"><div class="tag">2025-26 Q1(D): how do we avoid computational errors in Gauss elimination?</div>
+  <p>(1) Use <strong>partial (or complete) pivoting</strong>, so we never divide by a zero or very small pivot. (2) <strong>Scale</strong> the equations so the coefficients are of similar size. (3) Carry <strong>extra significant digits</strong> and round only the final answer. (4) Check the result by substituting it back, and improve it by iterative refinement if needed.</p></div>
+
+  <h3 id="u2-gj"><span class="num">2.10</span>Gauss-Jordan method and matrix inverse</h3>
+  <p>Like Gauss elimination, but eliminate the pivot column both <strong>above and below</strong> the pivot, and make every pivot 1. The matrix becomes the <strong>identity</strong>, and the last column directly gives x, y, z. No back substitution is needed.</p>
+  <p><strong>Inverse:</strong> write \([A \mid I]\) and apply Gauss-Jordan until the left half is I. The right half is then \(A^{-1}\). With partial pivoting, at each column first bring the largest-|value| entry (among the remaining rows) to the pivot position.</p>
+  <p>Both PYQs are solved in full: 2023-24 Q3(ii) (system) in <a href="#pyq-2324">Past papers</a> and 2025-26 Q3(A) (inverse with pivoting) in <a href="#pyq-2526">Past papers</a>.</p>
+  <div class="box trick"><div class="tag">Trick: check the inverse</div><p>Multiply one row of A by one column of your A⁻¹: you must get 1 on the diagonal and 0 elsewhere. It takes 30 seconds and catches sign slips. Also, det A = the product of the pivots (with a sign change for each row swap).</p></div>
+
+  <h3 id="u2-jgs"><span class="num">2.11</span>Iterative methods: Jacobi and Gauss-Seidel</h3>
+  <p><a class="video" href="https://www.youtube.com/watch?v=UKYpwlkEGzI" target="_blank" rel="noopener">Watch: Jacobi</a> <a class="video" href="https://www.youtube.com/watch?v=3_wt_EQG1WY" target="_blank" rel="noopener">Watch: Gauss Seidel</a></p>
+  <div class="box formula"><div class="tag">Convergence condition (2024-25 Q1D)</div>
+  <p>The coefficient matrix should be <strong>diagonally dominant</strong>: in every row, the absolute value of the diagonal coefficient is at least the sum of the absolute values of the other coefficients, and strictly greater in at least one row:</p>
+  \[ |a_{ii}| \ge \sum_{j \ne i} |a_{ij}| \]
+  <p class="small">This is a <em>sufficient</em> condition: if it holds, Jacobi and Gauss-Seidel converge for any starting guess.</p></div>
+  <p>Solve each equation for its diagonal unknown:</p>
+  \[ x = \frac{1}{a_1}(d_1 - b_1y - c_1z),\quad y = \frac{1}{b_2}(d_2 - a_2x - c_2z),\quad z = \frac{1}{c_3}(d_3 - a_3x - b_3y) \]
+  <ul>
+    <li><strong>Jacobi:</strong> compute all new values using only the <strong>old</strong> values from the previous round.</li>
+    <li><strong>Gauss-Seidel:</strong> use each new value <strong>immediately</strong>. New x goes into the y equation, and new x and y go into the z equation. It converges about twice as fast.</li>
+  </ul>
+  <div class="ex"><div class="q"><span class="src">Example</span>Solve \(20x + y - 2z = 17,\ 3x + 20y - z = -18,\ 2x - 3y + 20z = 25\) by Jacobi and Gauss-Seidel.</div>
+  <div class="s">
+  <p>Diagonally dominant: 20 &gt; 1 + 2, 20 &gt; 3 + 1 and 20 &gt; 2 + 3. ✓</p>
+  \[ x = \tfrac{1}{20}(17 - y + 2z),\quad y = \tfrac1{20}(-18 - 3x + z),\quad z = \tfrac1{20}(25 - 2x + 3y) \]
+  <div class="tbl"><table><tr><th class="l">Round</th><th>Jacobi x</th><th>y</th><th>z</th><th>Gauss-Seidel x</th><th>y</th><th>z</th></tr>
+  <tr><td class="l">0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+  <tr><td class="l">1</td><td>0.85</td><td>−0.9</td><td>1.25</td><td>0.85</td><td>−1.0275</td><td>1.01088</td></tr>
+  <tr><td class="l">2</td><td>1.02</td><td>−0.965</td><td>1.03</td><td>1.00246</td><td>−0.99983</td><td>0.99978</td></tr>
+  <tr><td class="l">3</td><td>1.00125</td><td>−1.0015</td><td>1.00325</td><td>0.99997</td><td>−1.00001</td><td>1.00000</td></tr>
+  <tr><td class="l">4</td><td>1.0004</td><td>−1.00002</td><td>0.99965</td><td colspan="3" class="l">already converged</td></tr></table></div>
+  <p class="ans">x = 1, y = −1, z = 1. Gauss-Seidel got there in 3 rounds; Jacobi needed more.</p></div></div>
+  <div class="ex"><div class="q"><span class="src">2023-24 · Q1(iv)</span>Is the system \(x_1 + x_2 + 4x_3 = 9,\ 8x_1 - 3x_2 + 2x_3 = 20,\ 4x_1 + 11x_2 - x_3 = 33\) diagonally dominant?</div>
+  <div class="s">
+  <p><strong>As given: no.</strong> Row 1: \(|1| \lt |1| + |4|\). Row 2: \(|-3| \lt 8 + 2\). Row 3: \(|-1| \lt 4 + 11\).</p>
+  <p><strong>Trick (write this for full marks):</strong> rearrange the equations as</p>
+  \[ 8x_1 - 3x_2 + 2x_3 = 20,\quad 4x_1 + 11x_2 - x_3 = 33,\quad x_1 + x_2 + 4x_3 = 9 \]
+  <p>Now 8 &gt; 3 + 2, 11 &gt; 4 + 1 and 4 &gt; 1 + 1, so <span class="ans">the reordered system is diagonally dominant</span>. Gauss-Seidel then gives \(x_1 = 3, x_2 = 2, x_3 = 1\).</p></div></div>
+
+  <h3 id="u2-2m"><span class="num">✎</span>Ready-made 2-mark answers</h3>
+  <div class="box exam"><div class="tag">Write these as they are</div>
+  <p><strong>Condition of convergence for an iterative method for AX = B:</strong> the coefficient matrix must be diagonally dominant, i.e. \(|a_{ii}| \ge \sum_{j\ne i}|a_{ij}|\) in every row, with strict inequality in at least one row. If the system is not, try rearranging the equations.</p>
+  <p><strong>Complete pivoting:</strong> at each step of Gauss elimination, the element of largest magnitude in the entire remaining coefficient submatrix is chosen as the pivot and moved into place by interchanging rows and columns. The column swaps change the order of the unknowns, which must be recorded.</p>
+  <p><strong>Partial pivoting:</strong> at each step, the element of largest magnitude in the current column (on or below the diagonal) is chosen as the pivot by interchanging rows only.</p>
+  <p><strong>Advantages of Gauss-Seidel over Jacobi:</strong> it uses updated values immediately, so it converges faster (about twice as fast) and needs storage for only one set of values.</p>
+  <p><strong>Newton-Raphson geometric meaning:</strong> the next approximation is the x-intercept of the tangent to y = f(x) at the current point.</p>
+  </div>
+  <div class="pager"><a href="#u1">← Unit 1</a><a href="#u3">Unit 3 →</a></div>
+</section>

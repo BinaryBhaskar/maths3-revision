@@ -1,0 +1,182 @@
+               B. Tech. Second Year Examination, Session : 2025 - 26
+         Branch : Computer Science & Engineering / Information Technology
+                                 Semester : Third
+                                Class Test : Second
+                        Paper Code : CSUCTE1 / ITUCTE1
+             MATHEMATICS - III (NUMERICAL METHODS)
+  Maximum Marks: 15                   Time: 60 Minutes              Date: October 07, 2025
+
+Note :   (i) Attempt any FIVE questions in all. (ii) Only Scientific Calculator is Allowed.
+                             "          r          !   #
+                                                 2
+                           1    1              δ
+   1 : Prove that E −1 = ∆ 2 δ2 + δ 1 + 4 − δ2 , where E, ∆ and δ is a shift operator,
+       forward difference and central difference operator respectively.
+                                                                       [CO 3 : BTL 2] Marks 3.
+   2 : Interpolate the Second and Fifth term of the sequence 0, –, 8, 15, –, 35.
+                                                                     [CO 3 : BTL 2] Marks 3.
+   3 : Using Newton’s divided difference Interpolation formula, Find the form of the function
+         f (x) under suitable assumption from the following data:    [CO 3 : BTL 3] Marks 3.
+                                            x   0 1     2    5
+                                          f (x) 2 3     12 147
+
+   4 : Write only difference equations of uxx + uyy = 0, Numerically under the boundary
+         conditions:
+                                     u(x, 0) = 2x ; u(0, y) = −y
+                                 u(x, 1) = 2x − 1 ; u(1, y) = 2 − y
+         with square mesh of width h = 1/3.
+                                                                   [CO 5 : BTL 3] Marks 3.
+   5 : Using Runge - Kutta Method of Third order, Evaluate the value of y, when x = 1.1,
+                      dy y  1
+         given that     + = 2 ; y(1) = 1.                            [CO 5 : BTL 5] Marks 3.
+                      dx x x
+                                                                                        dy
+   6 : Using Taylor’s Series Method, Find y at x = 1.1 correct to 3 decimal places from dx =
+         log(xy), given y(1) = 2.                                   [CO 5 : BTL 5] Marks 3.
+   7:       (A) What is the disadvantage of Lagrange’s Interpolation ?
+                                                                   [CO 3 : BTL 1] Marks 1.5.
+            (B) What are the Merits and Demerits of the Euler’s Method.
+                                                                 [CO 5 : BTL 1] Marks 1.5.
+                                        **********************
+
+
+                                                 1
+               B. Tech. Second Year Examination, Session : 2024 - 25
+         Branch : Computer Science & Engineering / Information Technology
+                                 Semester : Third
+                                Class Test : Second
+                        Paper Code : CSUCTE1 / ITUCTE1
+              MATHEMATICS - III (NUMERICAL METHODS)
+  Maximum Marks: 15                          Time: 60 Minutes          Date: October 25, 2024
+
+Note :    (i) Attempt any FIVE questions in all. (ii) Only Scientific Calculator is Allowed.
+                         r
+                                2
+   1 : Prove that 2 δ + δ 1 + δ4 = ∆, where ∆ and δ is a forward difference and central dif-
+                   1 2
+
+       ference operator.                                         [CO 3 : BTL 2] Marks 3.
+
+   2 : If function f (x) = x12 then show that second divided difference for the arguments a, b, c
+                            ab + bc + ca
+         is f (a, b, c) =                .                              [CO 3 : BTL 3] Marks 3.
+                              a2 b 2 c 2
+   3 : Following are the population of a district.                       [CO 3 : BTL 2] Marks 3.
+                               Y ear(x)        1881 1891 1901 1911 1921 1931
+                            P opulation(y)     363 391 421      ?   467 501
+         Find the population of the year 1911.
+   4 : Write only difference equations of boundary value problem for the Poisson equation
+                             uxx + uyy = x2 − 1, |x| ≤ 1, |y| ≤ 1
+                                     u = 0 on the boundary of the square.
+         Using the Five Point Formula with square mesh of width h = 1/2.
+                                                                   [CO 5 : BTL 2] Marks 3.
+                                                                    dy
+   5 : Using Runge - Kutta method of second order, find y(0.1) when dx = −y, y(0) = 1.
+                                                                       [CO 5 : BTL 3] Marks 3.
+                                                                           dy
+   6 : Which is better Taylor’s method or Runge-Kutta method ? Why ? Given dx = x+
+         y, y(0) = 1, find y(0.1) by Taylor’s Series.                  [CO 5 : BTL 3] Marks 3.
+   7:        (A) Explain the use of Lagrange’s Interpolation Formula for Inverse Interpolation.
+                                                                   [CO 3 : BTL 1] Marks 1.5.
+             (B) If u satisfies Laplace equation and u = 100 on the boundary of a square, what
+                 will be the value of u at an interior grid point.  [CO 5 : BTL 1] Marks 1.5.
+
+                                              **********************
+
+
+                                                     1
+              B. Tech. Second Year Examination, Session : 2023 - 24
+                    Branch : Computer Science & Engineering
+                               Semester : Third
+                              Class Test : Second
+                            Paper Code : CSUCTE1
+              MATHEMATICS - III (Numerical Methods)
+  Maximum Marks: 15                Time: 60 Minutes           Date: December 06, 2023
+
+
+Note :     (1) Attempt TWO questions in all. Question Number 1 is Compulsory
+               and carries 08 Marks. All other questions carries 07 Marks each.
+           (2) Only Scientific Calculator is Allowed.
+
+                                    SECTION - A
+                            (Short Answer Type Questions)
+
+   1 : Attempt any Four parts of question. Each parts carries equal Two Marks. 4×2 = 08
+
+           (A) How do we avoid computational errors in Gauss Elimination ?.
+           (B) Define an iterative procedure for solving a system of algebraic equations
+               AX = B . What do we mean by convergence of an iterative procedure.
+           (C) What is inverse interpolation and explain the use of Lagrange’s interpolation
+               formula for inverse interpolation.
+           (D) Can we decide the degree of the polynomial that a data represents by
+               writing the forward or backward difference tables ?. Explain it.
+                                              
+                                     5x + 12
+           (E) Evaluate 42                       , interval of differencing being unity.
+                                   x2 + 5x + 6
+                                      SECTION - B
+                               (Long Answer Type Questions)
+
+ Note: Attempt any One question. Question carry Seven Marks.                     1 × 07 = 07
+
+   2:      (A) Show that the nth differences of a polynomial of the nth degree are constant
+               when the values of independent variable are at equal intervals.            4
+           (B) A second degree polynomial passes through the points (1, −1), (2, −1), (3, 1), (4, 5).
+               Find the polynomial.                                                        3
+   3:      (A) Solve the following system of equations using Gauss Seidel Iteration Method.
+                              10x + 2y + z = 9
+                              x + 10y − z = −22
+                              −2x+3y+10z = 22                                       4
+                                 3    2
+           (B) Express f (x) = 3x + x + x + 1, in the factorial notation, interval of
+                differencing being unity.                                                   3
+
+                                            ———————
+                 B. Tech. Third Semester Examination, Session: 2022 - 23
+                        Branch : Computer Science & Engineering
+                                  Class Test : Second
+                                      Paper: Fifth
+                               Paper Code : CS203TBS05
+                   MATHEMATICS - III (Numerical Methods)
+      Maximum Marks: 15                Time: 60 Minutes           Date: December 07, 2022
+
+
+   Note :      (1) Attempt TWO questions in all. Question Number 1 is Compulsory
+                   and carries 08 Marks. All other questions carries 07 Marks each.
+               (2) Only Scientific Calculator is Allowed.
+
+                                        SECTION - A
+                                (Short Answer Type Questions)
+
+Question 1: Attempt any Four parts of question. Each parts carries equal Two Marks. 4×2 = 08
+
+               (A) How do we avoid computational errors in Gauss Elimination ?.
+               (B) Define an iterative procedure for solving a system of algebraic equations
+                   AX = B . What do we mean by convergence of an iterative procedure.
+               (C) What is inverse interpolation and explain the use of Lagrange’s interpolation
+                   formula for inverse interpolation.
+               (D) Can we decide the degree of the polynomial that a data represents by
+                   writing the forward or backward difference tables ?. Explain it.
+                                                  
+                                         5x + 12
+               (E) Evaluate 42                       , interval of differencing being unity.
+                                       x2 + 5x + 6
+                                          SECTION - B
+                                   (Long Answer Type Questions)
+
+    Note: Attempt any One question. Question carry Seven Marks.                      1 × 07 = 07
+
+Question 2:    (A) Show that the nth differences of a polynomial of the nth degree are constant
+                   when the values of independent variable are at equal intervals.            4
+               (B) A second degree polynomials passes through the points (1, −1), (2, −1), (3, 1), (4, 5).
+                   Find the polynomial.                                                        3
+Question 3:    (A) Solve the following system of equations using Gauss Seidel Iteration Method.
+                                  10x + 2y + z = 9
+                                  x + 10y − z = −22
+                                  −2x+3y+10z = 22                                       4
+                                     3    2
+               (B) Express f (x) = 3x + x + x + 1, in the factorial notation, interval of
+                    differencing being unity.                                                   3
+
+                                                ———————
+

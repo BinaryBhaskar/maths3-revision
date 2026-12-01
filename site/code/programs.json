@@ -1,0 +1,146 @@
+[
+ {
+  "id": "errors",
+  "unit": 1,
+  "title": "Absolute, relative & percentage error",
+  "input": "3.141592 3.14\n",
+  "hint": "Ea = |X − X₁|, Er = Ea/|X|, Ep = 100·Er",
+  "pyq": "Q1 error parts, every year"
+ },
+ {
+  "id": "fit_line",
+  "unit": 1,
+  "title": "Least squares: straight line y = a + bx",
+  "input": "5\n0 1 2 3 4\n1 1.8 3.3 4.5 6.3\n",
+  "hint": "b = (nΣxy − ΣxΣy)/(nΣx² − (Σx)²), a = (Σy − bΣx)/n",
+  "pyq": "Q2 curve fitting"
+ },
+ {
+  "id": "fit_parabola",
+  "unit": 1,
+  "title": "Least squares: parabola y = a + bx + cx²",
+  "input": "6\n20 40 60 80 100 120\n5.5 9.1 14.9 22.8 33.3 46\n",
+  "hint": "3 normal equations from Σxᵏ (k = 0..4) and Σxᵏy (k = 0..2), solved by Gauss elimination",
+  "pyq": "2024-25 Q2"
+ },
+ {
+  "id": "fit_exp",
+  "unit": 1,
+  "title": "Least squares: y = abˣ (via log₁₀)",
+  "input": "5\n2 3 4 5 6\n8.3 15.4 33.1 65.2 127.4\n",
+  "hint": "Y = log y = A + Bx, then a = 10ᴬ, b = 10ᴮ",
+  "pyq": "2023-24 Q2(ii)"
+ },
+ {
+  "id": "bisection",
+  "unit": 2,
+  "title": "Bisection method",
+  "input": "2 3 0.0001\n",
+  "hint": "m = (a+b)/2; keep the half where f changes sign",
+  "pyq": "2024-25 Q3, Q1 every year"
+ },
+ {
+  "id": "regula_falsi",
+  "unit": 2,
+  "title": "Regula falsi (false position)",
+  "input": "3 4 0.0001\n",
+  "hint": "x = (a f(b) − b f(a)) / (f(b) − f(a))",
+  "pyq": "2023-24 Q3(i)"
+ },
+ {
+  "id": "secant",
+  "unit": 2,
+  "title": "Secant method",
+  "input": "0 1 0.0001\n",
+  "hint": "x₂ = x₁ − (x₁ − x₀) f(x₁)/(f(x₁) − f(x₀)); no bracket",
+  "pyq": "2025-26 Q3B"
+ },
+ {
+  "id": "newton_raphson",
+  "unit": 2,
+  "title": "Newton–Raphson method",
+  "input": "0.5 0.00001\n",
+  "hint": "x₁ = x − f(x)/f′(x)",
+  "pyq": "2025-26 Q8A, 2024-25 Q8A"
+ },
+ {
+  "id": "iteration",
+  "unit": 2,
+  "title": "Iteration (fixed point) x = φ(x)",
+  "input": "0.5 0.0001\n",
+  "hint": "Converges if |φ′(x)| < 1 near the root",
+  "pyq": "Unit 2 theory"
+ },
+ {
+  "id": "gauss_elimination",
+  "unit": 2,
+  "title": "Gauss elimination (partial pivoting)",
+  "input": "3\n1 1 1 9\n2 -3 4 13\n3 4 5 40\n",
+  "hint": "Pivot → eliminate below → back-substitute",
+  "pyq": "2023-24 Q3(ii) system"
+ },
+ {
+  "id": "gauss_jordan",
+  "unit": 2,
+  "title": "Gauss–Jordan method",
+  "input": "3\n1 1 1 9\n2 -3 4 13\n3 4 5 40\n",
+  "hint": "Make pivot 1, zero the whole column (above and below)",
+  "pyq": "2023-24 Q3(ii)"
+ },
+ {
+  "id": "jacobi",
+  "unit": 2,
+  "title": "Jacobi iteration",
+  "input": "3\n8 -3 2 20\n4 11 -1 33\n1 1 4 9\n0.0001\n",
+  "hint": "New values use only old values; needs diagonal dominance",
+  "pyq": "2023-24 Q1(iv) system (reordered)"
+ },
+ {
+  "id": "gauss_seidel",
+  "unit": 2,
+  "title": "Gauss–Seidel iteration",
+  "input": "3\n8 -3 2 20\n4 11 -1 33\n1 1 4 9\n0.0001\n",
+  "hint": "Use each new value immediately; faster than Jacobi",
+  "pyq": "2023-24 Q1(iv) system (reordered)"
+ },
+ {
+  "id": "diff_table",
+  "unit": 3,
+  "title": "Forward difference table",
+  "input": "4\n45 0.7071\n50 0.7660\n55 0.8192\n60 0.8660\n",
+  "hint": "Δʲyᵢ = Δʲ⁻¹yᵢ₊₁ − Δʲ⁻¹yᵢ",
+  "pyq": "Every interpolation question"
+ },
+ {
+  "id": "newton_forward",
+  "unit": 3,
+  "title": "Newton's forward interpolation",
+  "input": "4\n45 0.7071\n50 0.7660\n55 0.8192\n60 0.8660\n52\n",
+  "hint": "p = (x − x₀)/h; term ×= (p − j + 1)/j",
+  "pyq": "2024-25 Q4A (sin 52°)"
+ },
+ {
+  "id": "newton_backward",
+  "unit": 3,
+  "title": "Newton's backward interpolation",
+  "input": "5\n-1 -21\n0 6\n1 15\n2 12\n3 3\n2.65\n",
+  "hint": "p = (x − xₙ)/h; term ×= (p + j − 1)/j",
+  "pyq": "2023-24 Q4(ii) (−21 version)"
+ },
+ {
+  "id": "lagrange",
+  "unit": 3,
+  "title": "Lagrange's interpolation",
+  "input": "4\n3 168\n7 120\n9 72\n10 63\n6\n",
+  "hint": "y = Σ yᵢ Π (x − xⱼ)/(xᵢ − xⱼ), j ≠ i",
+  "pyq": "2025-26 Q4B"
+ },
+ {
+  "id": "divided_diff",
+  "unit": 3,
+  "title": "Newton's divided differences",
+  "input": "4\n3 168\n7 120\n9 72\n10 63\n6\n",
+  "hint": "f[x₀,x₁] = (f₁ − f₀)/(x₁ − x₀); f = f₀ + (x−x₀)f[x₀,x₁] + …",
+  "pyq": "Unit 3, 2024-25 Q1E"
+ }
+]

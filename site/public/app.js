@@ -1,0 +1,740 @@
+import { LEVELS, TOPICS, Q1_SPLIT, SLOTS, PLAN, PYQS, TRICKS, FORMULAS, CARDS, QUICK_PROMPTS } from './data.js'
+
+// ───────── helpers ─────────
+const $ = (s, el = document) => el.querySelector(s)
+const $$ = (s, el = document) => [...el.querySelectorAll(s)]
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d } catch { return d } }
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} }
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36)
+const fmt1 = (n) => (Math.round(n * 10) / 10).toFixed(1)
+const TOPIC = Object.fromEntries(TOPICS.map((t) => [t.id, t]))
+const UNITS = { 1: 'Errors & curve fitting', 2: 'Equations & linear systems', 3: 'Finite differences & interpolation', 4: 'Differentiation, integration & difference eq.', 5: 'ODEs & PDEs', 0: 'Coding (Units 1–3)' }
+const SHORT = {
+  't-err': 'Errors', 't-ls': 'Least squares', 't-mpv': 'Moments',
+  't-bisrf': 'Bisection·RF·Secant', 't-nr': 'Newton-Raphson', 't-gj': 'Gauss·G-Jordan', 't-jgs': 'Jacobi·Seidel',
+  't-ops': 'Operators', 't-newton': 'Newton fwd/bwd', 't-lag': 'Lagrange·div. diff',
+  't-diff': 'Derivatives·max/min', 't-int': 'Trap·Simpson·Weddle', 't-de': 'Difference eq.',
+  't-ode': 'Euler·Taylor·RK', 't-lap': 'Laplace·Poisson', 't-code': 'Programs C/Py',
+}
+
+// ───────── markdown + KaTeX ─────────
+const md = new marked.Marked({ gfm: true })
+md.use(markedKatex({ throwOnError: false, nonStandard: true }))
+const mdPre = (s) => s
+  .replace(/\[([^\]\n]+)\]\(file:\/\/[^)\s]+\)/g, (_, t) => '`' + t.replace(/`/g, '') + '`')
+  .replace(/\\\[([\s\S]+?)\\\]/g, (_, m) => `\n$$\n${m.trim()}\n$$\n`)
+  .replace(/\\\(([\s\S]+?)\\\)/g, (_, m) => `$${m.trim()}$`)
+// ───────── syntax colours (C / Python) ─────────
+const KW = {
+  c: new Set('if else for while do return break continue switch case default goto sizeof struct union enum typedef static const extern register volatile'.split(' ')),
+  py: new Set('if elif else for while return break continue def class import from as in not and or is lambda pass try except finally raise with yield global nonlocal assert del'.split(' ')),
+}
+const TY = {
+  c: new Set('int float double char void long short unsigned signed bool FILE size_t'.split(' ')),
+  py: new Set('True False None int float str list range len print input abs round min max sum map zip enumerate math'.split(' ')),
+}
+const TOK = {
+  c: /(\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|("(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?)|(^[ \t]*#[^\n]*)|(\b\d+\.?\d*(?:[eE][+-]?\d+)?[fFlLuU]?\b|\.\d+(?:[eE][+-]?\d+)?\b)|([A-Za-z_]\w*)(?=\s*\()|([A-Za-z_]\w*)/gm,
+  py: /(#[^\n]*)|("{3}[\s\S]*?(?:"{3}|$)|'{3}[\s\S]*?(?:'{3}|$)|[rfbRFB]?"(?:\\.|[^"\\\n])*"?|[rfbRFB]?'(?:\\.|[^'\\\n])*'?)|(^[ \t]*@[\w.]+)|(\b\d+\.?\d*(?:[eE][+-]?\d+)?j?\b|\.\d+\b)|([A-Za-z_]\w*)(?=\s*\()|([A-Za-z_]\w*)/gm,
+}
+const LANG = { c: 'c', h: 'c', cpp: 'c', 'c++': 'c', py: 'py', python: 'py', python3: 'py' }
+function hl(code, lang) {
+  const L = LANG[(lang || '').toLowerCase()]
+  if (!L) return esc(code)
+  let out = '', last = 0
+  const sp = (c, t) => `<span class="tk-${c}">${esc(t)}</span>`
+  for (const m of code.matchAll(TOK[L])) {
+    out += esc(code.slice(last, m.index)); last = m.index + m[0].length
+    const [t, com, str, pre, num, fn] = m
+    out += com ? sp('com', t) : str ? sp('str', t) : pre ? sp('pre', t) : num ? sp('num', t)
+      : KW[L].has(t) ? sp('kw', t) : TY[L].has(t) ? sp('ty', t) : fn ? sp('fn', t) : esc(t)
+  }
+  return out + esc(code.slice(last))
+}
+md.use({ renderer: { code({ text, lang }) { const l = (lang || '').split(/\s/)[0]; return `<pre><code class="hl${l ? ' language-' + esc(l) : ''}">${hl(text, l)}</code></pre>\n` } } })
+const renderMd = (s) => { try { return md.parse(mdPre(s || '')) } catch (e) { return `<pre>${esc(s)}</pre>` } }
+const mdCache = new Map()
+const mdc = (s) => { if (!mdCache.has(s)) mdCache.set(s, renderMd(s)); return mdCache.get(s) }
+
+// ───────── state ─────────
+const DEFAULT = { readiness: {}, checks: {}, plan: {}, cards: {}, code: {}, examDate: '2026-12-03', examTime: '10:00', theme: 'auto', savedAt: 0 }
+let S = structuredClone(DEFAULT)
+async function loadState() {
+  const local = lsGet('m3.state', null)
+  let remote = null
+  try { const r = await fetch('/api/state'); if (r.ok) remote = await r.json() } catch {}
+  const pick = [remote, local].filter((x) => x && typeof x === 'object').sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0))[0]
+  S = { ...structuredClone(DEFAULT), ...(pick || {}) }
+}
+let saveTimer
+function save() {
+  S.savedAt = Date.now()
+  lsSet('m3.state', S)
+  clearTimeout(saveTimer)
+  saveTimer = setTimeout(() => fetch('/api/state', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(S) }).catch(() => {}), 500)
+}
+let toastTimer
+function toast(msg) {
+  let t = $('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.append(t) }
+  t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true }, 2200)
+}
+
+// ───────── marks model ─────────
+const lvl = (id, R = S.readiness) => R[id] ?? 0
+const fr = (id, R) => LEVELS[lvl(id, R)].f
+function marks(R = S.readiness) {
+  const q1u = {}
+  let q1 = 0
+  for (const u in Q1_SPLIT) { q1u[u] = 0; for (const [t, w] of Object.entries(Q1_SPLIT[u])) q1u[u] += 4 * w * fr(t, R); q1 += q1u[u] }
+  const slots = SLOTS.map((s) => ({ ...s, exp: 8 * Object.entries(s.w).reduce((a, [t, w]) => a + w * fr(t, R), 0) }))
+  const best = [...slots].sort((a, b) => b.exp - a.exp || (a.assumed ? 1 : -1)).slice(0, 5)
+  return { q1, q1u, slots, bestIds: new Set(best.map((s) => s.id)), total: q1 + best.reduce((a, s) => a + s.exp, 0) }
+}
+function roi() {
+  const base = marks().total
+  return TOPICS.map((t) => {
+    const cur = lvl(t.id); if (cur >= 3) return null
+    const gain = marks({ ...S.readiness, [t.id]: 3 }).total - base
+    const hrs = Math.max(0.25, t.hours * (1 - LEVELS[cur].f / 0.95))
+    return { t, cur, gain, hrs, rate: gain / hrs }
+  }).filter(Boolean).sort((a, b) => b.rate - a.rate)
+}
+function setLevel(id, l) {
+  S.readiness[id] = l; save()
+  if (route().v === 'notes') syncLv(id); else render()
+}
+// update readiness controls in place (keeps a playing video alive on the notes page)
+function syncLv(id) {
+  $$(`[data-act="lvl"][data-t="${id}"]`).forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.l === lvl(id))))
+  $$(`.notes-nav a[href="#notes/${id}"] .dot`).forEach((d) => { d.outerHTML = dot(id) })
+}
+const lvSeg = (id) => `<span class="seg lv" role="group" aria-label="Readiness">${LEVELS.map((L) =>
+  `<button type="button" data-act="lvl" data-t="${id}" data-l="${L.id}" aria-pressed="${lvl(id) === L.id}" title="${L.label} (${Math.round(L.f * 100)}%)">${L.short}</button>`).join('')}</span>`
+const dot = (id) => `<span class="dot l${lvl(id)}" title="${LEVELS[lvl(id)].label}"></span>`
+
+// ───────── time / plan ─────────
+const examAt = () => new Date(`${S.examDate}T${S.examTime || '10:00'}`)
+function dayDate(day) { const d = new Date(`${S.examDate}T00:00`); d.setDate(d.getDate() - 3 + day); return d }
+function blockTimes(b) {
+  const d = dayDate(b.day); const [h1, m1] = b.at.split(':').map(Number); const [h2, m2] = b.end.split(':').map(Number)
+  const s = new Date(d); s.setHours(h1, m1, 0, 0); const e = new Date(d); e.setHours(h2, m2, 0, 0); return [s, e]
+}
+function nowBlock() {
+  const now = new Date()
+  const cur = PLAN.find((b) => { const [s, e] = blockTimes(b); return s <= now && now < e })
+  if (cur) return { b: cur, state: 'now' }
+  const next = PLAN.find((b) => blockTimes(b)[0] > now)
+  return next ? { b: next, state: 'next' } : null
+}
+function countdown() {
+  const ms = examAt() - new Date()
+  if (ms <= 0) return { d: 0, h: 0, m: 0, over: true }
+  return { d: Math.floor(ms / 864e5), h: Math.floor(ms / 36e5) % 24, m: Math.floor(ms / 6e4) % 60 }
+}
+function tickTop() {
+  const c = countdown()
+  $('#top-count').textContent = c.over ? 'Exam time — all the best' : `${c.d ? c.d + 'd ' : ''}${c.h}h ${c.m}m left`
+  const big = $('#count-big')
+  if (big) big.innerHTML = c.over ? '<b>Go!</b>' : `<div><b>${c.d}</b><span>days</span></div><div><b>${c.h}</b><span>hrs</span></div><div><b>${c.m}</b><span>min</span></div>`
+}
+
+// ───────── agy ask helpers ─────────
+const askTopic = (t) => `Teach me "${t.name}" from zero for the exam, in about 10 minutes of reading: key formulas, one fully solved past-paper question written the way I should write it, and the twists sir uses. Then give me one practice question and wait for my answer.`
+const askPyq = (src, q) => `Solve this past-paper question exactly as I should write it in the exam (formula, neat table, boxed answer). It is ${src}: "${q}". Look up the full question and data in notes.md (or sources/) first.`
+const askBtn = (q, label = 'Ask agy') => `<button class="btn sm" type="button" data-act="ask" data-q="${esc(q)}">${label}</button>`
+
+// ───────── views ─────────
+const ROUTES = [['dash', 'Today'], ['map', 'Marks map'], ['plan', '2-day plan'], ['check', 'Checklist'], ['revise', 'Quick revision'], ['code', 'Code'], ['notes', 'Notes']]
+function route() { const [v, ...rest] = location.hash.slice(1).split('/'); return { v: ROUTES.some(([r]) => r === v) ? v : 'dash', arg: rest.join('/') } }
+
+function viewDash() {
+  const M = marks(), nb = nowBlock(), r = roi().slice(0, 4)
+  const pct = Math.min(100, (M.total / 60) * 100), pot = (marks(Object.fromEntries(TOPICS.map((t) => [t.id, 3]))).total / 60) * 100
+  const today = PLAN.filter((b) => { const d = dayDate(b.day); const n = new Date(); return d.toDateString() === n.toDateString() })
+  const units = [1, 2, 3, 4, 5, 0].map((u) => {
+    const ts = TOPICS.filter((t) => t.unit === u)
+    const v = ts.reduce((a, t) => a + LEVELS[lvl(t.id)].f / 0.95, 0) / ts.length
+    return `<span style="color:var(--u${u});font-family:var(--display);font-weight:700">${u ? 'U' + u : 'Code'}</span><div class="bar"><i style="width:${v * 100}%;background:var(--u${u})"></i></div><span class="small muted">${Math.round(v * 100)}%</span>`
+  }).join('')
+  return `
+  <div class="hero">
+    <section class="card">
+      <div class="eyebrow">Maths-III end-sem · ${esc(new Date(examAt()).toLocaleString(undefined, { weekday: 'long', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</div>
+      <div class="count" id="count-big" style="margin:.6rem 0 .9rem"></div>
+      <div class="row small">
+        <label>Exam date <input type="date" data-set="examDate" value="${esc(S.examDate)}"></label>
+        <label>Time <input type="time" data-set="examTime" value="${esc(S.examTime)}"></label>
+      </div>
+      ${nb ? `<div class="now-block" style="margin-top:1rem">
+        <div class="eyebrow">${nb.state === 'now' ? 'Right now' : 'Up next'} · Day ${nb.b.day} · ${nb.b.at}–${nb.b.end}</div>
+        <div class="t">${esc(nb.b.title)}</div>
+        <div class="row" style="margin-top:.4rem">${nb.b.t.map((t) => `<span class="chip">${dot(t)} ${esc(SHORT[t])}</span>`).join('')}
+          ${nb.b.go ? `<a class="btn primary sm" href="${nb.b.go}">Open</a>` : ''}${nb.b.ask ? askBtn(nb.b.ask, 'Start with agy') : ''}</div>
+      </div>` : ''}
+    </section>
+    <section class="card">
+      <div class="eyebrow">Expected marks (from your readiness)</div>
+      <div class="gauge">
+        <svg viewBox="0 0 220 128" role="img" aria-label="Expected ${fmt1(M.total)} of 60">
+          <path d="M20 112 A90 90 0 0 1 200 112" fill="none" stroke="var(--grid)" stroke-width="18" stroke-linecap="round"/>
+          <path d="M20 112 A90 90 0 0 1 200 112" fill="none" stroke="var(--accent-soft)" stroke-width="18" stroke-linecap="round" pathLength="100" stroke-dasharray="${pot} 100"/>
+          <path d="M20 112 A90 90 0 0 1 200 112" fill="none" stroke="var(--accent)" stroke-width="18" stroke-linecap="round" pathLength="100" stroke-dasharray="${Math.max(0.01, pct)} 100"/>
+          <text x="110" y="96" text-anchor="middle" class="num" font-size="40" fill="var(--ink)">${fmt1(M.total)}</text>
+          <text x="110" y="120" text-anchor="middle" font-size="13" fill="var(--muted)" font-family="var(--display)">of 60 · pass 24</text>
+        </svg>
+        <div class="stack small" style="flex:1;min-width:160px">
+          <div>Q1 (compulsory): <b>${fmt1(M.q1)}</b> / 20</div>
+          <div>Best 5 of Section B: <b>${fmt1(M.total - M.q1)}</b> / 40</div>
+          <div class="muted">Mark topics in the <a href="#check">checklist</a> or the <a href="#map">map</a>. The light arc is your ceiling if every topic is “cold”.</div>
+        </div>
+      </div>
+      <div class="unitbars" style="margin-top:.8rem">${units}</div>
+    </section>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <section class="card">
+      <h3>Do next: most marks per hour</h3>
+      ${r.length ? `<div class="stack">${r.map((x) => `<div class="row spread">
+        <div><div style="font-weight:600">${dot(x.t.id)} ${esc(x.t.name)}</div><div class="small muted">+${fmt1(x.gain)} marks · ~${fmt1(x.hrs)} h · ${esc(x.t.freq)}</div></div>
+        <div class="row">${x.t.unit ? `<a class="btn sm" href="#notes/${x.t.id}">Notes</a>` : `<a class="btn sm" href="#code">Code</a>`}${askBtn(askTopic(x.t), 'Teach me')}</div></div>`).join('')}</div>` : '<p>Everything is at “cold”. Do a mock paper.</p>'}
+    </section>
+    <section class="card">
+      <h3>Today’s blocks</h3>
+      ${today.length ? today.map(planRow).join('') : `<p class="muted">No plan blocks today. See the <a href="#plan">2-day plan</a>.</p>`}
+    </section>
+  </div>`
+}
+
+function planRow(b) {
+  const [s, e] = blockTimes(b), now = new Date(), isNow = s <= now && now < e
+  return `<div class="blk${b.brk ? ' brk' : ''}${S.plan[b.id] ? ' done' : ''}${isNow ? ' now' : ''}">
+    <input type="checkbox" data-plan="${b.id}" ${S.plan[b.id] ? 'checked' : ''} aria-label="Done: ${esc(b.title)}">
+    <span class="tm">${b.at}–${b.end}</span>
+    <div><div class="ti">${esc(b.title)}</div>${b.t.length ? `<div class="row" style="margin-top:.25rem">${b.t.map((t) => `<span class="chip">${dot(t)} ${esc(SHORT[t])}</span>`).join('')}</div>` : ''}</div>
+    <div class="acts">${b.go ? `<a class="btn sm" href="${b.go}">Open</a>` : ''}${b.ask ? askBtn(b.ask, 'agy') : ''}</div>
+  </div>`
+}
+
+function viewPlan() {
+  const days = [1, 2].map((d) => {
+    const bl = PLAN.filter((b) => b.day === d), work = bl.filter((b) => !b.brk), done = work.filter((b) => S.plan[b.id]).length
+    return `<section class="card day"><h3><span>Day ${d} · ${dayDate(d).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}</span><span class="small muted">${done}/${work.length} done</span></h3>${bl.map(planRow).join('')}</section>`
+  }).join('')
+  return `<div class="row spread" style="margin-bottom:.8rem"><h2>2-day plan</h2><span class="small muted">Ordered by marks per hour. Times are a guide: slide them, don’t skip the mock.</span></div>
+  <div class="callout small" style="margin-bottom:16px">Sleep matters more than the last 2 hours. Difference equations (Day 2) are the block to drop if you’re behind: Q5 can be skipped since you choose 5 of 7.</div>
+  <div class="grid g2">${days}</div>`
+}
+
+function viewMap() {
+  const M = marks(), R = roi()
+  // metro
+  const lines = [1, 2, 3, 4, 5, 0], W = 960, top = 46, gap = 66, x0 = 150, step = 190
+  const svgLines = lines.map((u, i) => {
+    const y = top + i * gap, ts = TOPICS.filter((t) => t.unit === u)
+    const x1 = x0 + (ts.length - 1) * step
+    const q1 = u ? `Q1: ${fmt1(M.q1u[u])}/4` : 'slot: ' + fmt1(M.slots.find((s) => s.id === 'Code').exp) + '/8'
+    return `<g>
+      <text x="16" y="${y + 5}" class="lbl" style="fill:var(--u${u})">${u ? 'Unit ' + u : 'Code'}</text>
+      <line x1="${x0 - 30}" y1="${y}" x2="${x1 + 30}" y2="${y}" stroke="var(--u${u})" stroke-width="8" stroke-linecap="round"/>
+      ${ts.map((t, j) => {
+        const x = x0 + j * step, L = lvl(t.id), fill = ['var(--card)', 'var(--l1)', 'var(--l2)', 'var(--l3)'][L]
+        return `<g class="st" data-act="cycle" data-t="${t.id}" tabindex="0" role="button" aria-label="${esc(t.name)}: ${LEVELS[L].label}. Click to change.">
+          <title>${esc(t.name)} — ${LEVELS[L].label} (click to cycle)</title>
+          <circle class="ring" cx="${x}" cy="${y}" r="13" fill="${fill}" stroke="var(--u${u})" stroke-width="4"/>
+          ${L === 3 ? `<path d="M${x - 5} ${y} l3.5 3.5 l6.5 -7" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>` : ''}
+          <text x="${x}" y="${y + 30}" text-anchor="middle" class="lbl">${esc(SHORT[t.id])}</text>
+        </g>`
+      }).join('')}
+      <text x="${W - 16}" y="${y + 5}" text-anchor="end" class="sub">${q1}</text>
+    </g>`
+  }).join('')
+  const metro = `<svg class="metro" viewBox="0 0 ${W} ${top + lines.length * gap - 10}" role="group" aria-label="Topic map">${svgLines}</svg>`
+  // tiles
+  const tiles = `<div class="tile q1"><div class="q">Q1</div><div class="small">10 × 2 marks, compulsory</div><div class="m">${fmt1(M.q1)}<span class="small"> / 20</span></div></div>` +
+    M.slots.map((s) => `<div class="tile${M.bestIds.has(s.id) ? ' best' : ''}">${M.bestIds.has(s.id) ? '<span class="badge">COUNTS ✓</span>' : ''}
+      <div class="q">${s.id}</div><div class="small">${esc(s.title)}${s.assumed ? ' <span class="muted">(assumed)</span>' : ''}</div>
+      <div class="m">${fmt1(s.exp)}<span class="small"> / 8</span></div>
+      <div class="row" style="margin-top:.3rem">${Object.keys(s.w).map((t) => `<span class="chip" title="${esc(TOPIC[t].name)}">${dot(t)} ${esc(SHORT[t])}</span>`).join('')}</div></div>`).join('')
+  const rows = R.map((x) => `<tr><td>${dot(x.t.id)} ${esc(x.t.name)}<div class="small muted">${esc(x.t.freq)}</div></td><td>${lvSeg(x.t.id)}</td>
+    <td class="num">+${fmt1(x.gain)}</td><td class="num">${fmt1(x.hrs)} h</td><td class="num"><b>${fmt1(x.rate)}</b>/h</td>
+    <td>${x.t.unit ? `<a class="btn sm" href="#notes/${x.t.id}">Notes</a>` : `<a class="btn sm" href="#code">Code</a>`}</td></tr>`).join('')
+  return `<div class="row spread" style="margin-bottom:.8rem"><h2>Marks map</h2>
+    <div class="row small"><span class="dot"></span> not started <span class="dot l1"></span> read <span class="dot l2"></span> solved a PYQ <span class="dot l3"></span> cold</div></div>
+  <section class="card"><div class="row spread"><h3>Topic lines</h3><span class="small muted">Click a station to change its readiness</span></div><div class="metro-wrap">${metro}</div></section>
+  <section class="card" style="margin-top:16px"><div class="row spread"><h3>Paper blueprint · expected ${fmt1(M.total)} / 60</h3><span class="small muted">Q1 + your best 5 of Q2–Q8 (green). The program slot is an assumption until sir confirms the pattern.</span></div>
+    <div class="tiles" style="margin-top:.6rem">${tiles}</div></section>
+  <section class="card" style="margin-top:16px"><h3>Return on time: what to study next</h3>
+    <div class="small muted" style="margin-bottom:.4rem">“+marks” = how much your expected total rises if you take this topic to “cold”. Sorted by marks per hour.</div>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Topic</th><th>Readiness</th><th>+marks</th><th>Time</th><th>Rate</th><th></th></tr></thead><tbody>${rows || '<tr><td colspan="6">All topics cold.</td></tr>'}</tbody></table></div></section>`
+}
+
+let PROGS = null
+async function loadProgs() { if (!PROGS) { try { PROGS = await (await fetch('/api/code')).json() } catch { PROGS = [] } } return PROGS }
+
+function viewCheck() {
+  const progs = PROGS || []
+  let html = `<div class="row spread"><h2>Checklist</h2><span class="small muted">Ticking a PYQ moves that topic up to “PYQ”.</span></div>`
+  for (const u of [1, 2, 3, 4, 5, 0]) {
+    const ts = TOPICS.filter((t) => t.unit === u)
+    html += `<div class="unit-h"><span class="ubadge" style="background:var(--u${u})">${u ? 'U' + u : '</>'}</span><h3 style="margin:0">${esc(UNITS[u])}</h3></div><div class="grid g2">`
+    for (const t of ts) {
+      const list = PYQS[t.id] || []
+      const done = list.filter((_, i) => S.checks[`pyq:${t.id}:${i}`]).length
+      html += `<section class="card topic"><div class="head"><div><div class="name">${esc(t.name)}</div><div class="small muted">${esc(t.freq)} · ~${t.hours} h</div></div>${lvSeg(t.id)}</div>
+        <div class="row" style="margin-top:.5rem">${t.unit ? `<a class="btn sm" href="#notes/${t.id}">Notes</a>` : ''}${askBtn(askTopic(t), 'Teach me')}${list.length ? `<span class="small muted">${done}/${list.length} PYQs</span>` : ''}</div>`
+      if (list.length) {
+        html += `<ul class="pyqs">${list.map(([src, q], i) => { const k = `pyq:${t.id}:${i}`; return `<li class="${S.checks[k] ? 'done' : ''}">
+          <input type="checkbox" data-chk="${k}" data-topic="${t.id}" ${S.checks[k] ? 'checked' : ''} aria-label="Solved ${esc(src)}">
+          <div><span class="src">${esc(src)}</span><span class="qt">${esc(q)}</span></div>${askBtn(askPyq(src, q), 'Solve')}</li>` }).join('')}</ul>`
+      }
+      if (t.id === 't-code') {
+        html += `<ul class="pyqs">${progs.map((p) => `<li><span></span><div><span class="src">Unit ${p.unit}</span><a href="#code/${p.id}">${esc(p.title)}</a></div>
+          <span class="row"><label class="small"><input type="checkbox" data-chk="prog:${p.id}:c" data-topic="t-code" ${S.checks[`prog:${p.id}:c`] ? 'checked' : ''}> C</label>
+          <label class="small"><input type="checkbox" data-chk="prog:${p.id}:py" data-topic="t-code" ${S.checks[`prog:${p.id}:py`] ? 'checked' : ''}> Py</label></span></li>`).join('')}</ul>
+          <div class="small muted" style="margin-top:.4rem">Tick when you can write it from memory (use Practice mode on the Code tab).</div>`
+      }
+      html += `</section>`
+    }
+    html += `</div>`
+  }
+  return html
+}
+
+// notes: pre-rendered by tools/build-notes.mjs into notes.json
+let NOTES = null
+async function loadNotes() { if (!NOTES) { try { NOTES = await (await fetch('/notes.json')).json() } catch { NOTES = { pages: {}, anchors: {}, pyq: {} } } } return NOTES }
+const NOTE_GROUPS = () => [
+  ['Start here', 0, ['start']],
+  ...[1, 2, 3, 4, 5].map((u) => [`Unit ${u} · ${UNITS[u]}`, u, [...TOPICS.filter((t) => t.unit === u).map((t) => t.id), `u${u}-2m`]]),
+  ['Solved past papers', 0, ['pyq-2324', 'pyq-2425', 'pyq-2526']],
+  ['Reference', 0, ['formulas']],
+]
+const NOTE_ORDER = () => NOTE_GROUPS().flatMap((g) => g[2]).filter((id) => NOTES.pages[id])
+const pageShort = (id) => SHORT[id] || (id.endsWith('-2m') ? '2-mark answers' : NOTES.pages[id]?.title.replace(', solved', '') || id)
+function noteTarget(arg) {
+  const a = arg || 'start'
+  if (NOTES.pages[a]) return { page: a, at: null }
+  if (NOTES.anchors[a]) return { page: NOTES.anchors[a], at: a }
+  return { page: 'start', at: null }
+}
+// "2024-25 Q1(A,B) · CT-2" → { year, srcs: ['1A', '1B'] }; CT-2-only and sir's-notes labels have no solved block
+function pyqKeys(label) {
+  const m = label.replace(/\s*·.*$/, '').match(/^(20\d\d-\d\d) Q(\d)(?:\(([^)]+)\))?$/)
+  if (!m) return null
+  const [, year, q, parts] = m
+  const ps = parts ? parts.split(',').map((x) => x.trim()) : [null]
+  return { year, srcs: ps.map((x) => year === '2023-24' ? (x ? `Q${q} (${x})` : `Q${q}`) : q === '1' && x ? `1${x}` : x ? `Q${q} (${x})` : `Q${q}`) }
+}
+function pyqSolution(label) {
+  const k = pyqKeys(label); if (!k) return ''
+  const blocks = k.srcs.map((x) => NOTES.pyq[k.year]?.[x]).filter(Boolean)
+  return blocks.length ? `<details class="pyq-sol"><summary>Worked solution</summary>${blocks.join('')}</details>` : ''
+}
+const playing = new Set()
+const ytEmbed = (id, autoplay) => `<iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0${autoplay ? '&autoplay=1' : ''}" title="YouTube video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`
+const ytCard = (v) => `<figure class="yt-card"><div class="yt-frame">${playing.has(v.id) ? ytEmbed(v.id, false)
+  : `<button type="button" data-act="yt" data-id="${esc(v.id)}" style="background-image:url(https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg)" aria-label="Play video: ${esc(v.title)}"></button>`}</div>
+  <figcaption><span>${esc(v.title)}</span><a href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener">YouTube ↗</a></figcaption></figure>`
+function viewNotes(arg) {
+  if (!NOTES) return '<p>Loading notes…</p>'
+  const { page } = noteTarget(arg), P = NOTES.pages[page], t = TOPIC[page]
+  if (!P) return '<p>Notes not built. Run <code>npm run build-notes</code> in site/.</p>'
+  const groups = NOTE_GROUPS()
+  const nav = groups.map(([label, u, ids]) => `<h4 style="${u ? `--uc:var(--u${u})` : ''}">${u ? '<i></i>' : ''}${esc(label.replace(/ · .*/, ''))}</h4>${ids.filter((id) => NOTES.pages[id]).map((id) =>
+    `<a href="#notes/${id}" ${id === page ? 'aria-current="page"' : ''}>${TOPIC[id] ? dot(id) : ''}<span>${esc(pageShort(id))}</span>${NOTES.pages[id].videos?.length ? '<span class="yt" title="Has video">▶</span>' : ''}</a>`).join('')}`).join('')
+  const jump = `<select class="notes-jump" id="note-jump" aria-label="Jump to page">${groups.map(([label, , ids]) => `<optgroup label="${esc(label)}">${ids.filter((id) => NOTES.pages[id]).map((id) => `<option value="${id}" ${id === page ? 'selected' : ''}>${esc(pageShort(id))}</option>`).join('')}</optgroup>`).join('')}</select>`
+  const u = t?.unit || +(page.match(/^u(\d)-2m$/)?.[1] || 0)
+  const head = t
+    ? `<div class="eyebrow">Unit ${t.unit} · ${esc(UNITS[t.unit])}</div><h2>${esc(t.name)}</h2>
+       <div class="row"><span class="small muted">${esc(t.freq)} · ~${t.hours} h</span>${lvSeg(t.id)}${askBtn(askTopic(t), 'Teach me')}</div>`
+    : `<div class="eyebrow">${u ? `Unit ${u} · ${esc(UNITS[u])}` : page.startsWith('pyq') ? 'Past paper' : 'Notes'}</div><h2>${esc(P.title)}</h2>
+       ${u ? `<div class="row">${askBtn(`Quiz me on the Unit ${u} 2-mark questions: ask ONE at a time, wait for my answer, grade it out of 2 with the ideal exam answer, then ask the next.`, 'Quiz me on these')}</div>` : ''}`
+  const videos = P.videos?.length ? `<div class="videos">${P.videos.map(ytCard).join('')}</div>` : ''
+  const list = t ? PYQS[t.id] || [] : []
+  const pyqs = list.length ? `<section class="note-block"><h3>Past-paper questions on this topic</h3><ul class="pyqs">${list.map(([src, q], i) => {
+    const k = `pyq:${t.id}:${i}`
+    return `<li class="${S.checks[k] ? 'done' : ''}"><input type="checkbox" data-chk="${k}" data-topic="${t.id}" ${S.checks[k] ? 'checked' : ''} aria-label="Solved ${esc(src)}">
+      <div><span class="src">${esc(src)}</span><span class="qt">${esc(q)}</span>${pyqSolution(src)}</div>${askBtn(askPyq(src, q), 'Solve')}</li>` }).join('')}</ul></section>` : ''
+  const progs = P.code?.length ? `<section class="note-block"><h3>Programs for this topic</h3><div class="row">${P.code.map((id) =>
+    `<a class="btn sm" href="#code/${id}">${esc((PROGS || []).find((x) => x.id === id)?.title || id)}</a>`).join('')}</div></section>` : ''
+  const order = NOTE_ORDER(), i = order.indexOf(page), prev = order[i - 1], next = order[i + 1]
+  const pager = `<nav class="note-pager" aria-label="Previous and next page">${prev ? `<a href="#notes/${prev}">← ${esc(pageShort(prev))}</a>` : '<span></span>'}${next ? `<a href="#notes/${next}">${esc(pageShort(next))} →</a>` : ''}</nav>`
+  return `<div class="notes-layout">
+    <nav class="card notes-nav" aria-label="Notes pages">${nav}</nav>
+    <article style="min-width:0">${jump}
+      <header class="note-head" style="${u ? `--uc:var(--u${u})` : ''}">${head}</header>
+      ${videos}<div class="notes">${P.html}</div>${pyqs}${progs}${pager}
+    </article></div>`
+}
+
+// revise
+let rv = { tab: 'formulas', unit: 0, cardUnit: 0, idx: 0, show: false, onlyNew: false }
+function deck() { return CARDS.filter((c) => (!rv.cardUnit || c[1] === rv.cardUnit) && (!rv.onlyNew || S.cards[c[0]] !== 'k')) }
+function viewRevise(arg) {
+  if (arg) rv.tab = arg
+  const tabs = [['formulas', 'Formula cards'], ['tricks', 'Paper tricks'], ['cards', '2-mark flashcards'], ['quiz', 'Rapid-fire with agy']]
+  let body = ''
+  if (rv.tab === 'formulas') {
+    const us = rv.unit ? [rv.unit] : [1, 2, 3, 4, 5]
+    body = `<div class="row" style="margin-bottom:.8rem"><span class="seg">${[0, 1, 2, 3, 4, 5].map((u) => `<button type="button" data-act="f-unit" data-u="${u}" aria-pressed="${rv.unit === u}">${u ? 'Unit ' + u : 'All'}</button>`).join('')}</span></div>
+      <div class="grid fgrid">${us.map((u) => `<section class="card formula-card" style="--uc:var(--u${u})"><div class="row spread"><h3 style="color:var(--u${u})">Unit ${u} · ${esc(UNITS[u])}</h3><a class="btn sm" href="#notes/f-u${u}">Full sheet</a></div><div class="md">${mdc(FORMULAS[u])}</div></section>`).join('')}</div>`
+  } else if (rv.tab === 'tricks') {
+    body = `<section class="card" style="max-width:860px"><div class="md">${mdc(TRICKS)}</div></section>`
+  } else if (rv.tab === 'cards') {
+    const d = deck(); if (rv.idx >= d.length) rv.idx = 0
+    const c = d[rv.idx], known = CARDS.filter((x) => S.cards[x[0]] === 'k').length
+    body = `<div class="fc"><div class="row spread" style="margin-bottom:.6rem"><span class="seg">${[0, 1, 2, 3, 4, 5].map((u) => `<button type="button" data-act="c-unit" data-u="${u}" aria-pressed="${rv.cardUnit === u}">${u ? 'U' + u : 'All'}</button>`).join('')}</span>
+      <label class="small"><input type="checkbox" data-act="c-new" ${rv.onlyNew ? 'checked' : ''}> hide ones I know</label></div>
+      ${c ? `<section class="card face" data-act="c-flip" tabindex="0" role="button" aria-label="Reveal answer">
+        <div class="row spread"><span class="chip" style="color:var(--u${c[1]})">Unit ${c[1]}</span><span class="small muted">${rv.idx + 1} / ${d.length}</span></div>
+        <div class="qtext md">${mdc(c[2])}</div>
+        ${rv.show ? `<div class="ans md">${mdc(c[3])}</div>` : '<div class="small muted">Say the answer out loud, then click or press Space to reveal.</div>'}
+      </section>
+      <div class="row spread" style="margin-top:.7rem"><div class="row"><button class="btn" data-act="c-again" type="button">↺ Again</button><button class="btn primary" data-act="c-know" type="button">✓ Knew it</button></div>
+        <div class="row">${askBtn(`Explain this 2-mark question more deeply and give me a similar one to answer: ${c[2]}`, 'Go deeper')}<button class="btn ghost" data-act="c-next" type="button">Skip →</button></div></div>`
+      : `<section class="card"><p>Deck empty: you know every card in this filter. 🎉</p></section>`}
+      <div class="fc stats" style="margin-top:.8rem"><span>known ${known}/${CARDS.length}</span><button class="btn sm ghost" data-act="c-reset" type="button">reset</button></div></div>`
+  } else {
+    body = `<div class="grid g3">${[1, 2, 3, 4, 5].map((u) => `<section class="card"><h3 style="color:var(--u${u})">Unit ${u}</h3><p class="small muted">${esc(UNITS[u])}</p>
+      ${askBtn(`Rapid-fire quiz on Unit ${u} (${UNITS[u]}): 8 short questions mixing 2-mark theory and quick numericals from the past papers. Ask ONE at a time, wait for my answer, grade it out of 2 with the ideal answer, then ask the next. Keep a running score.`, 'Start quiz')}</section>`).join('')}
+      <section class="card"><h3>Mixed Q1 mock</h3><p class="small muted">10 parts, 2 units each, like the real Q1.</p>${askBtn('Give me a full mock Q1: 10 two-mark parts (2 per unit) in the style of the 2023-26 papers. Show all 10 at once; I will answer them all in one message and then you grade each out of 2.', 'Start mock Q1')}</section>
+      <section class="card"><h3>Program viva</h3><p class="small muted">Algorithm steps and code from memory.</p>${askBtn('Quiz me on the Unit 1–3 programs (code/ folder): name a method, I write the algorithm in steps and the key loop in C; you check it against the reference. One at a time.', 'Start')}</section></div>`
+  }
+  return `<div class="row spread" style="margin-bottom:.8rem"><h2 style="margin:0">Quick revision</h2></div>
+    <div class="subtabs">${tabs.map(([id, l]) => `<a class="btn${rv.tab === id ? ' primary' : ''}" href="#revise/${id}">${l}</a>`).join('')}</div>${body}`
+}
+
+// code
+let cv = { id: null, lang: lsGet('m3.lang', 'c'), mode: 'ref', out: null, cmp: null, running: false }
+const skeleton = (p, lang) => lang === 'c'
+  ? `// ${p.title}\n#include <stdio.h>\n#include <math.h>\n\nint main(void) {\n    \n    return 0;\n}\n`
+  : `# ${p.title}\nimport math\n\n`
+const codeKey = () => `${cv.id}.${cv.lang}${cv.mode === 'practice' ? '.p' : ''}`
+function curProg() { return (PROGS || []).find((p) => p.id === cv.id) }
+function editorValue() { const p = curProg(); return S.code[codeKey()] ?? (cv.mode === 'practice' ? skeleton(p, cv.lang) : p[cv.lang]) }
+function viewCode(arg) {
+  const progs = PROGS || []
+  if (!progs.length) return '<p>Loading programs… (is the server running?)</p>'
+  if (arg && arg !== cv.id) { cv.id = arg; cv.out = null; cv.cmp = null }
+  if (!curProg()) cv.id = progs[0].id
+  const p = curProg()
+  const list = [1, 2, 3].map((u) => `<h4>Unit ${u}</h4>${progs.filter((x) => x.unit === u).map((x) =>
+    `<a href="#code/${x.id}" aria-current="${x.id === cv.id}"><span>${esc(x.title)}</span><span class="ticks">${S.checks[`prog:${x.id}:c`] ? 'C' : ''}${S.checks[`prog:${x.id}:py`] ? ' Py' : ''}</span></a>`).join('')}`).join('')
+  return `<div class="code-layout">
+    <nav class="card prog-list" aria-label="Programs">${list}</nav>
+    <section class="stack">
+      <div class="card">
+        <div class="row spread"><div><div class="eyebrow">Unit ${p.unit} · ${esc(p.pyq || '')}</div><h2 style="margin:.2rem 0">${esc(p.title)}</h2></div>
+          <div class="row"><span class="seg" role="group" aria-label="Language"><button type="button" data-act="lang" data-v="c" aria-pressed="${cv.lang === 'c'}">C</button><button type="button" data-act="lang" data-v="py" aria-pressed="${cv.lang === 'py'}">Python</button></span>
+          <span class="seg" role="group" aria-label="Mode"><button type="button" data-act="mode" data-v="ref" aria-pressed="${cv.mode === 'ref'}">Reference</button><button type="button" data-act="mode" data-v="practice" aria-pressed="${cv.mode === 'practice'}">Practice from memory</button></span></div></div>
+        <div class="callout exam small" style="margin-top:.6rem"><b>Formula:</b> ${esc(p.hint)}</div>
+        ${cv.mode === 'practice' ? '<p class="small muted" style="margin:.5rem 0 0">Write it without looking, then <b>Check</b>: it runs both programs on the same input and compares the output.</p>' : ''}
+      </div>
+      <div class="code-ed"><pre class="code-hl" id="code-hl" aria-hidden="true">${hl(editorValue() + '\n', cv.lang)}</pre><textarea class="editor" id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code editor">${esc(editorValue())}</textarea></div>
+      <div class="row spread">
+        <div class="row">
+          <button class="btn primary" type="button" data-act="run" ${cv.running ? 'disabled' : ''}>▶ Run</button>
+          ${cv.mode === 'practice' ? `<button class="btn primary" type="button" data-act="check" ${cv.running ? 'disabled' : ''}>✓ Check vs reference</button>` : ''}
+          <button class="btn" type="button" data-act="explain">${cv.mode === 'practice' ? 'Ask agy to review' : 'Ask agy to explain'}</button>
+          <button class="btn ghost" type="button" data-act="copy">Copy</button>
+        </div>
+        <button class="btn ghost danger" type="button" data-act="reset">${cv.mode === 'practice' ? 'Clear' : 'Reset to reference'}</button>
+      </div>
+      <div class="grid g2">
+        <div><div class="eyebrow">Input (stdin)</div><textarea class="stdin" id="stdin" spellcheck="false" aria-label="Program input">${esc(S.code[`${cv.id}.stdin`] ?? p.input)}</textarea></div>
+        <div><div class="row spread"><span class="eyebrow">Output</span><span class="status" id="run-status"></span></div><pre class="out" id="out">${outHtml()}</pre></div>
+      </div>
+      ${cv.cmp ? cmpHtml() : ''}
+    </section></div>`
+}
+function outHtml() {
+  const o = cv.out
+  if (!o) return '<span style="opacity:.6">Press Run (⌘/Ctrl+Enter).</span>'
+  if (o.error) return `<span class="err">${esc(o.error)}</span>`
+  return `${esc(o.out)}${o.err ? `<span class="err">${o.out ? '\n' : ''}${esc(o.err)}</span>` : ''}${!o.out && !o.err ? '<span style="opacity:.6">(no output)</span>' : ''}`
+}
+const norm = (s) => (s || '').trim().split('\n').map((l) => l.trimEnd().replace(/\s+/g, ' ')).join('\n')
+function cmpHtml() {
+  const { mine, ref } = cv.cmp, same = mine.ok && norm(mine.out) === norm(ref.out)
+  return `<section class="card"><h3 style="color:var(${same ? '--ok' : '--bad'})">${same ? '✓ Output matches the reference. Tick it in the checklist.' : '✗ Output differs from the reference'}</h3>
+    ${same ? `<label class="small"><input type="checkbox" data-chk="prog:${cv.id}:${cv.lang}" data-topic="t-code" ${S.checks[`prog:${cv.id}:${cv.lang}`] ? 'checked' : ''}> I wrote this from memory (${cv.lang === 'c' ? 'C' : 'Python'})</label>` : ''}
+    <div class="cmp" style="margin-top:.5rem"><div><div class="eyebrow">Yours</div><pre class="out">${esc(mine.out)}<span class="err">${esc(mine.err)}</span></pre></div><div><div class="eyebrow">Reference</div><pre class="out">${esc(ref.out)}</pre></div></div>
+    <p class="small muted">Small number-format differences are fine in the exam; the method and the loop are what get marks.</p></section>`
+}
+async function runCode(code, lang, stdin) {
+  try { const r = await fetch('/api/run', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ lang, code, stdin }) }); return await r.json() } catch (e) { return { ok: false, out: '', err: String(e.message || e), stage: 'net' } }
+}
+async function doRun(check) {
+  const code = $('#editor').value, stdin = $('#stdin').value, lang = cv.lang
+  cv.running = true; $('#run-status').textContent = 'running…'; $('#run-status').className = 'status'
+  $$('[data-act="run"],[data-act="check"]').forEach((b) => { b.disabled = true })
+  const mine = await runCode(code, lang, stdin)
+  cv.out = mine
+  if (check) cv.cmp = { mine, ref: await runCode(curProg()[lang], lang, stdin) }
+  cv.running = false
+  render()
+  const st = $('#run-status')
+  if (st) { st.textContent = `${mine.stage === 'compile' ? 'compile ' : ''}${mine.ok ? 'ok' : 'error'} · ${mine.ms ?? '?'} ms`; st.className = `status ${mine.ok ? 'ok' : 'bad'}` }
+}
+
+// ───────── render / router ─────────
+function renderTabs() {
+  const { v } = route()
+  $('#tabs').innerHTML = ROUTES.map(([r, l]) => `<a href="#${r}" ${r === v ? 'aria-current="page"' : ''}>${l}</a>`).join('')
+}
+let lastView = '', lastKey = ''
+function render() {
+  const { v, arg } = route()
+  renderTabs()
+  const main = $('#view'), y = scrollY
+  const nt = v === 'notes' && NOTES ? noteTarget(arg) : null, key = nt ? `notes/${nt.page}` : v
+  const html = v === 'map' ? viewMap() : v === 'plan' ? viewPlan() : v === 'check' ? viewCheck() : v === 'revise' ? viewRevise(arg) : v === 'code' ? viewCode(arg) : v === 'notes' ? viewNotes(arg) : viewDash()
+  main.innerHTML = html
+  const at = nt?.at && document.getElementById(nt.at)
+  if (at && at.tagName !== 'SECTION') at.scrollIntoView(); else if (key === lastKey) scrollTo(0, y); else scrollTo(0, 0)
+  lastView = v; lastKey = key
+  tickTop()
+}
+addEventListener('hashchange', () => { render(); if (route().v !== lastView) $('#view').focus({ preventScroll: true }) })
+
+// ───────── global events ─────────
+document.addEventListener('click', async (e) => {
+  const el = e.target.closest('[data-act]'); if (!el) return
+  const a = el.dataset.act
+  switch (a) {
+    case 'lvl': setLevel(el.dataset.t, +el.dataset.l); break
+    case 'cycle': setLevel(el.dataset.t, (lvl(el.dataset.t) + 1) % 4); break
+    case 'ask': askAgy(el.dataset.q); break
+    case 'yt': playing.add(el.dataset.id); el.outerHTML = ytEmbed(el.dataset.id, true); break
+    case 'f-unit': rv.unit = +el.dataset.u; render(); break
+    case 'c-unit': rv.cardUnit = +el.dataset.u; rv.idx = 0; rv.show = false; render(); break
+    case 'c-new': rv.onlyNew = el.checked; rv.idx = 0; rv.show = false; render(); break
+    case 'c-flip': if (!e.target.closest('a,button')) { rv.show = !rv.show; render() } break
+    case 'c-know': case 'c-again': case 'c-next': {
+      const c = deck()[rv.idx]
+      if (c && a !== 'c-next') { S.cards[c[0]] = a === 'c-know' ? 'k' : 'a'; save() }
+      const n = deck().length
+      if (!(a === 'c-know' && rv.onlyNew)) rv.idx = n ? (rv.idx + 1) % n : 0
+      else if (rv.idx >= n) rv.idx = 0
+      rv.show = false; render(); break
+    }
+    case 'c-reset': S.cards = {}; save(); render(); break
+    case 'lang': cv.lang = el.dataset.v; lsSet('m3.lang', cv.lang); cv.out = null; cv.cmp = null; render(); break
+    case 'mode': cv.mode = el.dataset.v; cv.out = null; cv.cmp = null; render(); break
+    case 'run': doRun(false); break
+    case 'check': doRun(true); break
+    case 'reset': delete S.code[codeKey()]; save(); cv.cmp = null; render(); break
+    case 'copy': try { await navigator.clipboard.writeText($('#editor').value); toast('Copied') } catch { toast('Copy failed') } break
+    case 'explain': {
+      const p = curProg(), code = $('#editor').value, L = cv.lang === 'c' ? 'C' : 'Python', fence = cv.lang === 'c' ? 'c' : 'python'
+      askAgy(cv.mode === 'practice'
+        ? `I wrote this ${L} program for "${p.title}" from memory. Compare it with the reference in code/${cv.lang}/${p.id}.${cv.lang}, list my mistakes, and say what marks it would get in the exam:\n\n\`\`\`${fence}\n${code}\n\`\`\``
+        : `Explain this ${L} program for "${p.title}" line by line, then give the algorithm in 4–6 exam steps and the sample output for the input:\n\n\`\`\`${fence}\n${code}\n\`\`\``)
+      break
+    }
+    case 'chat-toggle': toggleDock(); break
+    case 'chat-close': toggleDock(false); break
+    case 'chat-full': $('#dock').classList.toggle('full'); break
+    case 'chat-new': newThread(); break
+    case 'chat-stop': stopChat(); break
+    case 'qp': {
+      const q = el.dataset.q
+      if (q.endsWith(': ')) { const ta = $('#prompt'); ta.value = q; ta.focus(); autosize() } else send(q)
+      break
+    }
+    case 'copy-msg': { const m = curThread().msgs[+el.dataset.i]; try { await navigator.clipboard.writeText(m.text); toast('Copied') } catch {} break }
+  }
+})
+document.addEventListener('change', (e) => {
+  const el = e.target
+  if (el.dataset.plan) { S.plan[el.dataset.plan] = el.checked; save(); render() }
+  else if (el.dataset.chk) {
+    S.checks[el.dataset.chk] = el.checked
+    const t = el.dataset.topic
+    if (el.checked && t) {
+      if (t === 't-code') {
+        const n = Object.keys(S.checks).filter((k) => k.startsWith('prog:') && S.checks[k]).length
+        const want = n >= 8 ? 2 : 1
+        if (lvl(t) < want) { S.readiness[t] = want; toast(`Programs → “${LEVELS[want].label}”`) }
+      } else if (lvl(t) < 2) { S.readiness[t] = 2; toast(`${SHORT[t]} → “Solved a PYQ”`) }
+    }
+    save()
+    const v = route().v
+    if (v === 'notes') { el.closest('li')?.classList.toggle('done', el.checked); if (t) syncLv(t) } else if (v !== 'code') render()
+  } else if (el.dataset.set) { S[el.dataset.set] = el.value; save(); render() }
+  else if (el.id === 'note-jump') location.hash = `#notes/${el.value}`
+})
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'editor') { S.code[codeKey()] = e.target.value; save(); paintEditor() }
+  else if (e.target.id === 'stdin') { S.code[`${cv.id}.stdin`] = e.target.value; save() }
+  else if (e.target.id === 'prompt') autosize()
+})
+document.addEventListener('keydown', (e) => {
+  const t = e.target, typing = t.matches?.('input, textarea, select, [contenteditable]')
+  if (t.id === 'editor') {
+    if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); const s = t.selectionStart; t.setRangeText('    ', s, t.selectionEnd, 'end'); t.dispatchEvent(new Event('input', { bubbles: true })) }
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); doRun(cv.mode === 'practice') }
+    return
+  }
+  if (t.id === 'prompt' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('#composer').requestSubmit(); return }
+  if (!typing && e.key === 'C' && e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); toggleDock(); return }
+  if (e.key === 'Escape' && $('#dock').classList.contains('full')) { $('#dock').classList.remove('full'); return }
+  if (!typing && route().v === 'revise' && rv.tab === 'cards') {
+    if (e.key === ' ' || e.key === 'Enter') { if (t.closest?.('button,a')) return; e.preventDefault(); rv.show = !rv.show; render() }
+    else if (e.key === 'ArrowRight') { rv.idx = (rv.idx + 1) % Math.max(1, deck().length); rv.show = false; render() }
+    else if (e.key === 'ArrowLeft') { const n = Math.max(1, deck().length); rv.idx = (rv.idx - 1 + n) % n; rv.show = false; render() }
+  }
+  if (!typing && (e.key === 'Enter' || e.key === ' ') && t.matches?.('.metro .st')) { e.preventDefault(); t.dispatchEvent(new MouseEvent('click', { bubbles: true })) }
+})
+
+// keep the colour layer under the editor in step with its text and scroll
+function paintEditor() {
+  const ta = $('#editor'), pre = $('#code-hl'); if (!ta || !pre) return
+  pre.innerHTML = hl(ta.value + '\n', cv.lang); pre.scrollTop = ta.scrollTop; pre.scrollLeft = ta.scrollLeft
+}
+document.addEventListener('scroll', (e) => {
+  if (e.target.id === 'editor') { const pre = $('#code-hl'); if (pre) { pre.scrollTop = e.target.scrollTop; pre.scrollLeft = e.target.scrollLeft } }
+}, true)
+
+// theme
+function applyTheme() {
+  if (S.theme === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = S.theme
+  $('#theme-btn').textContent = { auto: '◐', light: '☀', dark: '☾' }[S.theme] || '◐'
+  $('#theme-btn').title = `Theme: ${S.theme}`
+}
+$('#theme-btn').addEventListener('click', () => { S.theme = { auto: 'light', light: 'dark', dark: 'auto' }[S.theme] || 'auto'; save(); applyTheme() })
+
+// ───────── chat dock ─────────
+let threads = lsGet('m3.threads', [])
+let curId = lsGet('m3.cur', null)
+let busy = false, ctrl = null, warmed = new Set()
+const saveThreads = () => { lsSet('m3.threads', threads.slice(0, 30)); lsSet('m3.cur', curId) }
+function curThread() {
+  let t = threads.find((x) => x.id === curId)
+  if (!t) { t = { id: uid(), title: 'New chat', conversationId: null, msgs: [] }; threads.unshift(t); curId = t.id; saveThreads() }
+  return t
+}
+function newThread() {
+  if (busy) return toast('Wait for the answer or press Stop')
+  const t = { id: uid(), title: 'New chat', conversationId: null, msgs: [] }
+  threads.unshift(t); curId = t.id; saveThreads(); renderThreads(); renderMsgs(); warm(); $('#prompt').focus()
+}
+function renderThreads() {
+  curThread()
+  $('#thread-sel').innerHTML = threads.map((t) => `<option value="${t.id}" ${t.id === curId ? 'selected' : ''}>${esc(t.title.slice(0, 60))}</option>`).join('')
+}
+$('#thread-sel').addEventListener('change', (e) => {
+  if (busy) { e.target.value = curId; return toast('Wait for the answer or press Stop') }
+  curId = e.target.value; saveThreads(); renderMsgs(); warm()
+})
+function toggleDock(open) {
+  const d = $('#dock'), show = open ?? d.hidden
+  d.hidden = !show; document.body.classList.toggle('dock-open', show)
+  if (show) { renderThreads(); renderMsgs(); warm(); setTimeout(() => $('#prompt').focus(), 30) } else d.classList.remove('full')
+}
+function warm() {
+  const t = curThread(); if (warmed.has(t.id)) return; warmed.add(t.id)
+  fetch('/api/warm', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ threadId: t.id, conversationId: t.conversationId, model: $('#model-sel').value }) }).catch(() => {})
+}
+function msgHtml(m, i) {
+  if (m.role === 'user') return `<div class="msg user">${esc(m.text)}</div>`
+  const tools = m.tools?.length ? `<div class="tools"><details><summary>${m.pending ? 'working · ' : ''}${m.tools.length} step${m.tools.length > 1 ? 's' : ''}: ${esc(m.tools[m.tools.length - 1])}</summary>${m.tools.map((x) => `<div>· ${esc(x)}</div>`).join('')}</details></div>` : ''
+  const body = m.text ? `<div class="md">${renderMd(m.text)}</div>` : m.pending ? '<div class="typing" aria-label="agy is thinking"><i></i><i></i><i></i></div>' : ''
+  const meta = !m.pending ? `<div class="meta">${m.secs ? `${m.secs}s` : ''}${m.text ? `<button class="btn sm ghost" type="button" data-act="copy-msg" data-i="${i}">copy</button>` : ''}</div>` : ''
+  return `<div class="msg agy" data-i="${i}">${tools}${body}${m.err ? `<div class="error">${esc(m.err)}</div>` : ''}${meta}</div>`
+}
+function renderMsgs() {
+  const t = curThread(), box = $('#msgs')
+  box.innerHTML = t.msgs.length ? t.msgs.map(msgHtml).join('') : `<div class="empty-chat"><p><b>agy</b> has your full notes, all 3 solved end-sem papers, the CT-2 papers, sir’s PDFs and the reference programs.</p>
+    <p>Try: “Solve 2024-25 Q6”, “Explain Liebmann in 4 lines”, “Quiz me on Unit 3”, or paste your working to get it checked.</p></div>`
+  box.scrollTop = box.scrollHeight
+}
+let raf = 0
+function scheduleLast() {
+  if (raf) return
+  raf = requestAnimationFrame(() => {
+    raf = 0
+    const t = curThread(), i = t.msgs.length - 1, el = $(`#msgs .msg.agy[data-i="${i}"]`), box = $('#msgs')
+    if (!el) return renderMsgs()
+    const stick = box.scrollHeight - box.scrollTop - box.clientHeight < 80
+    const open = el.querySelector('details')?.open
+    el.outerHTML = msgHtml(t.msgs[i], i)
+    if (open) $(`#msgs .msg.agy[data-i="${i}"] details`)?.setAttribute('open', '')
+    if (stick) box.scrollTop = box.scrollHeight
+  })
+}
+function setBusy(b) {
+  busy = b; $('#send-btn').hidden = b; $('#stop-btn').hidden = !b
+}
+function autosize() { const ta = $('#prompt'); ta.style.height = 'auto'; ta.style.height = Math.min(200, ta.scrollHeight) + 'px' }
+$('#composer').addEventListener('submit', (e) => {
+  e.preventDefault(); const ta = $('#prompt'), v = ta.value.trim(); if (!v || busy) return
+  ta.value = ''; autosize(); send(v)
+})
+function askAgy(text) {
+  toggleDock(true)
+  if (busy) { const ta = $('#prompt'); ta.value = text; autosize(); toast('agy is still answering. Your question is in the box.'); return }
+  send(text)
+}
+async function send(text) {
+  if (busy) return
+  const th = curThread()
+  th.msgs.push({ role: 'user', text })
+  if (th.title === 'New chat') th.title = text.replace(/\s+/g, ' ').slice(0, 60)
+  const m = { role: 'agy', text: '', tools: [], pending: true }
+  th.msgs.push(m)
+  threads = [th, ...threads.filter((x) => x !== th)]
+  saveThreads(); renderThreads(); renderMsgs(); setBusy(true)
+  const t0 = performance.now()
+  ctrl = new AbortController()
+  try {
+    const r = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, signal: ctrl.signal,
+      body: JSON.stringify({ threadId: th.id, text, conversationId: th.conversationId || undefined, model: $('#model-sel').value }) })
+    if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || `HTTP ${r.status}`) }
+    const rd = r.body.getReader(), dec = new TextDecoder(); let buf = ''
+    const handle = (ev) => {
+      if (ev.type === 'delta') { m.text += ev.text; scheduleLast() }
+      else if (ev.type === 'tool') { m.tools.push(ev.detail ? `${ev.name}: ${ev.detail}` : ev.name); scheduleLast() }
+      else if (ev.type === 'done') { if (ev.conversationId) th.conversationId = ev.conversationId }
+      else if (ev.type === 'error') m.err = ev.message
+    }
+    for (;;) {
+      const { value, done } = await rd.read(); if (done) break
+      buf += dec.decode(value, { stream: true }); let i
+      while ((i = buf.indexOf('\n')) >= 0) { const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (line) try { handle(JSON.parse(line)) } catch {} }
+    }
+    if (buf.trim()) try { handle(JSON.parse(buf)) } catch {}
+  } catch (e) {
+    if (e.name === 'AbortError') m.err = 'Stopped.'
+    else m.err = `${e.message}. Is the server running? (start.command)`
+  } finally {
+    m.pending = false; m.secs = ((performance.now() - t0) / 1000).toFixed(1); ctrl = null
+    saveThreads(); setBusy(false); if (curId === th.id) { cancelAnimationFrame(raf); raf = 0; renderMsgs() }
+  }
+}
+async function stopChat() {
+  const th = curThread()
+  await fetch('/api/chat/stop', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ threadId: th.id }) }).catch(() => {})
+  ctrl?.abort(); warmed.delete(th.id)
+}
+async function loadModels() {
+  try {
+    const { models } = await (await fetch('/api/models')).json()
+    const sel = $('#model-sel'), saved = lsGet('m3.model', '')
+    sel.innerHTML = '<option value="">Default model</option>' + (models || []).map((m) => `<option value="${esc(m.id)}">${esc(m.label || m.id)}</option>`).join('')
+    sel.value = (models || []).some((m) => m.id === saved) ? saved : ''
+  } catch {}
+}
+$('#model-sel').addEventListener('change', (e) => { lsSet('m3.model', e.target.value); warmed.clear() })
+$('#chips').innerHTML = QUICK_PROMPTS.map(([l, q]) => `<button class="btn sm" type="button" data-act="qp" data-q="${esc(q)}">${esc(l)}</button>`).join('')
+
+// ───────── boot ─────────
+await loadState()
+applyTheme()
+render()
+loadModels()
+loadProgs().then(() => { const v = route().v; if (v === 'code' || v === 'check' || v === 'notes') render() })
+loadNotes().then(() => { if (route().v === 'notes') render() })
+setInterval(tickTop, 30000)
+setInterval(() => { if (route().v === 'dash' || route().v === 'plan') { const a = document.activeElement; if (!a || !a.matches('input')) render() } }, 5 * 60000)

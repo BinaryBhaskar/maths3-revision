@@ -1,0 +1,112 @@
+
+<!-- ======================= FORMULA SHEET ======================= -->
+<section class="view" id="formulas">
+  <div class="view-head">
+    <div class="eyebrow">Last-night revision</div>
+    <h2>Formula sheet</h2>
+    <ul class="toc">
+      <li><a href="#f-u1">Errors &amp; fitting</a></li>
+      <li><a href="#f-u2">Roots &amp; systems</a></li>
+      <li><a href="#f-u3">Interpolation</a></li>
+      <li><a href="#f-u4">Calculus &amp; difference eqns</a></li>
+      <li><a href="#f-u5">ODE &amp; PDE</a></li>
+    </ul>
+  </div>
+
+  <h3 id="f-u1"><span class="num">1</span>Errors and curve fitting</h3>
+  <div class="box formula">
+  <p>Absolute error \(E_a = |X - X'|\), relative error \(E_r = E_a/|X|\), percentage error \(= 100E_r\).</p>
+  <p>Errors in a function: \(\delta u \approx \sum \left|\frac{\partial u}{\partial x_i}\right|\delta x_i\). For \(u = k\,x^a y^b / z^c\): \(\dfrac{\delta u}{u} = |a|\dfrac{\delta x}{x} + |b|\dfrac{\delta y}{y} + |c|\dfrac{\delta z}{z}\).</p>
+  <p>Rounding to n decimals gives error ≤ ½ × 10⁻ⁿ. If the dropped digit is exactly 5, round to the even digit.</p>
+  <p><strong>Straight line</strong> y = a + bx: \(\sum y = na + b\sum x,\quad \sum xy = a\sum x + b\sum x^2\).</p>
+  <p><strong>Parabola</strong> y = a + bx + cx²: \(\sum y = na + b\sum x + c\sum x^2\); \(\sum xy = a\sum x + b\sum x^2 + c\sum x^3\); \(\sum x^2y = a\sum x^2 + b\sum x^3 + c\sum x^4\).</p>
+  <p><strong>Linearising:</strong> y = abˣ → log y = log a + x log b. y = axᵇ → log y = log a + b log x. y = aeᵇˣ → ln y = ln a + bx.</p>
+  <p><strong>Shift trick:</strong> u = (x − mid)/h makes Σu = Σu³ = 0, so the normal equations become much smaller.</p>
+  <p><strong>Most plausible values:</strong> for each unknown, multiply every equation by its coefficient of that unknown and add.</p>
+  </div>
+
+  <h3 id="f-u2"><span class="num">2</span>Roots and linear systems</h3>
+  <div class="box formula">
+  <p><strong>Bisection:</strong> m = (a + b)/2. Number of steps needed: n ≥ log((b − a)/ε)/log 2.</p>
+  <p><strong>Regula falsi:</strong> \(x = \dfrac{a f(b) - b f(a)}{f(b) - f(a)}\). Keep the bracket with a sign change.</p>
+  <p><strong>Secant:</strong> \(x_{n+1} = x_n - \dfrac{(x_n - x_{n-1})f(x_n)}{f(x_n) - f(x_{n-1})}\). No bracket is needed.</p>
+  <p><strong>Newton-Raphson:</strong> \(x_{n+1} = x_n - f(x_n)/f'(x_n)\). Quadratic convergence. √N: \(x_{n+1} = \frac12(x_n + N/x_n)\). 1/N: \(x_{n+1} = x_n(2 - Nx_n)\). ᵏ√N: \(x_{n+1} = \frac1k\big[(k-1)x_n + N/x_n^{k-1}\big]\).</p>
+  <p><strong>Iteration x = φ(x):</strong> converges if |φ′(x)| &lt; 1 near the root.</p>
+  <p><strong>Gauss elimination:</strong> reduce to an upper triangular matrix, then back-substitute. <strong>Gauss-Jordan:</strong> reduce to the identity (the inverse comes from [A | I] → [I | A⁻¹]). <strong>Partial pivoting:</strong> use the largest |entry| in the column as the pivot.</p>
+  <p><strong>Jacobi:</strong> every new value uses only old values. <strong>Gauss-Seidel:</strong> uses the newest values immediately, so it is faster. Both need diagonal dominance, so <em>reorder the rows first</em>.</p>
+  </div>
+
+  <h3 id="f-u3"><span class="num">3</span>Finite differences and interpolation</h3>
+  <div class="box formula">
+  <p>\(E = 1 + \Delta,\ \nabla = 1 - E^{-1},\ \delta = E^{1/2} - E^{-1/2},\ \mu = \tfrac12(E^{1/2} + E^{-1/2}),\ E = e^{hD}\).</p>
+  <p>\(\Delta^n\) of a polynomial of degree n is the constant \(a_0 n!\,h^n\). Missing values: if the data comes from a degree-(n−1) polynomial, then Δⁿy = 0.</p>
+  <p><strong>Newton forward</strong> (p = (x − x₀)/h): \(y = y_0 + p\Delta y_0 + \frac{p(p-1)}{2!}\Delta^2y_0 + \frac{p(p-1)(p-2)}{3!}\Delta^3y_0 + \cdots\)</p>
+  <p><strong>Newton backward</strong> (p = (x − xₙ)/h): \(y = y_n + p\nabla y_n + \frac{p(p+1)}{2!}\nabla^2y_n + \frac{p(p+1)(p+2)}{3!}\nabla^3y_n + \cdots\)</p>
+  <p><strong>Lagrange:</strong> \(y = \sum_i y_i\prod_{j\ne i}\dfrac{x - x_j}{x_i - x_j}\). Use it for unequal spacing; for inverse interpolation, swap x and y.</p>
+  <p><strong>Divided differences:</strong> \(f(x_0,x_1) = \frac{f_1 - f_0}{x_1 - x_0}\). Newton: \(f = f_0 + (x - x_0)f(x_0,x_1) + (x - x_0)(x - x_1)f(x_0,x_1,x_2) + \cdots\)</p>
+  <p class="small">Which formula? Near the start: forward. Near the end: backward. Unequal spacing: Lagrange or divided differences.</p>
+  </div>
+
+  <h3 id="f-u4"><span class="num">4</span>Numerical calculus and difference equations</h3>
+  <div class="box formula">
+  <p><strong>Derivative at x₀:</strong> \(y' = \frac1h\left[\Delta - \frac{\Delta^2}{2} + \frac{\Delta^3}{3} - \frac{\Delta^4}{4}\cdots\right]y_0\), \(\quad y'' = \frac1{h^2}\left[\Delta^2 - \Delta^3 + \frac{11}{12}\Delta^4 \cdots\right]y_0\).</p>
+  <p><strong>Derivative at xₙ:</strong> \(y' = \frac1h\left[\nabla + \frac{\nabla^2}{2} + \frac{\nabla^3}{3} \cdots\right]y_n\), \(\quad y'' = \frac1{h^2}\left[\nabla^2 + \nabla^3 + \frac{11}{12}\nabla^4\cdots\right]y_n\).</p>
+  <p><strong>Maxima and minima:</strong> set dy/dp = 0 from Newton's formula and solve for p; check the sign of the second derivative.</p>
+  <p><strong>Trapezoidal:</strong> \(\frac h2[(y_0 + y_n) + 2(\text{rest})]\). <strong>Simpson 1/3</strong> (n even): \(\frac h3[(y_0 + y_n) + 4(\text{odd}) + 2(\text{even})]\). <strong>Simpson 3/8</strong> (n a multiple of 3): \(\frac{3h}8[(y_0 + y_n) + 3(\text{others}) + 2(\text{multiples of }3)]\).</p>
+  <p><strong>Weddle</strong> (n a multiple of 6): \(\frac{3h}{10}[y_0 + 5y_1 + y_2 + 6y_3 + y_4 + 5y_5 + y_6]\). <strong>Romberg:</strong> \(I = I_2 + \frac{I_2 - I_1}{3}\) (h halved), then \(\frac{16I' - I}{15}\).</p>
+  <p><strong>Difference equations:</strong> CF from the roots of f(m) = 0.</p>
+  <ul>
+  <li>Distinct roots: \(c_1m_1^n + c_2m_2^n\). Repeated root: \((c_1 + c_2n)m^n\).</li>
+  <li>Complex roots \(re^{\pm i\theta}\): \(r^n(c_1\cos n\theta + c_2\sin n\theta)\).</li>
+  </ul>
+  <p><strong>PI:</strong></p>
+  <ul>
+  <li>aⁿ: \(a^n/f(a)\). If f(a) = 0: \(n\,a^{n-1}/f'(a)\).</li>
+  <li>Polynomial: use E = 1 + Δ, write the polynomial in factorial form, and expand \(1/f(1 + \Delta)\).</li>
+  <li>sin, cos: write them as the real or imaginary part of \(e^{i\alpha n}\).</li>
+  </ul>
+  <p>Eliminating k constants gives an equation of order k.</p>
+  </div>
+
+  <h3 id="f-u5"><span class="num">5</span>ODEs and PDEs</h3>
+  <div class="box formula">
+  <p><strong>Taylor:</strong> \(y_1 = y_0 + hy_0' + \frac{h^2}{2}y_0'' + \frac{h^3}{6}y_0''' + \cdots\). <strong>Picard:</strong> \(y^{(n+1)} = y_0 + \int_{x_0}^x f(t, y^{(n)})\,dt\).</p>
+  <p><strong>Euler:</strong> \(y_{n+1} = y_n + hf(x_n, y_n)\). <strong>Modified Euler:</strong> \(y_{n+1} = y_n + \frac h2[f(x_n, y_n) + f(x_{n+1}, y^{*}_{n+1})]\), repeated until it settles.</p>
+  <p><strong>RK2:</strong> k₁ = hf(x, y), k₂ = hf(x + h, y + k₁), Δy = ½(k₁ + k₂).</p>
+  <p><strong>RK4:</strong> k₁ = hf(x, y); k₂ = hf(x + h/2, y + k₁/2); k₃ = hf(x + h/2, y + k₂/2); k₄ = hf(x + h, y + k₃); Δy = ⅙(k₁ + 2k₂ + 2k₃ + k₄).</p>
+  <p><strong>Milne predictor:</strong> \(y_4 = y_0 + \frac{4h}{3}(2y_1' - y_2' + 2y_3')\). <strong>Corrector:</strong> \(y_4 = y_2 + \frac h3(y_2' + 4y_3' + y_4')\).</p>
+  <p><strong>Adams-Bashforth:</strong> \(y_{n+1} = y_n + \frac h{24}(55f_n - 59f_{n-1} + 37f_{n-2} - 9f_{n-3})\). <strong>Corrector:</strong> \(\frac h{24}(9f_{n+1} + 19f_n - 5f_{n-1} + f_{n-2})\).</p>
+  <p><strong>Laplace SFPF:</strong> \(u_{i,j} = \frac14[u_{i-1,j} + u_{i+1,j} + u_{i,j-1} + u_{i,j+1}]\). <strong>DFPF</strong> (diagonal): \(\frac14[\text{4 corner neighbours}]\).</p>
+  <p><strong>Poisson</strong> \(\nabla^2u = f\): \(u_{i-1,j} + u_{i+1,j} + u_{i,j-1} + u_{i,j+1} - 4u_{i,j} = h^2f(ih, jh)\).</p>
+  <p><strong>Liebmann:</strong> start with DFPF/SFPF values, then sweep repeatedly using the latest values.</p>
+  <p class="small">Tricks: look for symmetry to reduce the number of unknowns; a linear boundary function means a linear exact answer; a constant boundary means a constant interior.</p>
+  </div>
+  <div class="pager"><a href="#pyq">← Past papers</a><a href="#plan">Back to start →</a></div>
+</section>
+
+</main>
+<footer class="wrap small" style="padding-bottom:40px">Maths-III (Numerical Methods) · GGV Bilaspur · ITUCTE1 / CSUCTE1 revision notes.</footer>
+<script>
+(function () {
+  var views = Array.prototype.slice.call(document.querySelectorAll('section.view'));
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('nav.tabs a'));
+  function route() {
+    var id = decodeURIComponent((location.hash || '#plan').slice(1)) || 'plan';
+    var target = document.getElementById(id);
+    var view = target ? (target.matches('section.view') ? target : target.closest('section.view')) : null;
+    if (!view) { view = document.getElementById('plan'); target = null; }
+    views.forEach(function (v) { v.hidden = v !== view; });
+    tabs.forEach(function (a) {
+      if (a.getAttribute('href') === '#' + view.id) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+    if (target && target !== view) target.scrollIntoView({ block: 'start' });
+    else window.scrollTo(0, 0);
+    if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([view]).catch(function () {});
+  }
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
+</body>
+</html>

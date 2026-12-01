@@ -1,0 +1,56 @@
+# Maths-III revision site
+
+A local revision site for the Maths-III (Numerical Methods) end-sem paper (GGV Bilaspur, B.Tech Sem III, ITUCTE1 / CSUCTE1). It covers topic-wise notes with videos, all three past papers solved (2023-24 to 2025-26), a marks planner, C/Python programs you can run, and an optional AI tutor.
+
+## Run it on a Mac
+
+1. Install [Node.js](https://nodejs.org) 18 or newer (`brew install node` also works).
+2. Clone the repo and start the site:
+
+   ```sh
+   git clone https://github.com/BinaryBhaskar/maths3-revision.git
+   cd maths3-revision
+   ./start.command
+   ```
+
+   You can also double-click `start.command` in Finder. The first run installs three small npm packages. The site opens at http://localhost:5174.
+3. To stop the site, run `./stop.command`.
+
+Optional extras:
+
+| For | Install |
+|---|---|
+| Running C in the Code tab | `xcode-select --install` (gives you `clang`) |
+| Running Python in the Code tab | `python3` (included with the Xcode tools above) |
+| The **Ask agy** chat tutor | The `agy` CLI on your PATH, signed in. Without it, everything except the chat still works. |
+
+The site runs on Linux too: run `cd site && npm install && node server.mjs`.
+
+## What's inside
+
+| Tab | What it does |
+|---|---|
+| Today | Countdown to the exam (set your date), expected marks out of 60, and what to study next for the most marks per hour |
+| Marks map | One line per unit; click a station to set your readiness. The paper blueprint highlights your best 5 questions |
+| 2-day plan | Timed study blocks with checkboxes |
+| Checklist | Every topic with its past-paper questions. Ticking a question raises that topic's readiness |
+| Quick revision | Formula cards, paper tricks, 2-mark flashcards and rapid-fire quizzes |
+| Code | 18 Unit 1–3 programs in C and Python with syntax colours. Use Run, Practice from memory, and Check against the reference |
+| Notes | Notes for each topic, each with YouTube videos, its past-paper questions and worked solutions, and related programs. Also the 2-mark answers, the three solved papers and a formula sheet |
+
+Progress is saved in your browser and in `site/data/state.json`, which is not committed.
+
+## Layout
+
+```
+parts/              notes source (HTML with LaTeX maths)
+site/server.mjs     tiny Node server: static files, code runner, agy bridge
+site/tools/         build-notes.mjs turns parts/ into public/notes.json (KaTeX pre-rendered)
+site/public/        the web app (no build step)
+site/code/          reference programs (c/, py/, programs.json)
+site/agy/           tutor workspace: GEMINI.md prompt, notes.md, sources/
+```
+
+After editing anything in `parts/`, run `cd site && npm run build-notes` (`start.command` does this automatically).
+
+Videos are YouTube embeds (youtube-nocookie) owned by their creators. The site only links to them.

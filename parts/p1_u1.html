@@ -1,0 +1,213 @@
+
+<!-- ======================= UNIT 1 ======================= -->
+<section class="view" id="u1">
+  <div class="view-head">
+    <div class="eyebrow">Unit I · written from scratch (no class notes)</div>
+    <h2>Errors, Curve Fitting, Method of Moments</h2>
+    <ul class="toc">
+      <li><a href="#u1-types">1.1 Types of error</a></li>
+      <li><a href="#u1-measure">1.2 Measuring error</a></li>
+      <li><a href="#u1-sig">1.3 Significant digits &amp; rounding</a></li>
+      <li><a href="#u1-gen">1.4 General error formula</a></li>
+      <li><a href="#u1-fwd">1.5 Forward/backward analysis, condition</a></li>
+      <li><a href="#u1-ls">1.6 Least squares</a></li>
+      <li><a href="#u1-mom">1.7 Method of moments</a></li>
+      <li><a href="#u1-mpv">1.8 Most plausible values</a></li>
+      <li><a href="#u1-2m">2-mark answers</a></li>
+    </ul>
+  </div>
+
+  <h3 id="u1-types"><span class="num">1.1</span>Types of error</h3>
+  <p>The <strong>error</strong> is the difference between the true value \(X\) and the approximate value \(X_1\) we actually compute. It comes from three sources.</p>
+  <ol>
+    <li><strong>Inherent errors.</strong> They are already in the problem before we start: measured data is never exact, and physical constants are rounded. Example: a length measured as 2.5 cm with a ruler accurate to 0.1 cm. We cannot remove them by better computing. We can only reduce them with better instruments or more exact data.</li>
+    <li><strong>Round-off errors.</strong> A calculator or computer keeps only a fixed number of digits, so \(\tfrac{2}{3} = 0.6666\ldots\) is stored as 0.6667. These errors grow when many operations are chained. Reduce them by carrying more digits and rounding only at the end.</li>
+    <li><strong>Truncation errors.</strong> We replace an infinite process by a finite one. Example: \(e^x = 1 + x + \tfrac{x^2}{2!} + \tfrac{x^3}{3!} + \cdots\) cut off after the \(x^3\) term. The neglected tail is the truncation error. Every numerical method in this course (Simpson's rule, RK4, Newton's formula) has one.</li>
+  </ol>
+  <p class="small">A fourth kind, <strong>blunders</strong> (human mistakes like copying 2.83 as 2.38), is not a mathematical error, but mention it if asked for "sources of error".</p>
+
+  <h3 id="u1-measure"><span class="num">1.2</span>Absolute, relative and percentage error</h3>
+  <div class="box formula"><div class="tag">Formulas</div>
+  \[ E_a = |X - X_1| \qquad E_r = \frac{|X - X_1|}{|X|} = \frac{E_a}{|X|} \qquad E_p = 100\,E_r \ \% \]
+  </div>
+  <ul>
+    <li>Absolute error has the <strong>same units</strong> as the quantity. Relative error has <strong>no units</strong>.</li>
+    <li>Relative error is the fair comparison: an error of 1 cm in 1 km is tiny, but in 2 cm it is huge.</li>
+  </ul>
+  <div class="ex"><div class="q"><span class="src">Example</span>Find the absolute, relative and percentage errors when \(\tfrac{1}{3}\) is approximated by 0.333.</div>
+  <div class="s">\(E_a = |0.33333\ldots - 0.333| = 0.000333\). \(E_r = 0.000333/0.33333 = 0.001\). \(E_p = 0.1\%\).</div></div>
+
+  <h3 id="u1-sig"><span class="num">1.3</span>Significant digits and rounding off</h3>
+  <h4>Counting significant digits</h4>
+  <ul>
+    <li>All non-zero digits count: 3.142 has 4.</li>
+    <li>Zeros <em>between</em> non-zero digits count: 2.0304 has 5.</li>
+    <li>Leading zeros never count: 0.0034 has 2.</li>
+    <li>Trailing zeros after the decimal point count: 0.0034050 has 5.</li>
+  </ul>
+  <h4>Rounding a number to n digits</h4>
+  <p>Look at the part you throw away:</p>
+  <ol>
+    <li>If it is <strong>more than half</strong> a unit of the last kept digit, add 1 to that digit: 3.14159 → 3.142 (4 significant digits).</li>
+    <li>If it is <strong>less than half</strong>, leave the digit alone: 2.3418 → 2.34.</li>
+    <li>If it is <strong>exactly half</strong> (a single 5), the numerical-analysis rule says: make the last kept digit <strong>even</strong>. So 2.385 → 2.38 (8 is already even) and 2.375 → 2.38 (7 becomes 8).</li>
+  </ol>
+  <div class="ex"><div class="q"><span class="src">2023-24 · Q1(ii)</span>Round off 2.385 correct to two decimal places.</div>
+  <div class="s">The discarded part is exactly 5, which is half a unit of the 2nd decimal. By the "round to even" rule the 2nd decimal (8) is already even, so it stays. <span class="ans">2.385 ≈ 2.38.</span> <br><span class="small">Add one line: "By the ordinary school rule (always round 5 up) it would be 2.39." This covers both readings.</span></div></div>
+  <ul>
+    <li>A number rounded to \(n\) decimal places has absolute error at most \(\tfrac12 \times 10^{-n}\).</li>
+    <li>If a number is correct to \(n\) significant digits and its first digit is \(k\), then its relative error is less than \(\dfrac{1}{k \times 10^{\,n-1}}\).</li>
+  </ul>
+
+  <h3 id="u1-gen"><span class="num">1.4</span>Error propagation and the general error formula</h3>
+  <p>If \(u = f(x_1, x_2, \ldots, x_n)\) and each \(x_i\) has a small error \(\delta x_i\), Taylor's theorem keeping only first-order terms gives:</p>
+  <div class="box formula"><div class="tag">General error formula</div>
+  \[ \delta u \approx \frac{\partial u}{\partial x_1}\delta x_1 + \frac{\partial u}{\partial x_2}\delta x_2 + \cdots + \frac{\partial u}{\partial x_n}\delta x_n \]
+  \[ \text{Maximum error: } (\delta u)_{\max} = \left|\frac{\partial u}{\partial x_1}\delta x_1\right| + \cdots + \left|\frac{\partial u}{\partial x_n}\delta x_n\right|, \qquad E_r = \frac{\delta u}{u} \]
+  </div>
+  <h4>Shortcuts that come from it</h4>
+  <ul>
+    <li><strong>Sum or difference:</strong> the absolute errors add. \(\delta(x \pm y) \le \delta x + \delta y\).</li>
+    <li><strong>Product or quotient:</strong> the relative errors add.</li>
+    <li><strong>Power form:</strong> take logs, then differentiate.</li>
+  </ul>
+  \[ u = \frac{k\,x^a y^b}{z^c} \;\Rightarrow\; \log u = \log k + a\log x + b\log y - c\log z \;\Rightarrow\; \frac{\delta u}{u} = a\frac{\delta x}{x} + b\frac{\delta y}{y} + c\frac{\delta z}{z}\ \ (\text{max error: all signs } +) \]
+  <div class="box trick"><div class="tag">Trick</div>
+  <p>For the <strong>maximum</strong> error, always add the terms with <strong>+ signs</strong>, even for a variable in the denominator or under a minus. Errors can be positive or negative, so the worst case is when they all push the same way. Root signs become fractional powers: \(\sqrt{c} = c^{1/2}\), \(b^{2/3}\) gives the factor \(\tfrac23\).</p></div>
+
+  <div class="ex"><div class="q"><span class="src">2023-24 · Q2(i)</span>Given \(u = \dfrac{5xy^2}{z^3}\), find the relative error at \(x=y=z=1\) when the errors in each of \(x, y, z\) are 0.001.</div>
+  <div class="s">
+  \[ \log u = \log 5 + \log x + 2\log y - 3\log z \;\Rightarrow\; \frac{\delta u}{u} = \frac{\delta x}{x} + 2\frac{\delta y}{y} + 3\frac{\delta z}{z} \ \ (\text{max}) \]
+  \[ E_r = \frac{0.001}{1} + 2\cdot\frac{0.001}{1} + 3\cdot\frac{0.001}{1} = 0.006 \]
+  <p>So the <span class="ans">relative error is 0.006 (0.6%).</span> Since \(u = 5\) at (1, 1, 1), the absolute error is \(\delta u = 5 \times 0.006 = 0.03\).</p>
+  <p class="small">The same result with partial derivatives: \(u_x = 5y^2/z^3 = 5\), \(u_y = 10xy/z^3 = 10\), \(u_z = -15xy^2/z^4 = -15\). Then \(\delta u = (5 + 10 + 15)(0.001) = 0.03\) and \(E_r = 0.03/5 = 0.006\).</p>
+  </div></div>
+
+  <div class="ex"><div class="q"><span class="src">2025-26 · Q1(B)</span>\(z = \dfrac{a^2 b^{2/3}}{\sqrt{c}\, d^3}\). The percentage errors in a, b, c, d are 2%, 1.5%, 4% and 2.5%. Find the percentage error in z.</div>
+  <div class="s">
+  \[ \frac{\delta z}{z}\times 100 = 2\,(2\%) + \tfrac23\,(1.5\%) + \tfrac12\,(4\%) + 3\,(2.5\%) = 4 + 1 + 2 + 7.5 = 14.5\% \]
+  <p><span class="ans">Maximum percentage error in z = 14.5%.</span></p></div></div>
+
+  <h3 id="u1-fwd"><span class="num">1.5</span>Forward and backward error analysis; condition of a problem</h3>
+  <p>Suppose we want \(y = f(x)\), but our method actually produces \(\hat y\).</p>
+  <ul>
+    <li><strong>Forward error analysis</strong> asks: <em>how far is the answer from the truth?</em> Forward error \(= |\hat y - y|\). We follow the error forward through each step of the calculation and bound the error in the output.</li>
+    <li><strong>Backward error analysis</strong> asks: <em>for which slightly changed input is our answer exactly right?</em> Find \(\hat x\) with \(f(\hat x) = \hat y\). The backward error is \(|\hat x - x|\). If it is tiny, the method is <strong>stable</strong>: it solved a nearby problem exactly.</li>
+  </ul>
+  <div class="ex"><div class="q"><span class="src">Illustration (2024-25 Q1(A) asked for one)</span>Compute \(e^1\) using only 3 terms of the series: \(\hat y = 1 + 1 + \tfrac12 = 2.5\).</div>
+  <div class="s">
+  <p><strong>Forward error:</strong> \(|2.5 - 2.71828| = 0.21828\). The relative forward error is \(0.21828/2.71828 \approx 8\%\).</p>
+  <p><strong>Backward error:</strong> 2.5 is exactly \(e^{\hat x}\) for \(\hat x = \ln 2.5 = 0.91629\). So the backward error is \(|1 - 0.91629| = 0.08371\). Our answer is the exact answer to the problem "\(e^{0.91629}\)".</p>
+  </div></div>
+  <h4>Condition of a problem</h4>
+  <p>A problem is <strong>well-conditioned</strong> if a small change in the input gives only a small change in the output. It is <strong>ill-conditioned</strong> if a tiny change in the input can change the answer a lot. Conditioning belongs to the <em>problem</em>, not the method. A perfect method still gives poor answers to an ill-conditioned problem.</p>
+  \[ \text{Condition number } C(x) = \left|\frac{\text{relative change in } f}{\text{relative change in } x}\right| \approx \left|\frac{x\,f'(x)}{f(x)}\right| \]
+  <p>\(C\) small (about 1 or less) means well-conditioned. \(C\) large means ill-conditioned. Example: \(f(x) = \sqrt{x}\) gives \(C = \tfrac12\) for every x, so it is well-conditioned.</p>
+  <div class="ex"><div class="q"><span class="src">Classic ill-conditioned system</span>\(x + y = 2,\quad x + 1.01y = 2.01\).</div>
+  <div class="s">The solution is \(x = 1, y = 1\). Change only the last number from 2.01 to 2.02: subtracting the equations gives \(0.01y = 0.02\), so \(y = 2, x = 0\). A change of 0.5% in one number completely changed the answer. The two lines are almost parallel, so the system is ill-conditioned.</div></div>
+
+  <h3 id="u1-ls"><span class="num">1.6</span>Curve fitting by the method of least squares</h3>
+  <p><strong>Objective of curve fitting:</strong> find a simple formula \(y = f(x)\) that fits observed data as well as possible, so we can summarise, predict and interpolate. The two main approaches are (1) the <strong>method of least squares</strong> and (2) the <strong>method of moments</strong>. Older, less exact options are the graphical method and the method of group averages.</p>
+  <p><strong>Principle of least squares:</strong> for each data point, the residual is \(e_i = y_i - f(x_i)\). Choose the constants so that the sum of squared residuals is smallest:</p>
+  \[ S = \sum_{i=1}^{n} \big[y_i - f(x_i)\big]^2 \ \text{ is minimum} \;\Rightarrow\; \frac{\partial S}{\partial a} = 0,\ \frac{\partial S}{\partial b} = 0, \ldots \]
+  <p>These conditions are called the <strong>normal equations</strong>.</p>
+
+  <h4>(a) Straight line \(y = a + bx\)</h4>
+  <p>\(S = \sum (y - a - bx)^2\). Setting \(\partial S/\partial a = -2\sum(y - a - bx) = 0\) and \(\partial S/\partial b = -2\sum x(y - a - bx) = 0\) gives:</p>
+  <div class="box formula"><div class="tag">Normal equations, line</div>
+  \[ \sum y = na + b\sum x \qquad\qquad \sum xy = a\sum x + b\sum x^2 \]
+  <p class="small">Memory rule: write \(y = a + bx\), add it over all points (that gives the 1st equation), then multiply by x and add again (that gives the 2nd).</p></div>
+  <div class="ex"><div class="q"><span class="src">Example</span>Fit \(y = a + bx\) to: x = 0, 5, 10, 15, 20, 25 and y = 12, 15, 17, 22, 24, 30.</div>
+  <div class="s">
+  <div class="tbl"><table><tr><th>x</th><th>y</th><th>x²</th><th>xy</th></tr>
+  <tr><td>0</td><td>12</td><td>0</td><td>0</td></tr><tr><td>5</td><td>15</td><td>25</td><td>75</td></tr><tr><td>10</td><td>17</td><td>100</td><td>170</td></tr><tr><td>15</td><td>22</td><td>225</td><td>330</td></tr><tr><td>20</td><td>24</td><td>400</td><td>480</td></tr><tr><td>25</td><td>30</td><td>625</td><td>750</td></tr>
+  <tr><th>Σ = 75</th><th>120</th><th>1375</th><th>1805</th></tr></table></div>
+  \[ 120 = 6a + 75b, \qquad 1805 = 75a + 1375b \]
+  <p>Multiply the first by 12.5: \(1500 = 75a + 937.5b\). Subtract it from the second: \(305 = 437.5b\), so \(b = 0.6971\) and \(a = (120 - 75b)/6 = 11.2857\).</p>
+  <p class="ans">y = 11.2857 + 0.6971x</p></div></div>
+
+  <h4>(b) Parabola \(y = a + bx + cx^2\)</h4>
+  <div class="box formula"><div class="tag">Normal equations, parabola</div>
+  \[ \sum y = na + b\sum x + c\sum x^2 \]
+  \[ \sum xy = a\sum x + b\sum x^2 + c\sum x^3 \]
+  \[ \sum x^2y = a\sum x^2 + b\sum x^3 + c\sum x^4 \]</div>
+  <div class="box trick"><div class="tag">Trick: shift the origin</div>
+  <p>When the x values are equally spaced, put \(u = \dfrac{x - (\text{middle } x)}{h}\). Then \(\sum u = 0\) and \(\sum u^3 = 0\), half the work disappears, and the numbers stay small. For an <strong>even</strong> number of points (like 20, 40, …, 120), the middle is between two values: use \(u = (x - 70)/10\), which gives u = −5, −3, −1, 1, 3, 5. At the end, substitute u back in terms of x.</p></div>
+  <div class="ex"><div class="q"><span class="src">Example</span>Fit a parabola to x = 1, 2, 3, 4, 5 and y = 5, 12, 26, 60, 97.</div>
+  <div class="s">
+  <p>Let \(u = x - 3\), so u = −2, −1, 0, 1, 2. The sums are \(\sum u = 0\), \(\sum u^2 = 10\), \(\sum u^3 = 0\), \(\sum u^4 = 34\), \(\sum y = 200\), \(\sum uy = 232\) and \(\sum u^2y = 480\).</p>
+  \[ 200 = 5a + 10c, \qquad 232 = 10b, \qquad 480 = 10a + 34c \]
+  <p>So \(b = 23.2\). From the first equation, \(a = 40 - 2c\). Substituting: \(480 = 400 - 20c + 34c\), so \(c = 5.7143\) and \(a = 28.5714\).</p>
+  <p>\(y = 28.5714 + 23.2u + 5.7143u^2\), with \(u = x - 3\). Expanding gives <span class="ans">y = 10.4 − 11.0857x + 5.7143x²</span>.</p></div></div>
+  <p>The full PYQ version (2024-25 Q2, with an even number of points) is solved in the <a href="#pyq-2425">Past papers</a> tab.</p>
+
+  <h4>(c) Curves that become straight lines after taking logs</h4>
+  <div class="tbl"><table>
+  <tr><th class="l">Curve</th><th class="l">Take</th><th class="l">Linear form Y = A + BX</th><th class="l">Get back</th></tr>
+  <tr><td class="l">y = ae<sup>bx</sup></td><td class="l">Y = ln y, X = x</td><td class="l">ln y = ln a + b·x</td><td class="l">a = e<sup>A</sup>, b = B</td></tr>
+  <tr><td class="l">y = ab<sup>x</sup></td><td class="l">Y = log y, X = x</td><td class="l">log y = log a + x·log b</td><td class="l">a = 10<sup>A</sup>, b = 10<sup>B</sup></td></tr>
+  <tr><td class="l">y = ax<sup>b</sup></td><td class="l">Y = log y, X = log x</td><td class="l">log y = log a + b·log x</td><td class="l">a = 10<sup>A</sup>, b = B</td></tr>
+  <tr><td class="l">xy = a + bx</td><td class="l">Y = xy, X = x</td><td class="l">already linear</td><td class="l">a = A, b = B</td></tr>
+  <tr><td class="l">y = a + b/x</td><td class="l">Y = y, X = 1/x</td><td class="l">y = a + b·(1/x)</td><td class="l">a = A, b = B</td></tr>
+  </table></div>
+  <p>Then apply the straight-line normal equations to (X, Y). Keep 4 decimals in the logs.</p>
+  <div class="ex"><div class="q"><span class="src">Example: y = ae<sup>bx</sup></span>x = 1, 2, 3, 4 and y = 7.2, 19.5, 53.1, 144.5.</div>
+  <div class="s">
+  <p>\(Y = \ln y\): 1.9741, 2.9704, 3.9722, 4.9733. The sums are \(\sum x = 10\), \(\sum x^2 = 30\), \(\sum Y = 13.8900\), \(\sum xY = 39.7246\).</p>
+  \[ 13.8900 = 4A + 10B, \qquad 39.7246 = 10A + 30B \]
+  <p>Solving: \(B = 0.99994\) and \(A = 0.97265\). So \(a = e^{0.97265} = 2.645\) and <span class="ans">y = 2.645 e<sup>1.000x</sup></span>.</p>
+  <p class="small">If you use log₁₀ instead of ln: \(\log_{10} y = \log_{10} a + (b \log_{10} e)\,x\), so \(b = B/0.4343\).</p></div></div>
+  <div class="ex"><div class="q"><span class="src">Example: y = ax<sup>b</sup></span>x = 1, 2, 3, 4, 5 and y = 7.1, 27.8, 62.1, 110, 161.</div>
+  <div class="s">
+  <p>\(X = \log x\): 0, 0.3010, 0.4771, 0.6021, 0.6990. \(Y = \log y\): 0.8513, 1.4440, 1.7931, 2.0414, 2.2068.</p>
+  <p>The sums are \(\sum X = 2.0792\), \(\sum Y = 8.3366\), \(\sum X^2 = 1.1693\), \(\sum XY = 4.0618\).</p>
+  \[ 8.3366 = 5A + 2.0792B, \qquad 4.0618 = 2.0792A + 1.1693B \]
+  <p>Solving: \(B = 1.9531\) and \(A = 0.8552\), so \(a = 10^{0.8552} = 7.164\). <span class="ans">y = 7.164 x<sup>1.953</sup></span> (roughly 7x²).</p></div></div>
+  <p>The y = ab<sup>x</sup> case is 2023-24 Q2(ii), fully solved in <a href="#pyq-2324">Past papers</a>.</p>
+
+  <h3 id="u1-mom"><span class="num">1.7</span>Method of moments</h3>
+  <p>Treat the data as a curve and require that the fitted curve has the same <strong>moments</strong> (area, first moment, second moment, …) as the data. For data at equally spaced \(x_1, \ldots, x_n\) with spacing h, each \(y_i\) stands for a strip of width h centred at \(x_i\). So the integrals run from \(x_1 - \tfrac h2\) to \(x_n + \tfrac h2\).</p>
+  <div class="box formula"><div class="tag">Moment equations</div>
+  \[ \int_{x_1 - h/2}^{x_n + h/2} y\,dx = h\sum y_i, \qquad \int x\,y\,dx = h\sum x_i y_i, \qquad \int x^2 y\,dx = h\sum x_i^2 y_i \]
+  <p class="small">For a line \(y = a + bx\), use the first two. For a parabola, use all three. Substitute the fitted curve for y inside the integrals.</p></div>
+  <div class="ex"><div class="q"><span class="src">Example: straight line</span>Fit \(y = a + bx\) to (1, 0.30), (2, 0.64), (3, 1.32), (4, 5.40) by the method of moments.</div>
+  <div class="s">
+  <p>Here h = 1, so the limits are 0.5 to 4.5. \(\sum y = 7.66\) and \(\sum xy = 27.14\).</p>
+  \[ \int_{0.5}^{4.5} dx = 4,\quad \int_{0.5}^{4.5} x\,dx = \frac{4.5^2 - 0.5^2}{2} = 10,\quad \int_{0.5}^{4.5} x^2\,dx = \frac{4.5^3 - 0.5^3}{3} = \frac{91}{3} \]
+  \[ 4a + 10b = 7.66, \qquad 10a + \tfrac{91}{3}b = 27.14 \]
+  <p>Solving: <span class="ans">b = 1.4981, a = −1.8303, so y = −1.8303 + 1.4981x</span>.</p></div></div>
+  <p>The parabola version (2025-26 Q2B) is solved in <a href="#pyq-2526">Past papers</a>.</p>
+
+  <h3 id="u1-mpv"><span class="num">1.8</span>Most plausible values (overdetermined systems)</h3>
+  <p>When there are more equations than unknowns (say 4 equations in x and y), they usually cannot all hold exactly, because measurements have errors. The <strong>most plausible values</strong> are the x, y that make the sum of squared residuals smallest. This is least squares again.</p>
+  <div class="box formula"><div class="tag">Rule for normal equations</div>
+  <p>Write every equation as \(a_i x + b_i y = c_i\).</p>
+  <ul><li><strong>Normal equation for x:</strong> multiply each equation by its coefficient of x (\(a_i\)) and add: \(\left(\sum a_i^2\right)x + \left(\sum a_ib_i\right)y = \sum a_ic_i\).</li>
+  <li><strong>Normal equation for y:</strong> multiply each equation by its coefficient of y (\(b_i\)) and add: \(\left(\sum a_ib_i\right)x + \left(\sum b_i^2\right)y = \sum b_ic_i\).</li></ul>
+  <p class="small">With three unknowns, there is a third normal equation for z, made the same way.</p></div>
+  <div class="ex"><div class="q"><span class="src">2025-26 · Q2(A)</span>Find the most plausible values of x and y from \(x + y = 3.01\), \(2x - y = 0.03\), \(x + 3y = 7.03\), \(3x + y = 4.97\).</div>
+  <div class="s">
+  <div class="tbl"><table><tr><th>a</th><th>b</th><th>c</th><th>a²</th><th>ab</th><th>b²</th><th>ac</th><th>bc</th></tr>
+  <tr><td>1</td><td>1</td><td>3.01</td><td>1</td><td>1</td><td>1</td><td>3.01</td><td>3.01</td></tr>
+  <tr><td>2</td><td>−1</td><td>0.03</td><td>4</td><td>−2</td><td>1</td><td>0.06</td><td>−0.03</td></tr>
+  <tr><td>1</td><td>3</td><td>7.03</td><td>1</td><td>3</td><td>9</td><td>7.03</td><td>21.09</td></tr>
+  <tr><td>3</td><td>1</td><td>4.97</td><td>9</td><td>3</td><td>1</td><td>14.91</td><td>4.97</td></tr>
+  <tr><th colspan="3">Σ</th><th>15</th><th>5</th><th>12</th><th>25.01</th><th>29.04</th></tr></table></div>
+  <p>The normal equations are:</p>
+  \[ 15x + 5y = 25.01, \qquad 5x + 12y = 29.04 \]
+  \[ x = \frac{25.01(12) - 5(29.04)}{15(12) - 25} = \frac{154.92}{155} = 0.99948, \qquad y = \frac{15(29.04) - 5(25.01)}{155} = \frac{310.55}{155} = 2.00355 \]
+  <p class="ans">Most plausible values: x ≈ 0.9995, y ≈ 2.0036 (so x ≈ 1, y ≈ 2).</p></div></div>
+
+  <h3 id="u1-2m"><span class="num">✎</span>Ready-made 2-mark answers</h3>
+  <div class="box exam"><div class="tag">Write these as they are</div>
+  <p><strong>Inherent error:</strong> the error already present in the given data or mathematical model before any computation. It comes from inexact measurement or rounded physical constants, and cannot be removed by the method. It can only be reduced by more accurate data.</p>
+  <p><strong>Round-off error:</strong> the error from keeping only a limited number of digits, e.g. 2/3 stored as 0.6667. It can be reduced by carrying more digits.</p>
+  <p><strong>Truncation error:</strong> the error from replacing an infinite process by a finite one, e.g. using only the first few terms of a Taylor series.</p>
+  <p><strong>Condition of a problem:</strong> how sensitive the solution is to small changes in the data. If small input changes cause small output changes, the problem is well-conditioned. If they cause large output changes, it is ill-conditioned. The condition number is \(|x f'(x)/f(x)|\).</p>
+  <p><strong>Forward error analysis:</strong> estimates how far the computed result is from the true result, \(|\hat y - y|\), by following the errors step by step through the computation. Example: \(e \approx 2.5\) has forward error 0.218.</p>
+  <p><strong>Backward error analysis:</strong> finds the input \(\hat x\) for which the computed result is exact, \(f(\hat x) = \hat y\). The backward error is \(|\hat x - x|\). If it is small, the algorithm is stable.</p>
+  <p><strong>Objective of curve fitting:</strong> to find the best-fitting simple mathematical relation between two variables from observed data, so we can predict values and describe the trend. The two main approaches are the method of least squares and the method of moments.</p>
+  <p><strong>Principle of least squares:</strong> the best curve is the one for which the sum of the squares of the residuals \(\sum (y_i - f(x_i))^2\) is minimum.</p>
+  </div>
+  <div class="pager"><a href="#plan">← Start here</a><a href="#u2">Unit 2 →</a></div>
+</section>

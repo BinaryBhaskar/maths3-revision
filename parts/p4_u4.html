@@ -1,0 +1,178 @@
+
+<!-- ======================= UNIT 4 ======================= -->
+<section class="view" id="u4">
+  <div class="view-head">
+    <div class="eyebrow">Unit IV</div>
+    <h2>Numerical Differentiation, Integration &amp; Difference Equations</h2>
+    <ul class="toc">
+      <li><a href="#u4-diff">4.1 Derivatives from tables</a></li>
+      <li><a href="#u4-max">4.2 Maxima &amp; minima</a></li>
+      <li><a href="#u4-int">4.3 Integration rules</a></li>
+      <li><a href="#u4-err">4.4 Errors of the rules</a></li>
+      <li><a href="#u4-rom">4.5 Romberg</a></li>
+      <li><a href="#u4-dbl">4.6 Double integrals</a></li>
+      <li><a href="#u4-de">4.7 Difference equations</a></li>
+      <li><a href="#u4-form">4.8 Forming by eliminating constants</a></li>
+      <li><a href="#u4-sim">4.9 Simultaneous equations</a></li>
+      <li><a href="#u4-2m">2-mark answers</a></li>
+    </ul>
+  </div>
+
+  <h3 id="u4-diff"><span class="num">4.1</span>Numerical differentiation</h3>
+  <p>Differentiate Newton's interpolation formula with respect to x, using \(\dfrac{dy}{dx} = \dfrac1h\dfrac{dy}{dp}\). Then put p = 0 to get the derivative <strong>at a table point</strong>.</p>
+  <div class="box formula"><div class="tag">At the start of the table (x = x₀), from forward differences</div>
+  \[ \left(\frac{dy}{dx}\right)_{x_0} = \frac1h\left[\Delta y_0 - \frac{\Delta^2y_0}{2} + \frac{\Delta^3y_0}{3} - \frac{\Delta^4y_0}{4} + \cdots\right] \]
+  \[ \left(\frac{d^2y}{dx^2}\right)_{x_0} = \frac1{h^2}\left[\Delta^2y_0 - \Delta^3y_0 + \frac{11}{12}\Delta^4y_0 - \cdots\right] \]</div>
+  <div class="box formula"><div class="tag">At the end of the table (x = xₙ), from backward differences: 2023-24 Q1(viii)</div>
+  \[ \left(\frac{dy}{dx}\right)_{x_n} = \frac1h\left[\nabla y_n + \frac{\nabla^2y_n}{2} + \frac{\nabla^3y_n}{3} + \frac{\nabla^4y_n}{4} + \cdots\right] \]
+  \[ \left(\frac{d^2y}{dx^2}\right)_{x_n} = \frac1{h^2}\left[\nabla^2y_n + \nabla^3y_n + \frac{11}{12}\nabla^4y_n + \cdots\right] \]
+  <p class="small">Memory aid: these are just \(D = \frac1h\log(1+\Delta)\) and \(D = -\frac1h\log(1-\nabla)\) expanded. Forward signs alternate; backward signs are all +.</p></div>
+  <p>At a point that is <strong>not</strong> in the table: differentiate the full formula in p:</p>
+  \[ \frac{dy}{dx} = \frac1h\left[\Delta y_0 + \frac{2p-1}{2}\Delta^2y_0 + \frac{3p^2-6p+2}{6}\Delta^3y_0 + \frac{4p^3-18p^2+22p-6}{24}\Delta^4y_0 + \cdots\right] \]
+  <div class="ex"><div class="q"><span class="src">Example</span>y = eˣ at x = 1.0, 1.1, 1.2, 1.3, 1.4 is 2.7183, 3.0042, 3.3201, 3.6693, 4.0552. Find y′ and y″ at x = 1.0 and at x = 1.4.</div>
+  <div class="s">
+  <div class="tbl"><table><tr><th>x</th><th>y</th><th>Δ</th><th>Δ²</th><th>Δ³</th><th>Δ⁴</th></tr>
+  <tr><td>1.0</td><td>2.7183</td><td>0.2859</td><td>0.0300</td><td>0.0033</td><td>0.0001</td></tr>
+  <tr><td>1.1</td><td>3.0042</td><td>0.3159</td><td>0.0333</td><td>0.0034</td><td></td></tr>
+  <tr><td>1.2</td><td>3.3201</td><td>0.3492</td><td>0.0367</td><td></td><td></td></tr>
+  <tr><td>1.3</td><td>3.6693</td><td>0.3859</td><td></td><td></td><td></td></tr>
+  <tr><td>1.4</td><td>4.0552</td><td></td><td></td><td></td><td></td></tr></table></div>
+  <p><strong>At 1.0:</strong> \(y' = 10[0.2859 - 0.015 + 0.0011 - 0.000025] = 2.7198\) and \(y'' = 100[0.03 - 0.0033 + 0.0000917] = 2.679\).</p>
+  <p><strong>At 1.4</strong> (bottom diagonal: 0.3859, 0.0367, 0.0034, 0.0001): \(y' = 10[0.3859 + 0.01835 + 0.001133 + 0.000025] = 4.0541\) and \(y'' = 100[0.0367 + 0.0034 + 0.0000917] = 4.019\).</p>
+  <p class="ans">True values: e = 2.7183 and e^1.4 = 4.0552, so the first derivatives are very close. Second derivatives are always less accurate.</p></div></div>
+  <p>Unequal spacing: use the divided-difference polynomial and differentiate it (2023-24 Q7(ii), solved in <a href="#pyq-2324">Past papers</a>).</p>
+
+  <h3 id="u4-max"><span class="num">4.2</span>Maxima and minima of tabulated functions</h3>
+  <ol>
+    <li>Make the difference table. Stop at the column that is (nearly) constant.</li>
+    <li>Set \(\dfrac{dy}{dp} = 0\), keeping terms up to Δ² (a linear equation in p) or Δ³ (a quadratic in p):
+    \[ \Delta y_0 + \frac{2p-1}{2}\Delta^2y_0 + \frac{3p^2-6p+2}{6}\Delta^3y_0 = 0 \]</li>
+    <li>x = x₀ + ph. Put p back in Newton's formula to get y.</li>
+    <li>Decide max or min from the sign of \(d^2y/dp^2 \approx \Delta^2 y_0 + (p-1)\Delta^3 y_0\): negative means <strong>maximum</strong>, positive means <strong>minimum</strong>.</li>
+  </ol>
+  <div class="box trick"><div class="tag">Trick: sanity checks before you start</div>
+  <ul><li>Look at the y column. If it goes up then down, there is a <strong>maximum</strong> in between; down then up means a minimum. The question may say "minimum" when the data clearly has a maximum (2024-25 Q5A). Answer with the truth and point it out.</li>
+  <li>Choose x₀ close to the turning point so that p comes out between 0 and 1. That keeps the truncated series accurate.</li>
+  <li>If the differences become exactly zero, the data is an exact polynomial. Find it and differentiate it exactly (2025-26 Q5A).</li></ul></div>
+  <p>Both PYQs are fully solved in <a href="#pyq">Past papers</a>.</p>
+
+  <h3 id="u4-int"><span class="num">4.3</span>Numerical integration (quadrature)</h3>
+  <p>Divide [a, b] into n equal strips of width \(h = (b-a)/n\), with \(y_0, y_1, \ldots, y_n\) the function values at the strip edges. All the rules come from integrating Newton's forward formula (the Newton-Cotes general formula) and keeping 1, 2, 3, 4 or 6 terms.</p>
+  <div class="tbl"><table>
+  <tr><th class="l">Rule</th><th class="l">n must be</th><th class="l">Formula</th></tr>
+  <tr><td class="l">Trapezoidal</td><td class="l">any</td><td class="l">(h/2) [ (y₀ + yₙ) + 2(y₁ + y₂ + … + yₙ₋₁) ]</td></tr>
+  <tr><td class="l">Simpson 1/3</td><td class="l">even</td><td class="l">(h/3) [ (y₀ + yₙ) + 4(odd y's) + 2(even y's) ]</td></tr>
+  <tr><td class="l">Simpson 3/8</td><td class="l">multiple of 3</td><td class="l">(3h/8) [ (y₀ + yₙ) + 3(y₁ + y₂ + y₄ + y₅ + …) + 2(y₃ + y₆ + …) ]</td></tr>
+  <tr><td class="l">Boole</td><td class="l">multiple of 4</td><td class="l">(2h/45) [ 7y₀ + 32y₁ + 12y₂ + 32y₃ + 14y₄ + 32y₅ + … + 7yₙ ]</td></tr>
+  <tr><td class="l">Weddle</td><td class="l">multiple of 6</td><td class="l">(3h/10) [ y₀ + 5y₁ + y₂ + 6y₃ + y₄ + 5y₅ + 2y₆ + 5y₇ + … + yₙ ]</td></tr>
+  </table></div>
+  <p class="small">"Odd y's" means y₁, y₃, y₅, … and "even y's" means y₂, y₄, … (excluding the two ends). In Weddle, the coefficient pattern 1, 5, 1, 6, 1, 5, 1 repeats for each block of 6 strips, and where two blocks meet the 1 + 1 makes a 2.</p>
+  <div class="box trick"><div class="tag">Tricks for integration questions</div>
+  <ul>
+    <li><strong>π from ∫₀¹ dx/(1+x²):</strong> this integral equals tan⁻¹1 = π/4, so π = 4 × (your answer). It came in 2023-24 and in 2025-26.</li>
+    <li><strong>ln from ∫ dx/(1+x):</strong> ∫₀ⁿ dx/(1+x) = ln(n+1). Weddle on ∫₀⁶ gives ln 7.</li>
+    <li>Count the <strong>strips</strong> (n), not the points. 7 points means n = 6, so Simpson 1/3, 3/8 and Weddle all work.</li>
+    <li>Make a table with columns x | y | coefficient | coefficient × y. Add up the last column and multiply by the front factor. It keeps the numbers organised and earns marks.</li>
+  </ul></div>
+  <div class="ex"><div class="q"><span class="src">Example: all rules at once</span>Evaluate \(\int_0^6 \dfrac{dx}{1+x^2}\) with h = 1 by every rule.</div>
+  <div class="s">
+  <p>y₀..y₆ = 1, 0.5, 0.2, 0.1, 0.058824, 0.038462, 0.027027.</p>
+  <ul>
+  <li><strong>Trapezoidal:</strong> ½[(1 + 0.027027) + 2(0.5 + 0.2 + 0.1 + 0.058824 + 0.038462)] = 1.4108</li>
+  <li><strong>Simpson 1/3:</strong> ⅓[1.027027 + 4(0.5 + 0.1 + 0.038462) + 2(0.2 + 0.058824)] = 1.3662</li>
+  <li><strong>Simpson 3/8:</strong> ⅜[1.027027 + 3(0.5 + 0.2 + 0.058824 + 0.038462) + 2(0.1)] = 1.3571</li>
+  <li><strong>Weddle:</strong> 0.3[1 + 5(0.5) + 0.2 + 6(0.1) + 0.058824 + 5(0.038462) + 0.027027] = 1.3734</li>
+  </ul>
+  <p class="ans">Exact: tan⁻¹6 = 1.4056. (h = 1 is coarse for this curve, so the rules disagree. With smaller h they all agree.)</p></div></div>
+  <div class="ex"><div class="q"><span class="src">Example: Boole</span>\(\int_0^1 \dfrac{dx}{1+x}\) with h = 0.25.</div>
+  <div class="s">y = 1, 0.8, 0.666667, 0.571429, 0.5. Then \(\frac{2(0.25)}{45}[7(1) + 32(0.8) + 12(0.666667) + 32(0.571429) + 7(0.5)] = \frac{0.5}{45}(62.3857) = \) <span class="ans">0.693175</span> (ln 2 = 0.693147).</div></div>
+
+  <h3 id="u4-err"><span class="num">4.4</span>Error terms of the rules</h3>
+  <div class="tbl"><table>
+  <tr><th class="l">Rule</th><th class="l">Error (whole interval)</th><th class="l">Order</th><th class="l">Exact for polynomials up to degree</th></tr>
+  <tr><td class="l">Trapezoidal</td><td class="l">−(b−a) h² f″(ξ) / 12</td><td class="l">h²</td><td class="l">1</td></tr>
+  <tr><td class="l">Simpson 1/3</td><td class="l">−(b−a) h⁴ f⁽⁴⁾(ξ) / 180</td><td class="l">h⁴</td><td class="l">3</td></tr>
+  <tr><td class="l">Simpson 3/8</td><td class="l">−(b−a) h⁴ f⁽⁴⁾(ξ) / 80</td><td class="l">h⁴</td><td class="l">3</td></tr>
+  <tr><td class="l">Boole</td><td class="l">−(8/945) h⁷ f⁽⁶⁾(ξ) per panel</td><td class="l">h⁶</td><td class="l">5</td></tr>
+  <tr><td class="l">Weddle</td><td class="l">−(h⁷/140) f⁽⁶⁾(ξ) per panel</td><td class="l">h⁶</td><td class="l">5</td></tr>
+  </table></div>
+  <p class="small">Simpson 1/3 is exact for cubics even though it fits a parabola. That is why it is the favourite.</p>
+
+  <h3 id="u4-rom"><span class="num">4.5</span>Romberg integration</h3>
+  <p>Compute the Trapezoidal value T(h), then T(h/2), then T(h/4). Since the error is ∝ h², combine them to cancel that error (Richardson extrapolation):</p>
+  <div class="box formula"><div class="tag">Formula</div>
+  \[ I_1 = \frac{4T(h/2) - T(h)}{3}\ \ (\text{this equals Simpson}),\qquad I_2 = \frac{16\,I_1(h/2) - I_1(h)}{15} \]</div>
+  <div class="ex"><div class="q"><span class="src">Example</span>\(\int_0^1 \dfrac{dx}{1+x^2}\) by Romberg with h = 1, 0.5, 0.25.</div>
+  <div class="s">
+  <div class="tbl"><table><tr><th>h</th><th>T (Trapezoidal)</th><th>1st improvement</th><th>2nd improvement</th></tr>
+  <tr><td>1</td><td>0.75</td><td>0.783333</td><td>0.785529</td></tr>
+  <tr><td>0.5</td><td>0.775</td><td>0.785392</td><td></td></tr>
+  <tr><td>0.25</td><td>0.782794</td><td></td><td></td></tr></table></div>
+  <p class="small">(4·0.775 − 0.75)/3 = 0.783333; (4·0.782794 − 0.775)/3 = 0.785392; (16·0.785392 − 0.783333)/15 = 0.785529.</p>
+  <p class="ans">I ≈ 0.7855 (π/4 = 0.785398)</p></div></div>
+
+  <h3 id="u4-dbl"><span class="num">4.6</span>Double integrals</h3>
+  <p>Apply a 1-D rule in x for each fixed y, then apply the rule again in y. With the Trapezoidal rule on a grid with steps h and k:</p>
+  \[ I = \frac{hk}{4}\Big[\text{(sum of 4 corners)} + 2\,\text{(sum of other edge points)} + 4\,\text{(sum of interior points)}\Big] \]
+  <p>For Simpson on a 3 × 3 grid (2 strips each way), the weights are \(\frac{hk}{9}\begin{bmatrix}1&amp;4&amp;1\\4&amp;16&amp;4\\1&amp;4&amp;1\end{bmatrix}\).</p>
+  <div class="ex"><div class="q"><span class="src">Example</span>\(\int_0^1\int_0^1 e^{x+y}\,dx\,dy\) with h = k = 0.5.</div>
+  <div class="s">
+  <p>Corners: e⁰ + e¹ + e¹ + e² = 13.8256. Edge midpoints: 2(e^0.5 + e^1.5) = 12.2608. Centre: e¹ = 2.71828.</p>
+  <p><strong>Trapezoidal:</strong> \(\frac{0.25}{4}[13.8256 + 2(12.2608) + 4(2.71828)] = 3.0763\).</p>
+  <p><strong>Simpson:</strong> \(\frac{0.25}{9}[13.8256 + 4(12.2608) + 16(2.71828)] = 2.9545\).</p>
+  <p class="ans">Exact: (e − 1)² = 2.9525.</p></div></div>
+
+  <h3 id="u4-de"><span class="num">4.7</span>Linear difference equations with constant coefficients</h3>
+  <p>A <strong>difference equation</strong> relates \(y_n, y_{n+1}, y_{n+2}, \ldots\). Its <strong>order</strong> is (highest subscript) − (lowest subscript). Write it with E: \(y_{n+k} = E^k y_n\). For example \(y_{n+2} - 5y_{n+1} + 6y_n = 5^n\) becomes \((E^2 - 5E + 6)y_n = 5^n\), i.e. \(f(E)\,y_n = \phi(n)\).</p>
+  <p><strong>Complete solution = CF + PI</strong>, just like differential equations.</p>
+  <h4>Complementary function: roots of the auxiliary equation f(m) = 0</h4>
+  <div class="tbl"><table>
+  <tr><th class="l">Roots</th><th class="l">CF</th></tr>
+  <tr><td class="l">real, distinct m₁, m₂</td><td class="l">c₁m₁ⁿ + c₂m₂ⁿ</td></tr>
+  <tr><td class="l">repeated m, m</td><td class="l">(c₁ + c₂n) mⁿ</td></tr>
+  <tr><td class="l">complex α ± iβ = r(cos θ ± i sin θ)</td><td class="l">rⁿ (c₁ cos nθ + c₂ sin nθ), with r = √(α² + β²), θ = tan⁻¹(β/α)</td></tr>
+  </table></div>
+  <p class="small">Compare with ODEs: there it is e^{mx}, here it is mⁿ.</p>
+  <h4>Particular integral: \(\text{PI} = \dfrac{1}{f(E)}\phi(n)\)</h4>
+  <div class="tbl"><table>
+  <tr><th class="l">φ(n)</th><th class="l">Rule</th></tr>
+  <tr><td class="l">aⁿ</td><td class="l">PI = aⁿ / f(a), if f(a) ≠ 0</td></tr>
+  <tr><td class="l">aⁿ, f(a) = 0 (failure)</td><td class="l">if (E − a) is a simple factor: PI = n aⁿ⁻¹ / f′(a). If (E − a)²: PI = n(n−1) aⁿ⁻² / (2! · [rest of f](a))</td></tr>
+  <tr><td class="l">sin kn, cos kn</td><td class="l">write as the imaginary/real part of e^{ikn} = (e^{ik})ⁿ and use the aⁿ rule</td></tr>
+  <tr><td class="l">polynomial in n</td><td class="l">put E = 1 + Δ, expand 1/f(1 + Δ) in powers of Δ, and apply to φ written in factorial form</td></tr>
+  <tr><td class="l">aⁿ · g(n)</td><td class="l">aⁿ · [1/f(aE)] g(n), then treat g as a polynomial</td></tr>
+  </table></div>
+  <div class="ex"><div class="q"><span class="src">Example: aⁿ</span>Solve \(y_{n+2} - 5y_{n+1} + 6y_n = 5^n\).</div>
+  <div class="s">AE: m² − 5m + 6 = 0, so m = 2, 3 and CF = c₁2ⁿ + c₂3ⁿ. PI = 5ⁿ/f(5) = 5ⁿ/(25 − 25 + 6) = 5ⁿ/6. <span class="ans">yₙ = c₁2ⁿ + c₂3ⁿ + 5ⁿ/6</span></div></div>
+  <div class="ex"><div class="q"><span class="src">Example: failure case, repeated root</span>Solve \(y_{n+2} - 4y_{n+1} + 4y_n = 2^n\).</div>
+  <div class="s">\(f(E) = (E-2)^2\), so CF = (c₁ + c₂n)2ⁿ. Here f(2) = 0 twice, so \(\text{PI} = \dfrac{n(n-1)}{2!}2^{n-2} = n(n-1)2^{n-3}\). <span class="ans">yₙ = (c₁ + c₂n)2ⁿ + n(n−1)2ⁿ⁻³</span> (the −n·2ⁿ⁻³ part can be merged into the CF, giving n²2ⁿ/8).</div></div>
+  <p>Polynomial and trig failure-case examples: 2023-24 Q5 and 2024-25 Q5B, fully solved in <a href="#pyq">Past papers</a>.</p>
+  <h4>Equations reducible to linear form</h4>
+  <ul>
+    <li>\(y_{n+1}\,y_n = \ldots\) or products/powers: take logs, \(z_n = \log y_n\).</li>
+    <li>\(y_{n+1} y_n + a y_{n+1} + b y_n = c\) (Riccati type): substitute \(y_n = \dfrac{z_{n+1}}{z_n} - a\).</li>
+    <li>\(y_{n+1} = \dfrac{y_n}{1 + y_n}\): put \(z_n = 1/y_n\), so \(z_{n+1} = z_n + 1\) and \(z_n = n + c\).</li>
+  </ul>
+
+  <h3 id="u4-form"><span class="num">4.8</span>Forming a difference equation by eliminating constants</h3>
+  <p><strong>Rule:</strong> the number of arbitrary constants = the order of the equation. Write \(y_n, y_{n+1}, \ldots\) (as many extra equations as there are constants) and eliminate them, usually via a determinant or by spotting the CF.</p>
+  <div class="box trick"><div class="tag">Trick: read the CF backwards</div><p>If \(y_n = (A + Bn)2^n\), this <em>is</em> the CF for a repeated root m = 2, i.e. \((E-2)^2 y_n = 0\). So the answer is immediately \(y_{n+2} - 4y_{n+1} + 4y_n = 0\). Likewise \(A\cos n\theta + B\sin n\theta\) comes from roots \(e^{\pm i\theta}\), so the answer is \(y_{n+2} - 2\cos\theta\,y_{n+1} + y_n = 0\).</p></div>
+  <div class="ex"><div class="q"><span class="src">2024-25 · Q1(H)</span>Eliminate the constants from \(y_n = (A + Bn)2^n\).</div>
+  <div class="s">
+  <p>Directly: \(y_n = (A+Bn)2^n\), \(y_{n+1} = (A + Bn + B)2^{n+1}\), \(y_{n+2} = (A + Bn + 2B)2^{n+2}\). Then \(y_{n+2} - 4y_{n+1} + 4y_n = 2^{n+2}[(A + Bn + 2B) - 2(A + Bn + B) + (A + Bn)] = 0\).</p>
+  <p class="ans">y_{n+2} − 4y_{n+1} + 4y_n = 0</p></div></div>
+  <p>2025-26 Q1(G) (only one constant!) is in <a href="#pyq-2526">Past papers</a>.</p>
+
+  <h3 id="u4-sim"><span class="num">4.9</span>Simultaneous difference equations</h3>
+  <p>Write both equations with E, then eliminate one unknown exactly like solving simultaneous linear equations: operate on one equation with a polynomial in E and subtract. Solve the resulting single equation for U, then get V from one of the original equations (not by solving again, which would bring in extra constants). Use the given initial values to find the constants.</p>
+  <p>Fully solved PYQ: 2025-26 Q5(B) in <a href="#pyq-2526">Past papers</a>.</p>
+
+  <h3 id="u4-2m"><span class="num">✎</span>Ready-made 2-mark answers</h3>
+  <div class="box exam"><div class="tag">Write these as they are</div>
+  <p><strong>Trapezoidal rule (state):</strong> \(\int_{x_0}^{x_n} y\,dx = \frac h2[(y_0 + y_n) + 2(y_1 + y_2 + \cdots + y_{n-1})]\). It assumes the curve is a straight line on each strip. Error O(h²).</p>
+  <p><strong>Simpson's 1/3 rule:</strong> \(\frac h3[(y_0 + y_n) + 4(y_1 + y_3 + \cdots) + 2(y_2 + y_4 + \cdots)]\). The number of strips must be even. It fits a parabola through each pair of strips.</p>
+  <p><strong>dy/dx at the end point xₙ:</strong> use Newton's backward formula: \(\frac1h[\nabla y_n + \frac12\nabla^2y_n + \frac13\nabla^3y_n + \cdots]\).</p>
+  <p><strong>Order of a difference equation:</strong> the difference between the largest and smallest arguments, e.g. \(y_{n+3} - y_{n+1} = 0\) has order 2.</p>
+  </div>
+  <div class="pager"><a href="#u3">← Unit 3</a><a href="#u5">Unit 5 →</a></div>
+</section>

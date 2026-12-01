@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Maths-III Sprint</title>
+  <meta name="description" content="Two-day revision cockpit for Maths-III (Numerical Methods): marks map, plan, checklist, formulas, programs and an agy tutor.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230d6a74'/><text x='16' y='23' font-size='19' text-anchor='middle' fill='white' font-family='serif'>Δ</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="/vendor/katex.css">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <header class="top">
+    <div class="top-in">
+      <a class="brand" href="#dash">Maths<span>·III</span></a>
+      <nav class="tabs" id="tabs" aria-label="Sections"></nav>
+      <div class="top-right">
+        <span class="pill-count" id="top-count" title="Time left to the exam"></span>
+        <button class="btn icon-btn ghost" id="theme-btn" type="button" title="Theme" aria-label="Toggle theme">◐</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="view" tabindex="-1"></main>
+
+  <button class="btn primary fab" type="button" data-act="chat-toggle" title="Ask agy (Shift+C)">Ask agy <kbd>⇧C</kbd></button>
+
+  <aside class="dock" id="dock" hidden aria-label="agy tutor">
+    <div class="dock-h">
+      <select id="thread-sel" aria-label="Chat thread"></select>
+      <button class="btn sm" type="button" data-act="chat-new" title="New chat">＋ New</button>
+      <select id="model-sel" class="model" aria-label="Model"><option value="">Default model</option></select>
+      <button class="btn icon-btn ghost" type="button" data-act="chat-full" title="Full screen" aria-label="Full screen">⤢</button>
+      <button class="btn icon-btn ghost" type="button" data-act="chat-close" title="Close (Shift+C)" aria-label="Close">✕</button>
+    </div>
+    <div class="msgs" id="msgs" aria-live="polite"></div>
+    <div class="chips" id="chips"></div>
+    <form class="composer" id="composer">
+      <textarea id="prompt" rows="1" placeholder="Ask anything… (Enter to send, Shift+Enter for a new line)"></textarea>
+      <button class="btn primary" id="send-btn" type="submit">Send</button>
+      <button class="btn danger" id="stop-btn" type="button" data-act="chat-stop" hidden>Stop</button>
+    </form>
+  </aside>
+
+  <script src="/vendor/katex.js"></script>
+  <script src="/vendor/marked.js"></script>
+  <script src="/vendor/marked-katex.js"></script>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

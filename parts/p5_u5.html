@@ -1,0 +1,133 @@
+
+<!-- ======================= UNIT 5 ======================= -->
+<section class="view" id="u5">
+  <div class="view-head">
+    <div class="eyebrow">Unit V</div>
+    <h2>Numerical Solution of ODEs &amp; PDEs</h2>
+    <ul class="toc">
+      <li><a href="#u5-tay">5.1 Taylor series</a></li>
+      <li><a href="#u5-eul">5.2 Euler</a></li>
+      <li><a href="#u5-meul">5.3 Modified Euler</a></li>
+      <li><a href="#u5-rk">5.4 Runge-Kutta</a></li>
+      <li><a href="#u5-rks">5.5 RK4 for two equations</a></li>
+      <li><a href="#u5-cls">5.6 Classifying PDEs</a></li>
+      <li><a href="#u5-lap">5.7 Laplace equation</a></li>
+      <li><a href="#u5-poi">5.8 Poisson equation</a></li>
+      <li><a href="#u5-2m">2-mark answers</a></li>
+    </ul>
+  </div>
+  <p>All the ODE methods solve \(\dfrac{dy}{dx} = f(x, y)\) with \(y(x_0) = y_0\), stepping forward with step h. The running example is <strong>y′ = x + y, y(0) = 1, h = 0.1</strong>. Its exact solution is \(y = 2e^x - x - 1\), so y(0.1) = 1.110342 and y(0.2) = 1.242806.</p>
+
+  <h3 id="u5-tay"><span class="num">5.1</span>Taylor series method</h3>
+  <div class="box formula"><div class="tag">Formula</div>
+  \[ y(x_0 + h) = y_0 + h\,y_0' + \frac{h^2}{2!}y_0'' + \frac{h^3}{3!}y_0''' + \frac{h^4}{4!}y_0^{(iv)} + \cdots \]
+  <p class="small">Find y′, y″, y‴, … by repeatedly differentiating the ODE (treat y as a function of x, so use the chain rule), then substitute x₀, y₀.</p></div>
+  <div class="box exam"><div class="tag">2023-24 Q1(ix): the Taylor algorithm</div>
+  <ol><li>From y′ = f(x, y), get y″, y‴, … by differentiating.</li><li>Evaluate them at (x₀, y₀).</li><li>Put them into the series above to get y₁ = y(x₀ + h).</li><li>Repeat from (x₁, y₁) for the next step.</li></ol></div>
+  <div class="ex"><div class="q"><span class="src">Example</span>y′ = x + y, y(0) = 1. Find y(0.1).</div>
+  <div class="s">
+  <p>y′ = x + y gives y′₀ = 1. Then y″ = 1 + y′ gives y″₀ = 2. y‴ = y″ gives 2, and y⁗ = 2 too.</p>
+  \[ y(0.1) = 1 + 0.1(1) + \frac{0.01}{2}(2) + \frac{0.001}{6}(2) + \frac{0.0001}{24}(2) = 1.110342 \]
+  <p class="ans">y(0.1) = 1.1103 (agrees with the exact value)</p></div></div>
+  <div class="box trick"><div class="tag">Trick: "first two non-zero terms" (2025-26 Q8B)</div><p>When y(0) = 0, many derivatives vanish. Keep differentiating until you have collected the required number of <strong>non-zero</strong> terms. Leibniz's rule makes the higher derivatives of y² easy: \((y^2)^{(n)} = \sum \binom nk y^{(k)}y^{(n-k)}\).</p></div>
+
+  <h3 id="u5-eul"><span class="num">5.2</span>Euler's method</h3>
+  <p><a class="video" href="https://www.youtube.com/watch?v=Iy8xmUfDk80" target="_blank" rel="noopener">Watch: Euler</a></p>
+  <div class="box formula"><div class="tag">Formula</div>
+  \[ y_{n+1} = y_n + h\,f(x_n, y_n) \]
+  <p class="small">It follows the tangent line for one step: first-order accurate, local error O(h²). It is simple but inaccurate unless h is small.</p></div>
+  <div class="ex"><div class="q"><span class="src">Example</span>y′ = x + y, y(0) = 1, h = 0.1. Find y(0.2).</div>
+  <div class="s">\(y_1 = 1 + 0.1(0 + 1) = 1.1\). \(y_2 = 1.1 + 0.1(0.1 + 1.1) = 1.22\). <span class="ans">y(0.2) ≈ 1.22</span> (exact 1.2428; the error builds up step by step).</div></div>
+  <div class="box trick"><div class="tag">Trick: what h to use when the question doesn't say</div><p>2024-25 Q1J and 2025-26 Q1J ask for y at the next point without giving h. Do it in <strong>one step</strong> (h = the full distance), then add one line doing it in two half-steps for better accuracy. Both answers are in <a href="#pyq">Past papers</a>.</p></div>
+
+  <h3 id="u5-meul"><span class="num">5.3</span>Modified Euler's method (Euler-Cauchy / Heun)</h3>
+  <div class="box formula"><div class="tag">Formula</div>
+  \[ \text{Predictor: } y_{n+1}^{(0)} = y_n + h f(x_n, y_n) \]
+  \[ \text{Corrector: } y_{n+1}^{(k+1)} = y_n + \frac h2\Big[f(x_n, y_n) + f\big(x_{n+1}, y_{n+1}^{(k)}\big)\Big] \]
+  <p class="small">Repeat the corrector until two successive values agree. It averages the slopes at both ends of the step: second-order accurate.</p></div>
+  <div class="ex"><div class="q"><span class="src">Example</span>y′ = x + y, y(0) = 1, h = 0.1. Find y(0.1) and y(0.2).</div>
+  <div class="s">
+  <p><strong>Step 1:</strong> f(0, 1) = 1. Predictor: 1.1. Corrector: 1 + 0.05[1 + (0.1 + 1.1)] = 1.11, then 1 + 0.05[1 + 1.21] = 1.1105, then 1.110525, then 1.110526. So y(0.1) = 1.1105.</p>
+  <p><strong>Step 2:</strong> f(0.1, 1.110526) = 1.210526. Predictor: 1.231579. The corrector converges to 1.243213.</p>
+  <p class="ans">y(0.1) = 1.1105, y(0.2) = 1.2432 (exact 1.1103, 1.2428)</p></div></div>
+
+  <h3 id="u5-rk"><span class="num">5.4</span>Runge-Kutta methods</h3>
+  <p>RK methods get Taylor-series accuracy without computing derivatives of f. They take a weighted average of slopes at several points within the step.</p>
+  <div class="box formula"><div class="tag">RK2 (2nd order)</div>
+  \[ k_1 = hf(x_n, y_n),\quad k_2 = hf(x_n + h,\ y_n + k_1),\quad y_{n+1} = y_n + \tfrac12(k_1 + k_2) \]</div>
+  <div class="box formula"><div class="tag">RK3 (3rd order, Kutta)</div>
+  \[ k_1 = hf(x_n, y_n),\quad k_2 = hf\!\left(x_n + \tfrac h2,\ y_n + \tfrac{k_1}{2}\right),\quad k_3 = hf(x_n + h,\ y_n - k_1 + 2k_2) \]
+  \[ y_{n+1} = y_n + \tfrac16(k_1 + 4k_2 + k_3) \]</div>
+  <div class="box formula"><div class="tag">RK4 (4th order, the one to know by heart)</div>
+  \[ k_1 = hf(x_n, y_n),\qquad k_2 = hf\!\left(x_n + \tfrac h2,\ y_n + \tfrac{k_1}2\right) \]
+  \[ k_3 = hf\!\left(x_n + \tfrac h2,\ y_n + \tfrac{k_2}2\right),\qquad k_4 = hf(x_n + h,\ y_n + k_3) \]
+  \[ y_{n+1} = y_n + \tfrac16(k_1 + 2k_2 + 2k_3 + k_4) \]</div>
+  <div class="ex"><div class="q"><span class="src">Example: all three</span>y′ = x + y, y(0) = 1, h = 0.1. Find y(0.1).</div>
+  <div class="s">
+  <p><strong>RK2:</strong> k₁ = 0.1(1) = 0.1, k₂ = 0.1(0.1 + 1.1) = 0.12, so y = 1 + ½(0.22) = 1.11.</p>
+  <p><strong>RK3:</strong> k₁ = 0.1, k₂ = 0.1(0.05 + 1.05) = 0.11, k₃ = 0.1(0.1 + 1 − 0.1 + 0.22) = 0.122, so y = 1 + ⅙(0.1 + 0.44 + 0.122) = 1.110333.</p>
+  <p><strong>RK4:</strong> k₁ = 0.1, k₂ = 0.1(0.05 + 1.05) = 0.11, k₃ = 0.1(0.05 + 1.055) = 0.1105, k₄ = 0.1(0.1 + 1.1105) = 0.12105. So y = 1 + ⅙(0.1 + 0.22 + 0.221 + 0.12105) = 1.1103417.</p>
+  <p class="ans">RK4 matches the exact 1.110342 to 6 decimals.</p></div></div>
+  <div class="box exam"><div class="tag">2025-26 Q1(I): why is RK4 the most commonly used?</div>
+  <p>It is 4th-order accurate (local error O(h⁵)), so it matches the Taylor series up to the h⁴ term, but it needs <strong>no derivatives</strong> of f, only 4 evaluations of f per step. It is self-starting (needs only y₀), and it is easy to program and to change the step size. It gives the best balance of accuracy and effort.</p></div>
+  <div class="box trick"><div class="tag">Trick: rearrange the ODE first</div><p>RK4 needs y′ = f(x, y) alone on the left. In 2024-25 Q8B the equation is \(y' + y/x = 1/x^2\), so f = 1/x² − y/x. If you forget to move the y/x term across, every k is wrong.</p></div>
+
+  <h3 id="u5-rks"><span class="num">5.5</span>RK4 for simultaneous equations</h3>
+  <p>For \(y' = f(x, y, z),\ z' = g(x, y, z)\), run two RK4s side by side: k's for y and l's for z. <strong>Each stage uses both</strong> the k and the l of the previous stage.</p>
+  \[ k_1 = hf(x, y, z),\quad l_1 = hg(x, y, z) \]
+  \[ k_2 = hf\!\left(x + \tfrac h2,\ y + \tfrac{k_1}2,\ z + \tfrac{l_1}2\right),\quad l_2 = hg(\text{same arguments}),\ \ldots \]
+  <div class="ex"><div class="q"><span class="src">Example</span>y′ = 1 + xz, z′ = −xy, y(0) = 0, z(0) = 1, h = 0.3. Find y(0.3) and z(0.3).</div>
+  <div class="s">
+  <div class="tbl"><table><tr><th>stage</th><th>k (for y)</th><th>l (for z)</th></tr>
+  <tr><td>1</td><td>0.3</td><td>0</td></tr><tr><td>2</td><td>0.345</td><td>−0.00675</td></tr><tr><td>3</td><td>0.344848</td><td>−0.007762</td></tr><tr><td>4</td><td>0.389301</td><td>−0.031036</td></tr></table></div>
+  <p class="ans">y(0.3) = 0.344833, z(0.3) = 0.989990</p></div></div>
+
+  <h3 id="u5-cls"><span class="num">5.6</span>Classification of second-order PDEs</h3>
+  <p>\(A u_{xx} + B u_{xy} + C u_{yy} + (\text{lower-order terms}) = 0\). Look at \(B^2 - 4AC\):</p>
+  <div class="tbl"><table><tr><th class="l">B² − 4AC</th><th class="l">Type</th><th class="l">Standard example</th></tr>
+  <tr><td class="l">&lt; 0</td><td class="l">Elliptic</td><td class="l">Laplace u_xx + u_yy = 0 (steady state)</td></tr>
+  <tr><td class="l">= 0</td><td class="l">Parabolic</td><td class="l">Heat u_t = c² u_xx</td></tr>
+  <tr><td class="l">&gt; 0</td><td class="l">Hyperbolic</td><td class="l">Wave u_tt = c² u_xx</td></tr></table></div>
+  <p>Example: \(u_{xx} + 4u_{xy} + 4u_{yy} = 0\) gives B² − 4AC = 16 − 16 = 0, so it is parabolic. If A, B, C depend on x, y, the type can change from region to region, e.g. \(xu_{xx} + u_{yy} = 0\) is elliptic for x &gt; 0 and hyperbolic for x &lt; 0.</p>
+
+  <h3 id="u5-lap"><span class="num">5.7</span>Laplace's equation: the 5-point formula and Liebmann's method</h3>
+  <p>Cover the region with a square mesh of side h. Replacing the derivatives in \(u_{xx} + u_{yy} = 0\) by differences gives:</p>
+  <div class="box formula"><div class="tag">Standard five-point formula (SFPF)</div>
+  \[ u_{i,j} = \tfrac14\big[u_{i+1,j} + u_{i-1,j} + u_{i,j+1} + u_{i,j-1}\big] \]
+  <p class="small">Each point = the average of its 4 neighbours: left, right, up, down. It comes from \(u_{xx} \approx \dfrac{u_{i+1,j} - 2u_{i,j} + u_{i-1,j}}{h^2}\), and the same in y.</p></div>
+  <div class="box formula"><div class="tag">Diagonal five-point formula (DFPF)</div>
+  \[ u_{i,j} = \tfrac14\big[u_{i+1,j+1} + u_{i-1,j-1} + u_{i+1,j-1} + u_{i-1,j+1}\big] \]
+  <p class="small">The average of the 4 diagonal neighbours. It is less accurate, so use it only to get <strong>starting values</strong>.</p></div>
+  <h4>Liebmann's iteration method (2024-25 Q1I: when and how)</h4>
+  <p><strong>When:</strong> to solve Laplace's (or Poisson's) equation on a mesh with many interior points, where solving all the equations at once by elimination is too laborious.</p>
+  <p><strong>How:</strong></p>
+  <ol>
+    <li>Write the boundary values on the mesh.</li>
+    <li><strong>Rough starting values:</strong> the centre by SFPF (using the boundary midpoints), then the four "corner-interior" points by DFPF, then the remaining points by SFPF.</li>
+    <li><strong>Iterate (Gauss-Seidel):</strong> sweep row by row and replace each interior value by the SFPF average, always using the <strong>latest</strong> values available.</li>
+    <li>Stop when two successive iterations agree to the required accuracy.</li>
+  </ol>
+  <div class="box trick"><div class="tag">Tricks for Laplace/Poisson questions (one comes every year)</div>
+  <ul>
+    <li><strong>Constant boundary:</strong> if u = c on the whole boundary, then u = c at every interior point (2023-24 Q1(x): u = 100 everywhere). No working needed. The maximum principle says a harmonic function takes its max and min on the boundary.</li>
+    <li><strong>Check whether the boundary values come from a simple harmonic function.</strong> If u = ax + by + c (or x² − y², or xy) fits all four edges, that function is the exact solution and also the exact mesh answer (2025-26 Q6: u = 2x − y).</li>
+    <li><strong>Symmetry:</strong> if the region and the boundary values are symmetric about a line, the mesh values are too. That cuts the unknowns (2024-25 Q6: 9 unknowns become 4).</li>
+    <li><strong>Few unknowns (4 or less):</strong> just write the SFPF equations and solve them directly. This is exact and faster than iterating.</li>
+  </ul></div>
+  <p>All three PYQs (side-4 square with 16 meshes, Poisson, and h = 1/3) are fully solved in <a href="#pyq">Past papers</a>.</p>
+
+  <h3 id="u5-poi"><span class="num">5.8</span>Poisson's equation</h3>
+  <p>\(u_{xx} + u_{yy} = f(x, y)\). The same difference approach gives:</p>
+  <div class="box formula"><div class="tag">Formula</div>
+  \[ u_{i+1,j} + u_{i-1,j} + u_{i,j+1} + u_{i,j-1} - 4u_{i,j} = h^2 f(ih, jh) \]
+  <p class="small">Write one equation per interior point (the right side depends on that point's x, y). Use symmetry, then solve, or iterate with \(u_{i,j} = \frac14[\text{neighbours} - h^2 f_{i,j}]\).</p></div>
+
+  <h3 id="u5-2m"><span class="num">✎</span>Ready-made 2-mark answers</h3>
+  <div class="box exam"><div class="tag">Write these as they are</div>
+  <p><strong>Euler's method:</strong> \(y_{n+1} = y_n + h f(x_n, y_n)\). It is a first-order method that uses the slope at the start of each step.</p>
+  <p><strong>Elliptic equation:</strong> \(Au_{xx} + Bu_{xy} + Cu_{yy} = F\) with \(B^2 - 4AC \lt 0\), e.g. Laplace's equation.</p>
+  <p><strong>Laplace with u = constant on the boundary:</strong> every interior value equals the same constant, since each SFPF average of equal numbers is that number.</p>
+  <p><strong>Liebmann's method:</strong> Gauss-Seidel iteration applied to the five-point difference equations of Laplace's equation, using the latest values in each sweep until convergence.</p>
+  </div>
+  <div class="pager"><a href="#u4">← Unit 4</a><a href="#pyq">Past papers →</a></div>
+</section>
