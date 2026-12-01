@@ -120,9 +120,9 @@ function listModels() {
 
 // ───── run C / Python locally (practice programs) ─────
 const CODE = join(ROOT, 'code')
-function exec(cmd, args, { stdin = '', cwd, timeout = 5000 } = {}) {
+function exec(cmd, args, { stdin = '', cwd, timeout = 5000, env } = {}) {
   return new Promise((resolve) => {
-    const proc = spawn(cmd, args, { cwd, stdio: ['pipe', 'pipe', 'pipe'] })
+    const proc = spawn(cmd, args, { cwd, stdio: ['pipe', 'pipe', 'pipe'], env: env ? { ...process.env, ...env } : process.env })
     let out = '', err = '', killed = false
     const cap = (s, d) => (s.length > 100_000 ? s : s + d)
     proc.stdout.on('data', (d) => { out = cap(out, d) })
@@ -138,12 +138,24 @@ async function runCode(lang, code, stdin) {
   const dir = mkdtempSync(join(tmpdir(), 'm3run-'))
   try {
     const t0 = Date.now()
-    if (lang === 'c') {
-      writeFileSync(join(dir, 'main.c'), code)
-      const c = await exec('cc', ['-Wall', '-O0', '-o', 'main', 'main.c', '-lm'], { cwd: dir, timeout: 15000 })
-      if (c.code !== 0) return { stage: 'compile', ok: false, out: '', err: c.err.replaceAll(dir + '/', '') }
-      const r = await exec(join(dir, 'main'), [], { cwd: dir, stdin })
-      return { stage: 'run', ok: r.code === 0 && !r.killed, out: r.out, err: (c.err ? 'Warnings:\n' + c.err.replaceAll(dir + '/', '') + '\n' : '') + r.err + (r.killed ? '\nKilled: took longer than 5 s (infinite loop or waiting for input?)' : ''), ms: Date.now() - t0 }
+    const KILLED = '\nKilled: took longer than 5 s (infinite loop or waiting for input?)'
+    if (lang === 'c' || lang === 'cpp' || lang === 'kt') {
+      const T = {
+        c: { src: 'main.c', cc: 'cc', args: ['-Wall', '-O0', '-o', 'main', 'main.c', '-lm'], need: 'a C compiler (xcode-select --install)' },
+        cpp: { src: 'main.cpp', cc: 'c++', args: ['-Wall', '-O0', '-std=c++17', '-o', 'main', 'main.cpp'], need: 'a C++ compiler (xcode-select --install)' },
+        kt: { src: 'main.kt', cc: 'kotlinc', args: ['main.kt', '-include-runtime', '-d', 'main.jar'], need: 'Kotlin (brew install kotlin)' },
+      }[lang]
+      const cc = which(T.cc)
+      if (!cc) return { stage: 'compile', ok: false, out: '', err: `Can't run ${lang === 'kt' ? 'Kotlin' : lang === 'cpp' ? 'C++' : 'C'}: install ${T.need}, then restart the site.` }
+      writeFileSync(join(dir, T.src), code)
+      const c = await exec(cc, T.args, { cwd: dir, timeout: lang === 'kt' ? 60000 : 15000 })
+      const cerr = c.err.replaceAll(dir + '/', '')
+      if (c.code !== 0) return { stage: 'compile', ok: false, out: '', err: cerr + (c.killed ? '\nKilled: the compiler took too long' : '') }
+      // Kotlin: a file main.kt with fun main() compiles to class MainKt; JAVA_OPTS keeps %.4f using a decimal point
+      const r = lang === 'kt'
+        ? await exec(which('kotlin') || 'kotlin', ['-cp', 'main.jar', 'MainKt'], { cwd: dir, stdin, env: { JAVA_OPTS: '-Duser.language=en -Duser.country=US -Xshare:auto' } })
+        : await exec(join(dir, 'main'), [], { cwd: dir, stdin })
+      return { stage: 'run', ok: r.code === 0 && !r.killed, out: r.out, err: (cerr ? 'Warnings:\n' + cerr + '\n' : '') + r.err.replaceAll(dir + '/', '') + (r.killed ? KILLED : ''), ms: Date.now() - t0 }
     }
     writeFileSync(join(dir, 'main.py'), code)
     const r = await exec('python3', ['-I', 'main.py'], { cwd: dir, stdin })
@@ -245,12 +257,14 @@ createServer(async (req, res) => {
       for (const prog of list) {
         prog.c = readFileSync(join(CODE, 'c', prog.id + '.c'), 'utf8')
         prog.py = readFileSync(join(CODE, 'py', prog.id + '.py'), 'utf8')
+        prog.cpp = readFileSync(join(CODE, 'cpp', prog.id + '.cpp'), 'utf8')
+        prog.kt = readFileSync(join(CODE, 'kt', prog.id + '.kt'), 'utf8')
       }
       return json(res, 200, list)
     }
     if (p === '/api/run' && req.method === 'POST') {
       const { lang, code, stdin } = await readBody(req)
-      if (!['c', 'py'].includes(lang) || typeof code !== 'string') return json(res, 400, { error: 'lang and code required' })
+      if (!['c', 'cpp', 'py', 'kt'].includes(lang) || typeof code !== 'string') return json(res, 400, { error: 'lang and code required' })
       return json(res, 200, await runCode(lang, code, typeof stdin === 'string' ? stdin : ''))
     }
     if (p === '/api/state') {

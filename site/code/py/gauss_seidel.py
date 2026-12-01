@@ -10,7 +10,7 @@ for it in range(1, 101):
         s = (a[i][n] - sum(a[i][j] * x[j] for j in range(n) if j != i)) / a[i][i]
         err = max(err, abs(s - x[i]))
         x[i] = s
-    print(f"Iter {it:2d}:", "  ".join(f"{v:.4f}" for v in x))
+    print(f"Iter {it:2d}:" + "".join(f"  {v:.4f}" for v in x))
     if err <= tol:
         break
 for i in range(n):

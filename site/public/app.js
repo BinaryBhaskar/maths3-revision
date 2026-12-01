@@ -15,7 +15,7 @@ const SHORT = {
   't-bisrf': 'Bisection·RF·Secant', 't-nr': 'Newton-Raphson', 't-gj': 'Gauss·G-Jordan', 't-jgs': 'Jacobi·Seidel',
   't-ops': 'Operators', 't-newton': 'Newton fwd/bwd', 't-lag': 'Lagrange·div. diff',
   't-diff': 'Derivatives·max/min', 't-int': 'Trap·Simpson·Weddle', 't-de': 'Difference eq.',
-  't-ode': 'Euler·Taylor·RK', 't-lap': 'Laplace·Poisson', 't-code': 'Programs C/Py',
+  't-ode': 'Euler·Taylor·RK', 't-lap': 'Laplace·Poisson', 't-code': 'Programs',
 }
 
 // ───────── markdown + KaTeX ─────────
@@ -31,20 +31,26 @@ const mathPre = (s) => s
 const mdPre = (s) => s
   .replace(/\[([^\]\n]+)\]\(file:\/\/[^)\s]+\)/g, (_, t) => '`' + t.replace(/`/g, '') + '`')
   .split(/(```[\s\S]*?(?:```|$)|`[^`\n]*`)/).map((part, i) => i % 2 ? part : mathPre(part)).join('')
-// ───────── syntax colours (C / Python) ─────────
+// ───────── syntax colours (C / C++ / Python / Kotlin) ─────────
 const KW = {
   c: new Set('if else for while do return break continue switch case default goto sizeof struct union enum typedef static const extern register volatile'.split(' ')),
   py: new Set('if elif else for while return break continue def class import from as in not and or is lambda pass try except finally raise with yield global nonlocal assert del'.split(' ')),
+  kt: new Set('fun val var if else for while do return break continue when in is as class object import package until downTo step true false null'.split(' ')),
 }
+KW.cpp = new Set([...KW.c, ...'using namespace class public private new delete template typename auto true false nullptr'.split(' ')])
 const TY = {
   c: new Set('int float double char void long short unsigned signed bool FILE size_t'.split(' ')),
   py: new Set('True False None int float str list range len print input abs round min max sum map zip enumerate math'.split(' ')),
+  kt: new Set('Int Double String Boolean Long Unit Array DoubleArray IntArray Scanner'.split(' ')),
 }
+TY.cpp = new Set([...TY.c, ...'string vector cin cout endl fixed setprecision setw std'.split(' ')])
 const TOK = {
   c: /(\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|("(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?)|(^[ \t]*#[^\n]*)|(\b\d+\.?\d*(?:[eE][+-]?\d+)?[fFlLuU]?\b|\.\d+(?:[eE][+-]?\d+)?\b)|([A-Za-z_]\w*)(?=\s*\()|([A-Za-z_]\w*)/gm,
+  kt: /(\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|("(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?)|(^[ \t]*(?:import|package)\b[^\n]*)|(\b\d+\.?\d*(?:[eE][+-]?\d+)?[fFL]?\b|\.\d+\b)|([A-Za-z_]\w*)(?=\s*[({])|([A-Za-z_]\w*)/gm,
   py: /(#[^\n]*)|("{3}[\s\S]*?(?:"{3}|$)|'{3}[\s\S]*?(?:'{3}|$)|[rfbRFB]?"(?:\\.|[^"\\\n])*"?|[rfbRFB]?'(?:\\.|[^'\\\n])*'?)|(^[ \t]*@[\w.]+)|(\b\d+\.?\d*(?:[eE][+-]?\d+)?j?\b|\.\d+\b)|([A-Za-z_]\w*)(?=\s*\()|([A-Za-z_]\w*)/gm,
 }
-const LANG = { c: 'c', h: 'c', cpp: 'c', 'c++': 'c', py: 'py', python: 'py', python3: 'py' }
+TOK.cpp = TOK.c
+const LANG = { c: 'c', h: 'c', cpp: 'cpp', 'c++': 'cpp', cc: 'cpp', hpp: 'cpp', py: 'py', python: 'py', python3: 'py', kt: 'kt', kotlin: 'kt', kts: 'kt' }
 function hl(code, lang) {
   const L = LANG[(lang || '').toLowerCase()]
   if (!L) return esc(code)
@@ -298,8 +304,7 @@ function viewCheck() {
       }
       if (t.id === 't-code') {
         html += `<ul class="pyqs">${progs.map((p) => `<li><span></span><div><span class="src">Unit ${p.unit}</span><a href="#code/${p.id}">${esc(p.title)}</a></div>
-          <span class="row"><label class="small"><input type="checkbox" data-chk="prog:${p.id}:c" data-topic="t-code" ${S.checks[`prog:${p.id}:c`] ? 'checked' : ''}> C</label>
-          <label class="small"><input type="checkbox" data-chk="prog:${p.id}:py" data-topic="t-code" ${S.checks[`prog:${p.id}:py`] ? 'checked' : ''}> Py</label></span></li>`).join('')}</ul>
+          <span class="row">${LANGS.map(([l, n]) => `<label class="small"><input type="checkbox" data-chk="prog:${p.id}:${l}" data-topic="t-code" ${S.checks[`prog:${p.id}:${l}`] ? 'checked' : ''}> ${n === 'Python' ? 'Py' : n === 'Kotlin' ? 'Kt' : n}</label>`).join('')}</span></li>`).join('')}</ul>
           <div class="small muted" style="margin-top:.4rem">Tick when you can write it from memory (use Practice mode on the Code tab).</div>`
       }
       html += `</section>`
@@ -414,10 +419,17 @@ function viewRevise(arg) {
 }
 
 // code
-let cv = { id: null, lang: lsGet('m3.lang', 'c'), mode: 'ref', out: null, cmp: null, running: false }
-const skeleton = (p, lang) => lang === 'c'
-  ? `// ${p.title}\n#include <stdio.h>\n#include <math.h>\n\nint main(void) {\n    \n    return 0;\n}\n`
-  : `# ${p.title}\nimport math\n\n`
+const LANGS = [['c', 'C', 'c'], ['cpp', 'C++', 'cpp'], ['py', 'Python', 'python'], ['kt', 'Kotlin', 'kotlin']]
+const langName = (l) => (LANGS.find((x) => x[0] === l) || LANGS[0])[1]
+const langFence = (l) => (LANGS.find((x) => x[0] === l) || LANGS[0])[2]
+const SKEL = {
+  c: (t) => `// ${t}\n#include <stdio.h>\n#include <math.h>\n\nint main(void) {\n    \n    return 0;\n}\n`,
+  cpp: (t) => `// ${t}\n#include <iostream>\n#include <iomanip>\n#include <cmath>\nusing namespace std;\n\nint main() {\n    \n    return 0;\n}\n`,
+  py: (t) => `# ${t}\nimport math\n\n`,
+  kt: (t) => `// ${t}\nimport java.util.Scanner\nimport kotlin.math.*\n\nfun main() {\n    val sc = Scanner(System.\`in\`)\n    \n}\n`,
+}
+const skeleton = (p, lang) => (SKEL[lang] || SKEL.c)(p.title)
+let cv = { id: null, lang: LANGS.some((x) => x[0] === lsGet('m3.lang', 'c')) ? lsGet('m3.lang', 'c') : 'c', mode: 'ref', out: null, cmp: null, running: false }
 const codeKey = () => `${cv.id}.${cv.lang}${cv.mode === 'practice' ? '.p' : ''}`
 function curProg() { return (PROGS || []).find((p) => p.id === cv.id) }
 function editorValue() { const p = curProg(); return S.code[codeKey()] ?? (cv.mode === 'practice' ? skeleton(p, cv.lang) : p[cv.lang]) }
@@ -428,13 +440,13 @@ function viewCode(arg) {
   if (!curProg()) cv.id = progs[0].id
   const p = curProg()
   const list = [1, 2, 3].map((u) => `<h4>Unit ${u}</h4>${progs.filter((x) => x.unit === u).map((x) =>
-    `<a href="#code/${x.id}" aria-current="${x.id === cv.id}"><span>${esc(x.title)}</span><span class="ticks">${S.checks[`prog:${x.id}:c`] ? 'C' : ''}${S.checks[`prog:${x.id}:py`] ? ' Py' : ''}</span></a>`).join('')}`).join('')
+    `<a href="#code/${x.id}" aria-current="${x.id === cv.id}"><span>${esc(x.title)}</span><span class="ticks">${LANGS.filter(([l]) => S.checks[`prog:${x.id}:${l}`]).map(([, n]) => n === 'Python' ? 'Py' : n === 'Kotlin' ? 'Kt' : n).join(' ')}</span></a>`).join('')}`).join('')
   return `<div class="code-layout">
     <nav class="card prog-list" aria-label="Programs">${list}</nav>
     <section class="stack">
       <div class="card">
         <div class="row spread"><div><div class="eyebrow">Unit ${p.unit} · ${esc(p.pyq || '')}</div><h2 style="margin:.2rem 0">${esc(p.title)}</h2></div>
-          <div class="row"><span class="seg" role="group" aria-label="Language"><button type="button" data-act="lang" data-v="c" aria-pressed="${cv.lang === 'c'}">C</button><button type="button" data-act="lang" data-v="py" aria-pressed="${cv.lang === 'py'}">Python</button></span>
+          <div class="row"><span class="seg" role="group" aria-label="Language">${LANGS.map(([l, n]) => `<button type="button" data-act="lang" data-v="${l}" aria-pressed="${cv.lang === l}">${n}</button>`).join('')}</span>
           <span class="seg" role="group" aria-label="Mode"><button type="button" data-act="mode" data-v="ref" aria-pressed="${cv.mode === 'ref'}">Reference</button><button type="button" data-act="mode" data-v="practice" aria-pressed="${cv.mode === 'practice'}">Practice from memory</button></span></div></div>
         <div class="callout exam small" style="margin-top:.6rem"><b>Formula:</b> ${esc(p.hint)}</div>
         ${cv.mode === 'practice' ? '<p class="small muted" style="margin:.5rem 0 0">Write it without looking, then <b>Check</b>: it runs both programs on the same input and compares the output.</p>' : ''}
@@ -466,7 +478,7 @@ const norm = (s) => (s || '').trim().split('\n').map((l) => l.trimEnd().replace(
 function cmpHtml() {
   const { mine, ref } = cv.cmp, same = mine.ok && norm(mine.out) === norm(ref.out)
   return `<section class="card"><h3 style="color:var(${same ? '--ok' : '--bad'})">${same ? '✓ Output matches the reference. Tick it in the checklist.' : '✗ Output differs from the reference'}</h3>
-    ${same ? `<label class="small"><input type="checkbox" data-chk="prog:${cv.id}:${cv.lang}" data-topic="t-code" ${S.checks[`prog:${cv.id}:${cv.lang}`] ? 'checked' : ''}> I wrote this from memory (${cv.lang === 'c' ? 'C' : 'Python'})</label>` : ''}
+    ${same ? `<label class="small"><input type="checkbox" data-chk="prog:${cv.id}:${cv.lang}" data-topic="t-code" ${S.checks[`prog:${cv.id}:${cv.lang}`] ? 'checked' : ''}> I wrote this from memory (${langName(cv.lang)})</label>` : ''}
     <div class="cmp" style="margin-top:.5rem"><div><div class="eyebrow">Yours</div><pre class="out">${esc(mine.out)}<span class="err">${esc(mine.err)}</span></pre></div><div><div class="eyebrow">Reference</div><pre class="out">${esc(ref.out)}</pre></div></div>
     <p class="small muted">Small number-format differences are fine in the exam; the method and the loop are what get marks.</p></section>`
 }
@@ -475,7 +487,7 @@ async function runCode(code, lang, stdin) {
 }
 async function doRun(check) {
   const code = $('#editor').value, stdin = $('#stdin').value, lang = cv.lang
-  cv.running = true; $('#run-status').textContent = 'running…'; $('#run-status').className = 'status'
+  cv.running = true; $('#run-status').textContent = lang === 'kt' ? 'compiling Kotlin (a few seconds)…' : 'running…'; $('#run-status').className = 'status'
   $$('[data-act="run"],[data-act="check"]').forEach((b) => { b.disabled = true })
   const mine = await runCode(code, lang, stdin)
   cv.out = mine
@@ -536,7 +548,7 @@ document.addEventListener('click', async (e) => {
     case 'reset': delete S.code[codeKey()]; save(); cv.cmp = null; render(); break
     case 'copy': try { await navigator.clipboard.writeText($('#editor').value); toast('Copied') } catch { toast('Copy failed') } break
     case 'explain': {
-      const p = curProg(), code = $('#editor').value, L = cv.lang === 'c' ? 'C' : 'Python', fence = cv.lang === 'c' ? 'c' : 'python'
+      const p = curProg(), code = $('#editor').value, L = langName(cv.lang), fence = langFence(cv.lang)
       askAgy(cv.mode === 'practice'
         ? `I wrote this ${L} program for "${p.title}" from memory. Compare it with the reference in code/${cv.lang}/${p.id}.${cv.lang}, list my mistakes, and say what marks it would get in the exam:\n\n\`\`\`${fence}\n${code}\n\`\`\``
         : `Explain this ${L} program for "${p.title}" line by line, then give the algorithm in 4–6 exam steps and the sample output for the input:\n\n\`\`\`${fence}\n${code}\n\`\`\``)
@@ -662,7 +674,7 @@ function buildIndex() {
         add('Solved paper', `${year} ${src}`, q, t, `#notes/${pid}`, src)
       }
   }
-  for (const p of PROGS || []) add('Program', p.title, `Code · Unit ${p.unit}`, `${p.hint || ''} ${p.pyq || ''} ${p.id.replace(/_/g, ' ')} program code c python`, `#code/${p.id}`)
+  for (const p of PROGS || []) add('Program', p.title, `Code · Unit ${p.unit}`, `${p.hint || ''} ${p.pyq || ''} ${p.id.replace(/_/g, ' ')} program code c c++ cpp python kotlin`, `#code/${p.id}`)
   for (const [tid, list] of Object.entries(PYQS)) for (const [src, q] of list)
     if (NOTES && !pyqSolution(src)) add('Question', q, `${src} · ${SHORT[tid] || ''}`, '', `#notes/${tid}`)
   for (const [, u, q, a] of CARDS) add('2-mark', mdPlain(q), `Unit ${u} · 2-mark answer`, mdPlain(a), `#notes/u${u}-2m`)

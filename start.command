@@ -10,6 +10,7 @@ if ! command -v node >/dev/null 2>&1; then
 fi
 command -v clang   >/dev/null 2>&1 || echo "Note: no C compiler, so the Code tab can't run C. Install it with: xcode-select --install"
 command -v python3 >/dev/null 2>&1 || echo "Note: python3 not found, so the Code tab can't run Python."
+command -v kotlinc >/dev/null 2>&1 || echo "Note: no Kotlin compiler, so the Code tab can't run Kotlin. Install it with: brew install kotlin"
 command -v agy     >/dev/null 2>&1 || echo "Note: the agy CLI is not on PATH, so the 'Ask agy' tutor won't work. Everything else does."
 
 if [[ ! -d node_modules/katex || package.json -nt node_modules ]]; then

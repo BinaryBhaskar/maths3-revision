@@ -26,7 +26,7 @@ export const TOPICS = [
   { id: 't-de', unit: 4, name: 'Difference equations', hours: 1.5, notes: 'u4-de', freq: 'Q5 in 3/3 papers' },
   { id: 't-ode', unit: 5, name: 'Euler · Taylor · Runge-Kutta', hours: 1, notes: 'u5-tay', freq: 'Q8 + Q1(J) every year · CT-2' },
   { id: 't-lap', unit: 5, name: 'Laplace / Poisson (5-point)', hours: 1, notes: 'u5-lap', freq: 'Q6 in 3/3 papers · CT-2' },
-  { id: 't-code', unit: 0, name: 'Programs in C & Python (Units 1–3)', hours: 1.5, notes: null, freq: 'New this year (sir said)' },
+  { id: 't-code', unit: 0, name: 'Programs in C, C++, Python & Kotlin (Units 1–3)', hours: 1.5, notes: null, freq: 'New this year (sir said)' },
 ]
 
 // Q1: 20 marks = 4 per unit, spread over that unit's topics.
@@ -47,7 +47,7 @@ export const SLOTS = [
   { id: 'Q6', title: 'Laplace / Poisson', w: { 't-lap': 1 } },
   { id: 'Q7', title: 'Integration + interp.', w: { 't-int': 0.4, 't-lag': 0.3, 't-nr': 0.15, 't-diff': 0.15 } },
   { id: 'Q8', title: 'NR + ODE', w: { 't-nr': 0.4, 't-ode': 0.45, 't-int': 0.15 } },
-  { id: 'Code', title: 'Program (C/Python)', w: { 't-code': 1 }, assumed: true },
+  { id: 'Code', title: 'Program (C/C++/Python/Kotlin)', w: { 't-code': 1 }, assumed: true },
 ]
 
 // 2-day plan. Times are local (IST). `t` = topics the block raises.
@@ -64,7 +64,7 @@ export const PLAN = [
   { day: 2, id: 'd2-1', at: '08:00', end: '09:30', title: 'Operators + Newton fwd/bwd + Lagrange + divided diff.', t: ['t-ops', 't-newton', 't-lag'], go: '#notes/u3-ops' },
   { day: 2, id: 'd2-2', at: '09:30', end: '10:45', title: 'Root finding by hand + Gauss-Jordan / inverse + Gauss-Seidel', t: ['t-bisrf', 't-gj', 't-jgs'], go: '#notes/u2-bis' },
   { day: 2, id: 'd2-b1', at: '10:45', end: '11:00', title: 'Break', t: [], brk: true },
-  { day: 2, id: 'd2-3', at: '11:00', end: '12:15', title: 'Coding: least squares + Newton/Lagrange in C & Python', t: ['t-code'], go: '#code' },
+  { day: 2, id: 'd2-3', at: '11:00', end: '12:15', title: 'Coding: least squares + Newton/Lagrange in your exam language', t: ['t-code'], go: '#code' },
   { day: 2, id: 'd2-b2', at: '12:15', end: '13:15', title: 'Lunch', t: [], brk: true },
   { day: 2, id: 'd2-4', at: '13:15', end: '14:15', title: 'Numerical derivatives + maxima/minima from a table', t: ['t-diff'], go: '#notes/u4-diff' },
   { day: 2, id: 'd2-5', at: '14:15', end: '15:30', title: 'Difference equations (optional if behind)', t: ['t-de'], go: '#notes/u4-de' },

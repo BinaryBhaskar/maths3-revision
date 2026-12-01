@@ -1,6 +1,6 @@
 # Maths-III revision site
 
-A local revision site for the Maths-III (Numerical Methods) end-sem paper (GGV Bilaspur, B.Tech Sem III, ITUCTE1 / CSUCTE1). It covers topic-wise notes with videos, all three past papers solved (2023-24 to 2025-26), a marks planner, C/Python programs you can run, and an optional AI tutor.
+A local revision site for the Maths-III (Numerical Methods) end-sem paper (GGV Bilaspur, B.Tech Sem III, ITUCTE1 / CSUCTE1). It covers topic-wise notes with videos, all three past papers solved (2023-24 to 2025-26), a marks planner, C, C++, Python and Kotlin programs you can run, and an optional AI tutor.
 
 ## Run it on a Mac
 
@@ -21,7 +21,9 @@ Optional extras:
 | For | Install |
 |---|---|
 | Running C in the Code tab | `xcode-select --install` (gives you `clang`) |
+| Running C++ in the Code tab | the same Xcode tools (gives you `c++`) |
 | Running Python in the Code tab | `python3` (included with the Xcode tools above) |
+| Running Kotlin in the Code tab | `brew install kotlin` (also installs a JDK). The first compile takes a few seconds. |
 | On-device voice typing | `brew install whisper-cpp` plus a Whisper model, e.g. `mkdir -p site/models && curl -L -o site/models/ggml-small.en.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.en.bin`. The server also finds models in `~/.cache/whisper`, other apps' `Application Support/*/whisper` folders, or `WHISPER_MODEL=/path/to/ggml-*.bin`. |
 | The **Ask agy** chat tutor | The `agy` CLI on your PATH, signed in. Without it, everything except the chat still works. |
 
@@ -36,12 +38,12 @@ The site runs on Linux too: run `cd site && npm install && node server.mjs`.
 | 2-day plan | Timed study blocks with checkboxes |
 | Checklist | Every topic with its past-paper questions. Ticking a question raises that topic's readiness |
 | Quick revision | Formula cards, paper tricks, 2-mark flashcards and rapid-fire quizzes |
-| Code | 18 Unit 1–3 programs in C and Python with syntax colours. Use Run, Practice from memory, and Check against the reference |
+| Code | 18 Unit 1–3 programs in C, C++, Python and Kotlin with syntax colours, all giving the same output. Use Run, Practice from memory, and Check against the reference. `site/code/test.sh` checks all four agree |
 | Notes | Notes for each topic, each with YouTube videos, its past-paper questions and worked solutions, and related programs. Also the 2-mark answers, the three solved papers and a formula sheet |
 
 **Search:** press `/` or `⌘K` from any tab to search the notes, formulas, programs, 2-mark answers and every solved past-paper question. Picking a result jumps straight to that section or question.
 
-**Chat:** hover a message to **Edit**, **Rewind** or **Fork** it (with Undo), or press **retry** / **fork** under an answer. The 🎤 button types what you say. The small toggle next to it switches between **on-device** (Whisper, private and offline; the text appears when you stop) and **browser** (live words as you speak; Chrome, Edge or Safari, needs internet).
+**Chat:** hover a message to **Edit**, **Rewind** or **Fork** it (with Undo), or press **retry** / **fork** under an answer. The 🎤 button types what you say. The **˄** arrow next to it opens a menu to choose between **on-device** (Whisper, private and offline; the text appears when you stop) and **browser** (live words as you speak; Chrome, Edge or Safari, needs internet).
 
 Progress is saved in your browser and in `site/data/state.json`, which is not committed.
 
@@ -52,7 +54,7 @@ parts/              notes source (HTML with LaTeX maths)
 site/server.mjs     tiny Node server: static files, code runner, agy bridge
 site/tools/         build-notes.mjs turns parts/ into public/notes.json (KaTeX pre-rendered)
 site/public/        the web app (no build step)
-site/code/          reference programs (c/, py/, programs.json)
+site/code/          reference programs (c/, cpp/, py/, kt/, programs.json, test.sh)
 site/agy/           tutor workspace: GEMINI.md prompt, notes.md, sources/
 ```
 
