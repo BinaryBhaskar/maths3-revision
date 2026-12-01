@@ -128,7 +128,7 @@ export const PYQS = {
     ['Sir notes', 'Function whose first difference is 2x³+3x²+2x−10 (Δ⁻¹).'],
   ],
   't-newton': [
-    ['2023-24 Q4(ii)', 'y at x = 2.65 from x −1..3, f −211 6 15 12 3 (Newton backward, up to ∇⁴).'],
+    ['2023-24 Q4(ii)', 'y at x = 2.65 from x −1..3, f −21 6 15 12 3 (Newton backward; ∇⁴ = 0, so stop at ∇³).'],
     ['2024-25 Q4(A)', 'sin 52° from sin 45°..60° by Newton forward; estimate error.'],
     ['2025-26 Q4(A)', '492 candidates: number between 48–50 and 45–48 marks.'],
     ['CT-2 2025-26 Q2', 'Missing terms of 0, –, 8, 15, –, 35.'],

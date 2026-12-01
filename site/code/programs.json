@@ -123,7 +123,7 @@
   "id": "newton_backward",
   "unit": 3,
   "title": "Newton's backward interpolation",
-  "input": "5\n-1 -211\n0 6\n1 15\n2 12\n3 3\n2.65\n",
+  "input": "5\n-1 -21\n0 6\n1 15\n2 12\n3 3\n2.65\n",
   "hint": "p = (x − xₙ)/h; term ×= (p + j − 1)/j",
   "pyq": "2023-24 Q4(ii)"
  },
