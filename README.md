@@ -43,7 +43,7 @@ The site runs on Linux too: run `cd site && npm install && node server.mjs`.
 
 **Search:** press `/` or `⌘K` from any tab to search the notes, formulas, programs, 2-mark answers and every solved past-paper question. Picking a result jumps straight to that section or question.
 
-**Chat:** the bin icon next to **＋ New** deletes the open chat (with Undo). Hover a message to **Edit**, **Rewind** or **Fork** it (with Undo), or press **retry** / **fork** under an answer. The 🎤 button types what you say. The **˄** arrow next to it opens a menu to choose between **on-device** (Whisper, private and offline; the text appears when you stop) and **browser** (live words as you speak; Chrome, Edge or Safari, needs internet).
+**Chat:** drag the chat panel's left edge to resize it (double-click the edge to reset); the expand icon makes it full screen (Esc to exit). The bin icon next to **＋ New** deletes the open chat (with Undo). Hover a message to **Edit**, **Rewind** or **Fork** it (with Undo), or press **retry** / **fork** under an answer. The 🎤 button types what you say. The **˄** arrow next to it opens a menu to choose between **on-device** (Whisper, private and offline; the text appears when you stop) and **browser** (live words as you speak; Chrome, Edge or Safari, needs internet).
 
 Progress is saved in your browser and in `site/data/state.json`, which is not committed.
 

@@ -444,3 +444,14 @@ dialog.search::backdrop { background: rgb(8 16 20 / .45); backdrop-filter: blur(
 .voice-menu small { display: block; font-size: .74rem; color: var(--muted); line-height: 1.3; }
 .vm-check { width: 1em; color: var(--accent); visibility: hidden; font-weight: 700; }
 .voice-menu [aria-checked="true"] .vm-check { visibility: visible; }
+
+.dock .ic-collapse { display: none; }
+.dock.full .ic-expand { display: none; }
+.dock.full .ic-collapse { display: inline; }
+.dock-grip { position: absolute; left: -4px; top: 0; bottom: 0; width: 9px; cursor: col-resize; z-index: 2; touch-action: none; }
+.dock-grip::after { content: ""; position: absolute; left: 3px; top: 50%; width: 3px; height: 44px; margin-top: -22px; border-radius: 3px; background: var(--rule); opacity: 0; transition: opacity .15s, background .15s; }
+.dock-grip:hover::after, .dock-grip:focus-visible::after, .dock-dragging .dock-grip::after { opacity: 1; background: var(--accent, #0d6a74); }
+.dock-grip:focus-visible { outline: none; }
+.dock-dragging, .dock-dragging * { cursor: col-resize !important; user-select: none !important; }
+.dock.full .dock-grip { display: none; }
+@media (max-width: 760px) { .dock-grip { display: none; } }

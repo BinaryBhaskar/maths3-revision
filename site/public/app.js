@@ -556,7 +556,7 @@ document.addEventListener('click', async (e) => {
     }
     case 'chat-toggle': toggleDock(); break
     case 'chat-close': toggleDock(false); break
-    case 'chat-full': $('#dock').classList.toggle('full'); break
+    case 'chat-full': setFull(!$('#dock').classList.contains('full')); break
     case 'chat-new': newThread(); break
     case 'chat-del': deleteThread(); break
     case 'chat-stop': stopChat(); break
@@ -615,7 +615,7 @@ document.addEventListener('keydown', (e) => {
   }
   if (t.id === 'prompt' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('#composer').requestSubmit(); return }
   if (!typing && e.key === 'C' && e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); toggleDock(); return }
-  if (e.key === 'Escape' && $('#dock').classList.contains('full')) { $('#dock').classList.remove('full'); return }
+  if (e.key === 'Escape' && $('#dock').classList.contains('full')) { setFull(false); return }
   if (!typing && route().v === 'revise' && rv.tab === 'cards') {
     if (e.key === ' ' || e.key === 'Enter') { if (t.closest?.('button,a')) return; e.preventDefault(); rv.show = !rv.show; render() }
     else if (e.key === 'ArrowRight') { rv.idx = (rv.idx + 1) % Math.max(1, deck().length); rv.show = false; render() }
@@ -867,10 +867,40 @@ $('#thread-sel').addEventListener('change', (e) => {
   if (busy) { e.target.value = curId; return toast('Wait for the answer or press Stop') }
   curId = e.target.value; editing = -1; saveThreads(); renderMsgs(); warm()
 })
+// drag the dock's left edge to resize it (width saved; double-click resets)
+const DOCK_DEF = 460
+const dockMax = () => Math.max(320, innerWidth - 360)
+function setDockW(w, keep = true) {
+  w = Math.round(Math.min(dockMax(), Math.max(320, w)))
+  document.documentElement.style.setProperty('--dock', w + 'px'); $('#dock-grip').setAttribute('aria-valuenow', w)
+  if (keep) lsSet('m3.dockW', w)
+}
+{
+  const g = $('#dock-grip'), saved = lsGet('m3.dockW', null)
+  if (saved) setDockW(saved, false)
+  g.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return
+    e.preventDefault(); g.setPointerCapture(e.pointerId); document.body.classList.add('dock-dragging')
+    const move = (ev) => setDockW(innerWidth - ev.clientX, false)
+    const up = () => { g.removeEventListener('pointermove', move); document.body.classList.remove('dock-dragging'); setDockW(parseInt(getComputedStyle(document.documentElement).getPropertyValue('--dock'))) }
+    g.addEventListener('pointermove', move); g.addEventListener('pointerup', up, { once: true }); g.addEventListener('pointercancel', up, { once: true })
+  })
+  g.addEventListener('dblclick', () => { setDockW(DOCK_DEF); try { localStorage.removeItem('m3.dockW') } catch {} })
+  g.addEventListener('keydown', (e) => {
+    const cur = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--dock')), step = e.shiftKey ? 80 : 20
+    if (e.key === 'ArrowLeft') { e.preventDefault(); setDockW(cur + step) } else if (e.key === 'ArrowRight') { e.preventDefault(); setDockW(cur - step) }
+  })
+  addEventListener('resize', () => { const cur = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--dock')); if (cur > dockMax()) setDockW(cur, false) })
+}
+function setFull(on) {
+  $('#dock').classList.toggle('full', on)
+  const b = $('[data-act=chat-full]'), t = on ? 'Exit full screen (Esc)' : 'Full screen'
+  b.title = t; b.setAttribute('aria-label', t); b.setAttribute('aria-pressed', on)
+}
 function toggleDock(open) {
   const d = $('#dock'), show = open ?? d.hidden
   d.hidden = !show; document.body.classList.toggle('dock-open', show)
-  if (show) { renderThreads(); renderMsgs(); warm(); setTimeout(() => $('#prompt').focus(), 30) } else { d.classList.remove('full'); micStop() }
+  if (show) { renderThreads(); renderMsgs(); warm(); setTimeout(() => $('#prompt').focus(), 30) } else { setFull(false); micStop() }
 }
 function warm() {
   const t = curThread(); if (warmed.has(t.id)) return; warmed.add(t.id)
