@@ -54,6 +54,7 @@ function exBlocks(html) {
     re.lastIndex = i
     let m
     while ((m = re.exec(html))) { depth += m[0] === '</div>' ? -1 : 1; if (!depth) { j = m.index + 6; break } }
+    if (j === i) throw new Error('Unclosed <div> in a solved block near: ' + html.slice(i, i + 120))
     out.push(html.slice(i, j)); i = j
   }
   return out
