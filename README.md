@@ -40,6 +40,8 @@ The site runs on Linux too: run `cd site && npm install && node server.mjs`.
 
 **Search:** press `/` or `⌘K` from any tab to search the notes, formulas, programs, 2-mark answers and every solved past-paper question. Picking a result jumps straight to that section or question.
 
+**Chat:** hover a message to **Edit**, **Rewind** or **Fork** it (with Undo), or press **retry** / **fork** under an answer. The 🎤 button types what you say (Chrome, Edge or Safari; it uses the browser's speech service, so it needs internet).
+
 Progress is saved in your browser and in `site/data/state.json`, which is not committed.
 
 ## Layout

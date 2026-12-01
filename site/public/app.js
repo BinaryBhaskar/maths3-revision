@@ -547,6 +547,7 @@ document.addEventListener('click', async (e) => {
     case 'chat-full': $('#dock').classList.toggle('full'); break
     case 'chat-new': newThread(); break
     case 'chat-stop': stopChat(); break
+    case 'mic': micToggle(); break
     case 'qp': {
       const q = el.dataset.q
       if (q.endsWith(': ')) { const ta = $('#prompt'); ta.value = q; ta.focus(); autosize() } else send(q)
@@ -840,7 +841,7 @@ $('#thread-sel').addEventListener('change', (e) => {
 function toggleDock(open) {
   const d = $('#dock'), show = open ?? d.hidden
   d.hidden = !show; document.body.classList.toggle('dock-open', show)
-  if (show) { renderThreads(); renderMsgs(); warm(); setTimeout(() => $('#prompt').focus(), 30) } else d.classList.remove('full')
+  if (show) { renderThreads(); renderMsgs(); warm(); setTimeout(() => $('#prompt').focus(), 30) } else { d.classList.remove('full'); micStop() }
 }
 function warm() {
   const t = curThread(); if (warmed.has(t.id)) return; warmed.add(t.id)
@@ -883,7 +884,7 @@ function setBusy(b) {
 }
 function autosize() { const ta = $('#prompt'); ta.style.height = 'auto'; ta.style.height = Math.min(200, ta.scrollHeight) + 'px' }
 $('#composer').addEventListener('submit', (e) => {
-  e.preventDefault(); const ta = $('#prompt'), v = ta.value.trim(); if (!v || busy) return
+  e.preventDefault(); micStop(); const ta = $('#prompt'), v = ta.value.trim(); if (!v || busy) return
   ta.value = ''; autosize(); send(v)
 })
 function askAgy(text) {
@@ -933,6 +934,33 @@ async function stopChat() {
   await fetch('/api/chat/stop', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ threadId: th.id }) }).catch(() => {})
   ctrl?.abort(); warmed.delete(th.id)
 }
+// ── voice to text (Web Speech API: Chrome, Edge, Safari) ──
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition
+let rec = null
+function micStop() { try { rec?.stop() } catch {} }
+function micToggle() {
+  if (rec) return micStop()
+  const ta = $('#prompt'), btn = $('#mic-btn'), base = ta.value.replace(/\s+$/, '')
+  let finalText = ''
+  rec = new SR(); rec.lang = lsGet('m3.voiceLang', 'en-IN'); rec.continuous = true; rec.interimResults = true
+  rec.onresult = (e) => {
+    let interim = ''
+    for (let k = e.resultIndex; k < e.results.length; k++) {
+      const r = e.results[k]; if (r.isFinal) finalText += r[0].transcript; else interim += r[0].transcript
+    }
+    const said = (finalText + interim).replace(/\s+/g, ' ').trim()
+    ta.value = (base ? base + ' ' : '') + said; autosize(); ta.scrollTop = ta.scrollHeight
+  }
+  rec.onerror = (e) => {
+    const msg = { 'not-allowed': 'Microphone blocked. Allow it in the address bar, then try again.', 'service-not-allowed': 'Microphone blocked. Allow it in the address bar, then try again.',
+      network: 'Voice typing needs an internet connection.', 'no-speech': 'Didn’t hear anything. Try again.', 'audio-capture': 'No microphone found.' }[e.error]
+    if (msg) toast(msg)
+  }
+  rec.onend = () => { rec = null; btn.classList.remove('rec'); btn.setAttribute('aria-pressed', 'false'); btn.title = 'Speak your question (voice to text)'; ta.focus() }
+  try { rec.start() } catch { rec = null; return }
+  btn.classList.add('rec'); btn.setAttribute('aria-pressed', 'true'); btn.title = 'Listening… click to stop'
+}
+if (SR) $('#mic-btn').hidden = false
 async function loadModels() {
   try {
     const { models } = await (await fetch('/api/models')).json()
