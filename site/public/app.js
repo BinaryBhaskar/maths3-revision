@@ -74,7 +74,7 @@ const mdc = (s) => { if (!mdCache.has(s)) mdCache.set(s, renderMd(s)); return md
 const STATIC = !!window.M3_STATIC
 if (STATIC) document.documentElement.classList.add('static')
 // ───────── state ─────────
-const DEFAULT = { readiness: {}, checks: {}, plan: {}, cards: {}, code: {}, examDate: '2026-12-03', examTime: '10:00', theme: 'auto', savedAt: 0 }
+const DEFAULT = { readiness: {}, checks: {}, plan: {}, cards: {}, code: {}, examDate: '2026-12-03', examTime: '10:00', theme: 'light', savedAt: 0 }
 let S = structuredClone(DEFAULT)
 // Progress sync: the server keeps one shared copy. Each change goes up as a small patch (only the values that
 // changed), and the server tells every open page (Mac, phone) to pull the latest. Changes not yet sent stay on top.
