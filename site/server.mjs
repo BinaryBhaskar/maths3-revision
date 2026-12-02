@@ -152,46 +152,74 @@ function listModels() {
 
 // ───── run C / Python locally (practice programs) ─────
 const CODE = join(ROOT, 'code')
-function exec(cmd, args, { stdin = '', cwd, timeout = 5000, env } = {}) {
+// feed: give stdin one line at a time, when the program seems to be waiting (output ends in a prompt
+// with no newline, or it has gone quiet), and record where each line went in. The Code tab shows those
+// lines in the output like a terminal would. `out` stays the plain stdout, so Check compares the same text.
+function exec(cmd, args, { stdin = '', cwd, timeout = 5000, env, feed = false } = {}) {
   return new Promise((resolve) => {
     const proc = spawn(cmd, args, { cwd, stdio: ['pipe', 'pipe', 'pipe'], env: env ? { ...process.env, ...env } : process.env })
-    let out = '', err = '', killed = false
-    const cap = (s, d) => (s.length > 100_000 ? s : s + d)
-    proc.stdout.on('data', (d) => { out = cap(out, d) })
+    let out = '', err = '', killed = false, done = false
+    const events = [], cap = (s, d) => (s.length > 100_000 ? s : s + d)
+    let last = Date.now()
+    proc.stdout.on('data', (d) => {
+      const t = String(d); out = cap(out, t); last = Date.now()
+      if (feed && out.length < 100_000) { const e = events.at(-1); if (e && 'o' in e) e.o += t; else events.push({ o: t }) }
+    })
     proc.stderr.on('data', (d) => { err = cap(err, d) })
-    const timer = setTimeout(() => { killed = true; proc.kill('SIGKILL') }, timeout)
-    proc.on('error', (e) => { clearTimeout(timer); resolve({ code: -1, out, err: err + e.message, killed }) })
-    proc.on('close', (code) => { clearTimeout(timer); resolve({ code, out, err, killed }) })
     proc.stdin.on('error', () => {})
-    proc.stdin.end(stdin)
+    let lines = [], tick = null
+    if (feed) {
+      lines = stdin.replace(/\r/g, '').split('\n'); if (lines.at(-1) === '') lines.pop()
+      const t0 = Date.now()
+      tick = setInterval(() => {
+        if (done) return
+        if (!lines.length) { clearInterval(tick); proc.stdin.end(); return }
+        const quiet = Date.now() - last
+        // a prompt like "Enter n: " → answer quickly; otherwise wait for a pause. Before any output at all
+        // (Kotlin's JVM is still starting) wait longer, so the input doesn't show up before the prompt.
+        const prompt = out && !out.endsWith('\n')
+        const ready = prompt ? quiet >= 25 : out ? quiet >= 150 : Date.now() - t0 >= 2500
+        if (!ready) return
+        const l = lines.shift(); events.push({ i: l }); last = Date.now()
+        proc.stdin.write(l + '\n')
+      }, 10)
+    } else proc.stdin.end(stdin)
+    const timer = setTimeout(() => { killed = true; proc.kill('SIGKILL') }, timeout)
+    const fin = (r) => { done = true; clearTimeout(timer); clearInterval(tick); resolve(feed ? { ...r, events } : r) }
+    proc.on('error', (e) => fin({ code: -1, out, err: err + e.message, killed }))
+    proc.on('close', (code) => fin({ code, out, err, killed }))
   })
 }
+// C/C++: make stdout unbuffered so prompts arrive before the program waits for input (a pipe is fully buffered)
+const UNBUF_C = '#include <stdio.h>\n__attribute__((constructor)) static void m3_unbuf(void) { setvbuf(stdout, NULL, _IONBF, 0); }\n'
+// Kotlin: print() without a newline isn't flushed by System.out; run main through an autoflushing, unbuffered stream
+const KT_LAUNCH = 'object M3Run { @JvmStatic fun main(args: Array<String>) { System.setOut(java.io.PrintStream(java.io.FileOutputStream(java.io.FileDescriptor.out), true)); val c = Class.forName("MainKt"); try { c.getMethod("main", Array<String>::class.java).invoke(null, args as Any) } catch (e: java.lang.reflect.InvocationTargetException) { throw e.cause ?: e } } }\n'
 async function runCode(lang, code, stdin) {
   const dir = mkdtempSync(join(tmpdir(), 'm3run-'))
   try {
     const t0 = Date.now()
-    const KILLED = '\nKilled: took longer than 5 s (infinite loop or waiting for input?)'
+    const KILLED = '\nKilled: took too long (infinite loop?)'
     if (lang === 'c' || lang === 'cpp' || lang === 'kt') {
       const T = {
-        c: { src: 'main.c', cc: 'cc', args: ['-Wall', '-O0', '-o', 'main', 'main.c', '-lm'], need: 'a C compiler (xcode-select --install)' },
-        cpp: { src: 'main.cpp', cc: 'c++', args: ['-Wall', '-O0', '-std=c++17', '-o', 'main', 'main.cpp'], need: 'a C++ compiler (xcode-select --install)' },
-        kt: { src: 'main.kt', cc: 'kotlinc', args: ['main.kt', '-include-runtime', '-d', 'main.jar'], need: 'Kotlin (brew install kotlin)' },
+        c: { src: 'main.c', cc: 'cc', args: ['-Wall', '-O0', '-o', 'main', 'main.c', 'm3_unbuf.c', '-lm'], need: 'a C compiler (xcode-select --install)', extra: ['m3_unbuf.c', UNBUF_C] },
+        cpp: { src: 'main.cpp', cc: 'c++', args: ['-Wall', '-O0', '-std=c++17', '-o', 'main', 'main.cpp', 'm3_unbuf.cpp'], need: 'a C++ compiler (xcode-select --install)', extra: ['m3_unbuf.cpp', UNBUF_C] },
+        kt: { src: 'main.kt', cc: 'kotlinc', args: ['main.kt', 'm3run.kt', '-include-runtime', '-d', 'main.jar'], need: 'Kotlin (brew install kotlin)', extra: ['m3run.kt', KT_LAUNCH] },
       }[lang]
       const cc = which(T.cc)
       if (!cc) return { stage: 'compile', ok: false, out: '', err: `Can't run ${lang === 'kt' ? 'Kotlin' : lang === 'cpp' ? 'C++' : 'C'}: install ${T.need}, then restart the site.` }
-      writeFileSync(join(dir, T.src), code)
+      writeFileSync(join(dir, T.src), code); writeFileSync(join(dir, T.extra[0]), T.extra[1])
       const c = await exec(cc, T.args, { cwd: dir, timeout: lang === 'kt' ? 60000 : 15000 })
       const cerr = c.err.replaceAll(dir + '/', '')
       if (c.code !== 0) return { stage: 'compile', ok: false, out: '', err: cerr + (c.killed ? '\nKilled: the compiler took too long' : '') }
       // Kotlin: a file main.kt with fun main() compiles to class MainKt; JAVA_OPTS keeps %.4f using a decimal point
       const r = lang === 'kt'
-        ? await exec(which('kotlin') || 'kotlin', ['-cp', 'main.jar', 'MainKt'], { cwd: dir, stdin, env: { JAVA_OPTS: '-Duser.language=en -Duser.country=US -Xshare:auto' } })
-        : await exec(join(dir, 'main'), [], { cwd: dir, stdin })
-      return { stage: 'run', ok: r.code === 0 && !r.killed, out: r.out, err: (cerr ? 'Warnings:\n' + cerr + '\n' : '') + r.err.replaceAll(dir + '/', '') + (r.killed ? KILLED : ''), ms: Date.now() - t0 }
+        ? await exec(which('kotlin') || 'kotlin', ['-cp', 'main.jar', 'M3Run'], { cwd: dir, stdin, feed: true, timeout: 10000, env: { JAVA_OPTS: '-Duser.language=en -Duser.country=US -Xshare:auto' } })
+        : await exec(join(dir, 'main'), [], { cwd: dir, stdin, feed: true, timeout: 8000 })
+      return { stage: 'run', ok: r.code === 0 && !r.killed, out: r.out, events: r.events, err: (cerr ? 'Warnings:\n' + cerr + '\n' : '') + r.err.replaceAll(dir + '/', '') + (r.killed ? KILLED : ''), ms: Date.now() - t0 }
     }
     writeFileSync(join(dir, 'main.py'), code)
-    const r = await exec('python3', ['-I', 'main.py'], { cwd: dir, stdin })
-    return { stage: 'run', ok: r.code === 0 && !r.killed, out: r.out, err: r.err.replaceAll(dir + '/', '') + (r.killed ? '\nKilled: took longer than 5 s (infinite loop or waiting for input?)' : ''), ms: Date.now() - t0 }
+    const r = await exec('python3', ['-I', '-u', 'main.py'], { cwd: dir, stdin, feed: true, timeout: 8000 })
+    return { stage: 'run', ok: r.code === 0 && !r.killed, out: r.out, events: r.events, err: r.err.replaceAll(dir + '/', '') + (r.killed ? KILLED : ''), ms: Date.now() - t0 }
   } finally { rmSync(dir, { recursive: true, force: true }) }
 }
 

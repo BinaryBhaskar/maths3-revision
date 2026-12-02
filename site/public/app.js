@@ -553,18 +553,20 @@ function viewCode(arg) {
       ${cv.cmp ? cmpHtml() : ''}
     </section></div>`
 }
+// input lines go where the program read them, in their own colour, like a terminal echo
+const outBody = (o) => Array.isArray(o.events) && o.events.length ? o.events.map((e) => 'i' in e ? `<span class="in">${esc(e.i)}</span>\n` : esc(e.o)).join('') : esc(o.out)
 function outHtml() {
   const o = cv.out
   if (!o) return '<span style="opacity:.6">Press Run (⌘/Ctrl+Enter).</span>'
   if (o.error) return `<span class="err">${esc(o.error)}</span>`
-  return `${esc(o.out)}${o.err ? `<span class="err">${o.out ? '\n' : ''}${esc(o.err)}</span>` : ''}${!o.out && !o.err ? '<span style="opacity:.6">(no output)</span>' : ''}`
+  return `${outBody(o)}${o.err ? `<span class="err">${o.out ? '\n' : ''}${esc(o.err)}</span>` : ''}${!o.out && !o.err ? '<span style="opacity:.6">(no output)</span>' : ''}`
 }
 const norm = (s) => (s || '').trim().split('\n').map((l) => l.trimEnd().replace(/\s+/g, ' ')).join('\n')
 function cmpHtml() {
   const { mine, ref } = cv.cmp, same = mine.ok && norm(mine.out) === norm(ref.out)
   return `<section class="card"><h3 style="color:var(${same ? '--ok' : '--bad'})">${same ? '✓ Output matches the reference. Tick it in the checklist.' : '✗ Output differs from the reference'}</h3>
     ${same ? `<label class="small"><input type="checkbox" data-chk="prog:${cv.id}:${cv.lang}" data-topic="t-code" ${S.checks[`prog:${cv.id}:${cv.lang}`] ? 'checked' : ''}> I wrote this from memory (${langName(cv.lang)})</label>` : ''}
-    <div class="cmp" style="margin-top:.5rem"><div><div class="eyebrow">Yours</div><pre class="out">${esc(mine.out)}<span class="err">${esc(mine.err)}</span></pre></div><div><div class="eyebrow">Reference</div><pre class="out">${esc(ref.out)}</pre></div></div>
+    <div class="cmp" style="margin-top:.5rem"><div><div class="eyebrow">Yours</div><pre class="out">${outBody(mine)}<span class="err">${esc(mine.err)}</span></pre></div><div><div class="eyebrow">Reference</div><pre class="out">${outBody(ref)}</pre></div></div>
     <p class="small muted">Small number-format differences are fine in the exam; the method and the loop are what get marks.</p></section>`
 }
 async function runCode(code, lang, stdin) {
