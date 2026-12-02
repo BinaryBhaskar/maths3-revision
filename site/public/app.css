@@ -187,7 +187,7 @@ input[type="checkbox"] { width: 1.1rem; height: 1.1rem; accent-color: var(--acce
 .topic .name { font-family: var(--display); font-weight: 700; font-size: 1.05rem; }
 .pyqs { list-style: none; padding: 0; margin: .6rem 0 0; }
 .pyqs li { display: grid; grid-template-columns: auto 1fr auto; gap: .55rem; padding: .35rem 0; border-top: 1px dashed var(--rule); align-items: start; font-size: .93rem; }
-.pyqs li.done .qt { color: var(--muted); text-decoration: line-through; }
+.pyqs li.done .qt, .pyqs li.done > div > a { color: var(--muted); text-decoration: line-through; }
 .pyqs .src { font-family: var(--mono); font-size: .74rem; color: var(--accent); display: block; }
 
 /* ── revise ── */
@@ -224,6 +224,11 @@ input[type="checkbox"] { width: 1.1rem; height: 1.1rem; accent-color: var(--acce
 .prog-list a { display: flex; justify-content: space-between; gap: .4rem; padding: .3rem .5rem; border-radius: 7px; text-decoration: none; color: var(--ink); font-size: .9rem; }
 .prog-list a:hover { background: var(--accent-soft); }
 .prog-list a[aria-current="true"] { background: var(--accent); color: var(--on-accent); }
+.prog-list a.done > span:first-child::before { content: '✓ '; color: var(--ok); font-weight: 700; }
+.prog-list a.done:not([aria-current="true"]) > span:first-child { opacity: .7; }
+.prog-list a[aria-current="true"].done > span:first-child::before { color: inherit; }
+.prog-count { margin: .2rem .5rem 0; }
+.done-toggle { display: inline-flex; align-items: center; gap: .35rem; cursor: pointer; }
 .prog-list a .ticks { font-family: var(--mono); font-size: .72rem; opacity: .8; }
 .code-ed { position: relative; border: 1px solid var(--rule); border-radius: 10px; background: var(--code-bg); }
 .code-ed:focus-within { outline: 2px solid var(--accent); outline-offset: -1px; }

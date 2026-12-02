@@ -380,9 +380,9 @@ function viewCheck() {
           <div><span class="src">${esc(src)}</span><span class="qt">${esc(q)}</span></div>${askBtn(askPyq(src, q), 'Solve')}</li>` }).join('')}</ul>`
       }
       if (t.id === 't-code') {
-        html += `<ul class="pyqs">${progs.map((p) => `<li><span></span><div><span class="src">Unit ${p.unit}</span><a href="#code/${p.id}">${esc(p.title)}</a></div>
+        html += `<ul class="pyqs">${progs.map((p) => `<li class="${S.checks[`progdone:${p.id}`] ? 'done' : ''}"><input type="checkbox" data-chk="progdone:${p.id}" ${S.checks[`progdone:${p.id}`] ? 'checked' : ''} aria-label="Done: ${esc(p.title)}" title="Mark this program done"><div><span class="src">Unit ${p.unit}</span><a href="#code/${p.id}">${esc(p.title)}</a></div>
           <span class="row">${LANGS.map(([l, n]) => `<label class="small"><input type="checkbox" data-chk="prog:${p.id}:${l}" data-topic="t-code" ${S.checks[`prog:${p.id}:${l}`] ? 'checked' : ''}> ${n === 'Python' ? 'Py' : n === 'Kotlin' ? 'Kt' : n}</label>`).join('')}</span></li>`).join('')}</ul>
-          <div class="small muted" style="margin-top:.4rem">Tick when you can write it from memory (use Practice mode on the Code tab).</div>`
+          <div class="small muted" style="margin-top:.4rem">Left box: mark the program done. Language boxes: tick when you can write it from memory (use Practice mode on the Code tab).</div>`
       }
       html += `</section>`
     }
@@ -517,13 +517,14 @@ function viewCode(arg) {
   if (arg && arg !== cv.id) { cv.id = arg; cv.out = null; cv.cmp = null }
   if (!curProg()) cv.id = progs[0].id
   const p = curProg()
-  const list = [1, 2, 3].map((u) => `<h4>Unit ${u}</h4>${progs.filter((x) => x.unit === u).map((x) =>
-    `<a href="#code/${x.id}" aria-current="${x.id === cv.id}"><span>${esc(x.title)}</span><span class="ticks">${LANGS.filter(([l]) => S.checks[`prog:${x.id}:${l}`]).map(([, n]) => n === 'Python' ? 'Py' : n === 'Kotlin' ? 'Kt' : n).join(' ')}</span></a>`).join('')}`).join('')
+  const doneP = (x) => !!S.checks[`progdone:${x.id}`]
+  const list = `<div class="prog-count small muted">${progs.filter(doneP).length}/${progs.length} done</div>` + [1, 2, 3].map((u) => `<h4>Unit ${u}</h4>${progs.filter((x) => x.unit === u).map((x) =>
+    `<a href="#code/${x.id}" aria-current="${x.id === cv.id}" class="${doneP(x) ? 'done' : ''}"><span>${esc(x.title)}</span><span class="ticks">${LANGS.filter(([l]) => S.checks[`prog:${x.id}:${l}`]).map(([, n]) => n === 'Python' ? 'Py' : n === 'Kotlin' ? 'Kt' : n).join(' ')}</span></a>`).join('')}`).join('')
   return `<div class="code-layout">
     <nav class="card prog-list" aria-label="Programs">${list}</nav>
     <section class="stack">
       <div class="card">
-        <div class="row spread"><div><div class="eyebrow">Unit ${p.unit} · ${esc(p.pyq || '')}</div><h2 style="margin:.2rem 0" data-ctx="p:${p.id}">${esc(p.title)}</h2></div>
+        <div class="row spread"><div><div class="eyebrow">Unit ${p.unit} · ${esc(p.pyq || '')}</div><h2 style="margin:.2rem 0" data-ctx="p:${p.id}">${esc(p.title)}</h2><label class="done-toggle small"><input type="checkbox" data-chk="progdone:${p.id}" ${doneP(p) ? 'checked' : ''}> Done</label></div>
           <div class="row"><span class="seg" role="group" aria-label="Language">${LANGS.map(([l, n]) => `<button type="button" data-act="lang" data-v="${l}" aria-pressed="${cv.lang === l}">${n}</button>`).join('')}</span>
           <span class="seg" role="group" aria-label="Mode"><button type="button" data-act="mode" data-v="ref" aria-pressed="${cv.mode === 'ref'}">Reference</button><button type="button" data-act="mode" data-v="practice" aria-pressed="${cv.mode === 'practice'}">Practice from memory</button></span></div></div>
         <div class="callout exam small" style="margin-top:.6rem"><b>Formula:</b> ${esc(p.hint)}</div>
@@ -669,6 +670,7 @@ document.addEventListener('change', (e) => {
     save()
     const v = route().v
     if (v === 'notes') { el.closest('li')?.classList.toggle('done', el.checked); if (t) syncLv(t) } else if (v !== 'code') render()
+    else if (el.dataset.chk.startsWith('progdone:')) { const nav = document.querySelector('.prog-list'); if (nav) { const st = nav.scrollTop; nav.outerHTML = viewCode().match(/<nav class="card prog-list"[\s\S]*?<\/nav>/)[0]; document.querySelector('.prog-list').scrollTop = st } }
   } else if (el.dataset.set) { S[el.dataset.set] = el.value; save(); render() }
   else if (el.id === 'note-jump') location.hash = `#notes/${el.value}`
 })
