@@ -219,6 +219,7 @@ Write every equation as \(a_i x + b_i y = c_i\).
  Normal equation for y: multiply each equation by its coefficient of y (\(b_i\)) and add: \(\left(\sum a_ib_i\right)x + \left(\sum b_i^2\right)y = \sum b_ic_i\). 
 With three unknowns, there is a third normal equation for z, made the same way. 
  2025-26 · Q2(A) Find the most plausible values of x and y from \(x + y = 3.01\), \(2x - y = 0.03\), \(x + 3y = 7.03\), \(3x + y = 4.97\). 
+Opening lines (write first, for method marks): by the principle of least squares the most plausible values minimise \(S = \sum (a_i x + b_i y - c_i)^2\); setting \(\partial S/\partial x = 0\), \(\partial S/\partial y = 0\) gives the normal equations \((\sum a_i^2)x + (\sum a_ib_i)y = \sum a_ic_i\) and \((\sum a_ib_i)x + (\sum b_i^2)y = \sum b_ic_i\). The multiply-by-coefficient-and-add rule produces exactly these, so either the table or the quick rule is fine after these lines. 
  a b c a² ab b² ac bc 
  1 1 3.01 1 1 1 3.01 3.01 
  2 −1 0.03 4 −2 1 0.06 −0.03 

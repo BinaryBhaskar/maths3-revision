@@ -187,6 +187,7 @@
   <p class="small">With three unknowns, there is a third normal equation for z, made the same way.</p></div>
   <div class="ex"><div class="q"><span class="src">2025-26 · Q2(A)</span>Find the most plausible values of x and y from \(x + y = 3.01\), \(2x - y = 0.03\), \(x + 3y = 7.03\), \(3x + y = 4.97\).</div>
   <div class="s">
+  <p>By the principle of least squares, the most plausible values make \(S = \sum (a_i x + b_i y - c_i)^2\) a minimum. Setting \(\partial S/\partial x = 0\) and \(\partial S/\partial y = 0\) gives the normal equations \(\left(\sum a_i^2\right)x + \left(\sum a_ib_i\right)y = \sum a_ic_i\) and \(\left(\sum a_ib_i\right)x + \left(\sum b_i^2\right)y = \sum b_ic_i\). <span class="small muted">(Write these two lines first: they earn the method marks.)</span></p>
   <div class="tbl"><table><tr><th>a</th><th>b</th><th>c</th><th>a²</th><th>ab</th><th>b²</th><th>ac</th><th>bc</th></tr>
   <tr><td>1</td><td>1</td><td>3.01</td><td>1</td><td>1</td><td>1</td><td>3.01</td><td>3.01</td></tr>
   <tr><td>2</td><td>−1</td><td>0.03</td><td>4</td><td>−2</td><td>1</td><td>0.06</td><td>−0.03</td></tr>
