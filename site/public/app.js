@@ -172,7 +172,13 @@ function toast(msg, action) {
 
 // ───────── marks model ─────────
 const lvl = (id, R = S.readiness) => R[id] ?? 0
-const fr = (id, R) => LEVELS[lvl(id, R)].f
+// Programs: each program marked done adds a slice (18 done = "can do it cold"); the readiness level is the floor.
+const progTotal = () => (PROGS || []).length || 18
+const progDone = () => (PROGS || []).filter((p) => S.checks[`progdone:${p.id}`]).length
+const fr = (id, R) => id === 't-code' ? Math.max(LEVELS[lvl(id, R)].f, LEVELS[3].f * progDone() / progTotal()) : LEVELS[lvl(id, R)].f
+// one segment per program, filled when done
+const progSegs = (cls = '') => `<div class="psegs ${cls}" role="img" aria-label="${progDone()} of ${progTotal()} programs done">${(PROGS || []).map((p) =>
+  `<i class="${S.checks[`progdone:${p.id}`] ? 'on' : ''}" title="${esc(p.title)}"></i>`).join('')}</div>`
 function marks(R = S.readiness) {
   const q1u = {}
   let q1 = 0
@@ -186,7 +192,7 @@ function roi() {
   return TOPICS.map((t) => {
     const cur = lvl(t.id); if (cur >= 3) return null
     const gain = marks({ ...S.readiness, [t.id]: 3 }).total - base
-    const hrs = Math.max(0.25, t.hours * (1 - LEVELS[cur].f / 0.95))
+    const hrs = Math.max(0.25, t.hours * (1 - fr(t.id) / 0.95))
     return { t, cur, gain, hrs, rate: gain / hrs }
   }).filter(Boolean).sort((a, b) => b.rate - a.rate)
 }
@@ -244,9 +250,9 @@ function viewDash() {
   const today = PLAN.filter((b) => { const d = dayDate(b.day); const n = new Date(); return d.toDateString() === n.toDateString() })
   const units = [1, 2, 3, 4, 5, 0].map((u) => {
     const ts = TOPICS.filter((t) => t.unit === u)
-    const v = ts.reduce((a, t) => a + LEVELS[lvl(t.id)].f / 0.95, 0) / ts.length
+    const v = ts.reduce((a, t) => a + fr(t.id) / 0.95, 0) / ts.length
     const cx = u ? `u:${u}` : 't:t-code'
-    return `<span data-ctx="${cx}" style="color:var(--u${u});font-family:var(--display);font-weight:700">${u ? 'U' + u : 'Code'}</span><div class="bar" data-ctx="${cx}"><i style="width:${v * 100}%;background:var(--u${u})"></i></div><span class="small muted">${Math.round(v * 100)}%</span>`
+    return `<span data-ctx="${cx}" style="color:var(--u${u});font-family:var(--display);font-weight:700">${u ? 'U' + u : 'Code'}</span>${u ? `<div class="bar" data-ctx="${cx}"><i style="width:${v * 100}%;background:var(--u${u})"></i></div>` : `<a href="#code" data-ctx="${cx}" class="pseg-link">${progSegs()}</a>`}<span class="small muted">${Math.round(v * 100)}%</span>`
   }).join('')
   return `
   <div class="hero">
@@ -380,7 +386,7 @@ function viewCheck() {
           <div><span class="src">${esc(src)}</span><span class="qt">${esc(q)}</span></div>${askBtn(askPyq(src, q), 'Solve')}</li>` }).join('')}</ul>`
       }
       if (t.id === 't-code') {
-        html += `<ul class="pyqs">${progs.map((p) => `<li class="${S.checks[`progdone:${p.id}`] ? 'done' : ''}"><input type="checkbox" data-chk="progdone:${p.id}" ${S.checks[`progdone:${p.id}`] ? 'checked' : ''} aria-label="Done: ${esc(p.title)}" title="Mark this program done"><div><span class="src">Unit ${p.unit}</span><a href="#code/${p.id}">${esc(p.title)}</a></div>
+        html += `<div class="row spread small" style="margin-top:.6rem"><span class="muted">Programs done</span><span class="muted">${progDone()}/${progTotal()}</span></div>${progSegs()}<ul class="pyqs">${progs.map((p) => `<li class="${S.checks[`progdone:${p.id}`] ? 'done' : ''}"><input type="checkbox" data-chk="progdone:${p.id}" ${S.checks[`progdone:${p.id}`] ? 'checked' : ''} aria-label="Done: ${esc(p.title)}" title="Mark this program done"><div><span class="src">Unit ${p.unit}</span><a href="#code/${p.id}">${esc(p.title)}</a></div>
           <span class="row">${LANGS.map(([l, n]) => `<label class="small"><input type="checkbox" data-chk="prog:${p.id}:${l}" data-topic="t-code" ${S.checks[`prog:${p.id}:${l}`] ? 'checked' : ''}> ${n === 'Python' ? 'Py' : n === 'Kotlin' ? 'Kt' : n}</label>`).join('')}</span></li>`).join('')}</ul>
           <div class="small muted" style="margin-top:.4rem">Left box: mark the program done. Language boxes: tick when you can write it from memory (use Practice mode on the Code tab).</div>`
       }
@@ -518,7 +524,7 @@ function viewCode(arg) {
   if (!curProg()) cv.id = progs[0].id
   const p = curProg()
   const doneP = (x) => !!S.checks[`progdone:${x.id}`]
-  const list = `<div class="prog-count small muted">${progs.filter(doneP).length}/${progs.length} done</div>` + [1, 2, 3].map((u) => `<h4>Unit ${u}</h4>${progs.filter((x) => x.unit === u).map((x) =>
+  const list = `<div class="prog-count"><div class="row spread small"><b>Progress</b><span class="muted">${progs.filter(doneP).length}/${progs.length} done</span></div>${progSegs()}</div>` + [1, 2, 3].map((u) => `<h4>Unit ${u}</h4>${progs.filter((x) => x.unit === u).map((x) =>
     `<a href="#code/${x.id}" aria-current="${x.id === cv.id}" class="${doneP(x) ? 'done' : ''}"><span>${esc(x.title)}</span><span class="ticks">${LANGS.filter(([l]) => S.checks[`prog:${x.id}:${l}`]).map(([, n]) => n === 'Python' ? 'Py' : n === 'Kotlin' ? 'Kt' : n).join(' ')}</span></a>`).join('')}`).join('')
   return `<div class="code-layout">
     <nav class="card prog-list" aria-label="Programs">${list}</nav>
@@ -670,7 +676,8 @@ document.addEventListener('change', (e) => {
     save()
     const v = route().v
     if (v === 'notes') { el.closest('li')?.classList.toggle('done', el.checked); if (t) syncLv(t) } else if (v !== 'code') render()
-    else if (el.dataset.chk.startsWith('progdone:')) { const nav = document.querySelector('.prog-list'); if (nav) { const st = nav.scrollTop; nav.outerHTML = viewCode().match(/<nav class="card prog-list"[\s\S]*?<\/nav>/)[0]; document.querySelector('.prog-list').scrollTop = st } }
+    if (el.dataset.chk.startsWith('progdone:')) toast(`Programs ${progDone()}/${progTotal()} done · expected ${marks().total.toFixed(1)}/60`)
+    if (v === 'code' && el.dataset.chk.startsWith('progdone:')) { const nav = document.querySelector('.prog-list'); if (nav) { const st = nav.scrollTop; nav.outerHTML = viewCode().match(/<nav class="card prog-list"[\s\S]*?<\/nav>/)[0]; document.querySelector('.prog-list').scrollTop = st } }
   } else if (el.dataset.set) { S[el.dataset.set] = el.value; save(); render() }
   else if (el.id === 'note-jump') location.hash = `#notes/${el.value}`
 })
@@ -1367,7 +1374,7 @@ applyTheme()
 render()
 startSync()
 loadModels()
-loadProgs().then(() => { const v = route().v; if (v === 'code' || v === 'check' || v === 'notes') render() })
+loadProgs().then(() => { const v = route().v; if (v === 'code' || v === 'check' || v === 'notes' || v === 'dash') render() })
 loadNotes().then(() => { if (route().v === 'notes') render() })
 setInterval(tickTop, 30000)
 setInterval(() => { if (route().v === 'dash' || route().v === 'plan') { const a = document.activeElement; if (!a || !a.matches('input')) render() } }, 5 * 60000)

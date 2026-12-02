@@ -227,7 +227,12 @@ input[type="checkbox"] { width: 1.1rem; height: 1.1rem; accent-color: var(--acce
 .prog-list a.done > span:first-child::before { content: '✓ '; color: var(--ok); font-weight: 700; }
 .prog-list a.done:not([aria-current="true"]) > span:first-child { opacity: .7; }
 .prog-list a[aria-current="true"].done > span:first-child::before { color: inherit; }
-.prog-count { margin: .2rem .5rem 0; }
+.prog-count { margin: .2rem .5rem .4rem; display: grid; gap: .35rem; }
+.psegs { display: flex; gap: 3px; height: 8px; margin-top: .3rem; }
+.psegs i { flex: 1; border-radius: 2px; background: var(--grid); transition: background .25s; }
+.psegs i.on { background: var(--accent); }
+.pseg-link { display: block; align-self: center; }
+.pseg-link .psegs { margin: 0; }
 .done-toggle { display: inline-flex; align-items: center; gap: .35rem; cursor: pointer; }
 .prog-list a .ticks { font-family: var(--mono); font-size: .72rem; opacity: .8; }
 .code-ed { position: relative; border: 1px solid var(--rule); border-radius: 10px; background: var(--code-bg); }

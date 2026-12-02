@@ -38,7 +38,7 @@ The site runs on Linux too: run `cd site && npm install && node server.mjs`.
 | 2-day plan | Timed study blocks with checkboxes |
 | Checklist | Every topic with its past-paper questions. Ticking a question raises that topic's readiness |
 | Quick revision | Formula cards, paper tricks, 2-mark flashcards and rapid-fire quizzes |
-| Code | 18 Unit 1–3 programs in C, C++, Python and Kotlin with syntax colours, all giving the same output. Tick **Done** on a program (or in the checklist) to mark it finished. Use Run, Practice from memory, and Check against the reference. `site/code/test.sh` checks all four agree |
+| Code | 18 Unit 1–3 programs in C, C++, Python and Kotlin with syntax colours, all giving the same output. Tick **Done** on a program (or in the checklist): each one fills a segment of the Programs bar and adds a little to the expected marks. Use Run, Practice from memory, and Check against the reference. `site/code/test.sh` checks all four agree |
 | Notes | Notes for each topic, each with YouTube videos, its past-paper questions and worked solutions, and related programs. Also the 2-mark answers, the three solved papers and a formula sheet |
 
 **Right-click** any topic, past-paper question, program or unit on any tab (Today, Marks map, plan, checklist, notes, revision, code) for a menu: open its notes, Teach me / 2-minute recap / Quiz me / practise a past-paper question with agy, the unit's 2-mark answers and formula sheet, and its readiness. Right-click selected text to explain or search it.
