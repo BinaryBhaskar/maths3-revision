@@ -69,6 +69,10 @@ const renderMd = (s) => { try { return md.parse(mdPre(s || '')) } catch (e) { re
 const mdCache = new Map()
 const mdc = (s) => { if (!mdCache.has(s)) mdCache.set(s, renderMd(s)); return mdCache.get(s) }
 
+// Hosted copy (tools/build-static.mjs sets M3_STATIC): no server, so no agy, no running code, no voice, no sync.
+// Progress stays in this browser.
+const STATIC = !!window.M3_STATIC
+if (STATIC) document.documentElement.classList.add('static')
 // ───────── state ─────────
 const DEFAULT = { readiness: {}, checks: {}, plan: {}, cards: {}, code: {}, examDate: '2026-12-03', examTime: '10:00', theme: 'auto', savedAt: 0 }
 let S = structuredClone(DEFAULT)
@@ -108,6 +112,7 @@ async function pull() {
 async function loadState() {
   const local = lsGet('m3.state', null)
   S = { ...structuredClone(DEFAULT), ...(isObj(local) ? local : {}) }
+  if (STATIC) return
   base = structuredClone(S)                        // the local cache is not a change: the server's copy wins
   const pending = lsGet('m3.pending', null)        // unsent changes from the last visit (e.g. offline)
   try { await pull(); if (pending && (pending.set?.length || pending.del?.length)) { patch(S, pending); flush() } } catch { base = structuredClone(S) }
@@ -115,6 +120,7 @@ async function loadState() {
 let saveTimer, sending = false
 function save() {
   lsSet('m3.state', S)
+  if (STATIC) return
   clearTimeout(saveTimer); saveTimer = setTimeout(flush, 250)
 }
 async function flush() {
@@ -149,6 +155,7 @@ function chatsChanged() {
   if (!$('#dock').hidden) { renderThreads(); if (editing < 0) renderMsgs() }
 }
 function startSync() {
+  if (STATIC) return
   // the first message after every (re)connect has client '' and pulls; later ones come from other pages
   const es = new EventSource('/api/state/events')
   es.onmessage = (e) => { const m = JSON.parse(e.data); if (m.client !== CLIENT) { syncNow(); if (!m.client) flush() } }
@@ -354,7 +361,7 @@ function viewMap() {
 }
 
 let PROGS = null
-async function loadProgs() { if (!PROGS) { try { PROGS = await (await fetch('/api/code')).json() } catch { PROGS = [] } } return PROGS }
+async function loadProgs() { if (!PROGS) { try { PROGS = await (await fetch(STATIC ? '/code.json' : '/api/code')).json() } catch { PROGS = [] } } return PROGS }
 
 function viewCheck() {
   const progs = PROGS || []
@@ -456,7 +463,8 @@ let rv = { tab: 'formulas', unit: 0, cardUnit: 0, idx: 0, show: false, onlyNew: 
 function deck() { return CARDS.filter((c) => (!rv.cardUnit || c[1] === rv.cardUnit) && (!rv.onlyNew || S.cards[c[0]] !== 'k')) }
 function viewRevise(arg) {
   if (arg) rv.tab = arg
-  const tabs = [['formulas', 'Formula cards'], ['tricks', 'Paper tricks'], ['cards', '2-mark flashcards'], ['quiz', 'Rapid-fire with agy']]
+  const tabs = [['formulas', 'Formula cards'], ['tricks', 'Paper tricks'], ['cards', '2-mark flashcards'], ...(STATIC ? [] : [['quiz', 'Rapid-fire with agy']])]
+  if (STATIC && rv.tab === 'quiz') rv.tab = 'formulas'
   let body = ''
   if (rv.tab === 'formulas') {
     const us = rv.unit ? [rv.unit] : [1, 2, 3, 4, 5]
@@ -524,7 +532,7 @@ function viewCode(arg) {
       <div class="code-ed"><pre class="code-hl" id="code-hl" aria-hidden="true">${hl(editorValue() + '\n', cv.lang)}</pre><textarea class="editor" id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code editor">${esc(editorValue())}</textarea></div>
       <div class="row spread">
         <div class="row">
-          <button class="btn primary" type="button" data-act="run" ${cv.running ? 'disabled' : ''}>▶ Run</button>
+          ${STATIC ? '<span class="small muted">Running programs needs the local version of this site (it compiles on your own computer).</span>' : `<button class="btn primary" type="button" data-act="run" ${cv.running ? 'disabled' : ''}>▶ Run</button>`}
           ${cv.mode === 'practice' ? `<button class="btn primary" type="button" data-act="check" ${cv.running ? 'disabled' : ''}>✓ Check vs reference</button>` : ''}
           <button class="btn" type="button" data-act="explain">${cv.mode === 'practice' ? 'Ask agy to review' : 'Ask agy to explain'}</button>
           <button class="btn ghost" type="button" data-act="copy">Copy</button>
@@ -780,6 +788,7 @@ function ctxOpen(menu, x, y, fromKey) {
   let m = $('#ctx')
   if (!m) { m = document.createElement('div'); m.id = 'ctx'; m.className = 'ctx-menu'; m.setAttribute('role', 'menu'); document.body.append(m) }
   ctxFns = []
+  if (STATIC) menu.items = menu.items.filter((it) => it === '-' || !/\(agy\)/.test(it[1])).filter((it, i, a) => it !== '-' || (i > 0 && a[i - 1] !== '-' && i < a.length - 1))
   m.innerHTML = `<div class="ctx-h">${menu.head}</div>` + menu.items.map((it) => {
     if (it === '-') return '<div class="ctx-sep" role="separator"></div>'
     ctxFns.push(it[2]); return `<button type="button" role="menuitem" data-ctx-i="${ctxFns.length - 1}">${ico(it[0])}<span>${esc(it[1])}</span></button>`
@@ -923,7 +932,7 @@ function paintSearch() {
     `<li role="option" id="sr-${i}" aria-selected="${i === sAt}"><a href="${e.href}" data-si="${i}" tabindex="-1">
       <span class="s-kind k-${snorm(e.kind).replace(/ /g, '')}">${esc(e.kind)}</span>
       <span class="s-main"><span class="s-title">${hiText(e.title, toks)}</span><span class="s-sub">${esc(e.sub)}</span>${snippet(e, toks) ? `<span class="s-snip">${snippet(e, toks)}</span>` : ''}</span></a></li>`).join('')
-    : `<li class="s-empty">Nothing for “${esc(q)}”. Try fewer words, or <button type="button" class="btn sm" data-act="s-ask">ask agy</button>.</li>`
+    : `<li class="s-empty">Nothing for “${esc(q)}”. Try fewer words${STATIC ? '' : ', or <button type="button" class="btn sm" data-act="s-ask">ask agy</button>'}.</li>`
   $('#sq').setAttribute('aria-activedescendant', sres.length ? `sr-${sAt}` : '')
   $('#sres-count').textContent = SIDX && toks.length ? `${sres.length}${sres.length === 40 ? '+' : ''} results` : 'Topics'
 }
@@ -1143,6 +1152,7 @@ const IN_APP = typeof window.M3App === 'object'
 if (IN_APP) document.documentElement.classList.add('in-app')
 window.m3Agy = (open) => toggleDock(open)
 function toggleDock(open) {
+  if (STATIC) return
   const d = $('#dock'), show = open ?? d.hidden
   d.hidden = !show; document.body.classList.toggle('dock-open', show)
   if (IN_APP) { setFull(show); document.documentElement.classList.toggle('agy-open', show); try { window.M3App.agy(show) } catch {} }
@@ -1193,6 +1203,7 @@ $('#composer').addEventListener('submit', (e) => {
   ta.value = ''; autosize(); send(v)
 })
 function askAgy(text) {
+  if (STATIC) return
   toggleDock(true)
   if (busy) { const ta = $('#prompt'); ta.value = text; autosize(); toast('agy is still answering. Your question is in the box.'); return }
   send(text)
@@ -1334,8 +1345,9 @@ $('#voice-menu').addEventListener('keydown', (e) => {
 })
 document.addEventListener('click', (e) => { if (!$('#voice-menu').hidden && !e.target.closest('#mic-group')) voiceMenu(false) })
 paintMic('idle')
-fetch('/api/stt').then((r) => r.json()).then((j) => { voice.local = !!j.ok; paintMic('idle') }).catch(() => {})
+if (!STATIC) fetch('/api/stt').then((r) => r.json()).then((j) => { voice.local = !!j.ok; paintMic('idle') }).catch(() => {})
 async function loadModels() {
+  if (STATIC) return
   try {
     const { models } = await (await fetch('/api/models')).json()
     const sel = $('#model-sel'), saved = lsGet('m3.model', '')

@@ -487,3 +487,6 @@ dialog.phone::backdrop { background: rgb(8 16 20 / .45); backdrop-filter: blur(2
 .phone-alt { font-size: .82rem; color: var(--muted); text-align: center; }
 .phone-notes { margin: .2rem 0 0; padding-left: 1.1rem; display: grid; gap: .25rem; }
 .phone-in form { display: flex; justify-content: flex-end; margin: 0; }
+
+/* hosted copy: no agy, no running code */
+.static .fab, .static .dock, .static [data-act=ask], .static [data-act=s-ask], .static [data-act=explain], .static [data-act=check], .static #phone-btn { display: none !important; }
