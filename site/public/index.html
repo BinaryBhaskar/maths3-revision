@@ -20,10 +20,28 @@
       <div class="top-right">
         <button class="btn sm search-btn" id="search-btn" type="button" title="Search (/ or ⌘K)"><span aria-hidden="true">⌕</span> <span class="lbl">Search</span> <kbd>/</kbd></button>
         <span class="pill-count" id="top-count" title="Time left to the exam"></span>
+        <button class="btn icon-btn ghost" id="phone-btn" type="button" title="Open on your phone" aria-label="Open on your phone" hidden><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></g></svg></button>
         <button class="btn icon-btn ghost" id="theme-btn" type="button" title="Theme" aria-label="Toggle theme">◐</button>
       </div>
     </div>
   </header>
+
+  <dialog class="phone" id="phone" aria-labelledby="phone-h">
+    <div class="phone-in">
+      <h2 id="phone-h">Open on your phone</h2>
+      <p class="muted" id="phone-sub">Connect your phone to the same Wi‑Fi as this Mac, then scan the code with the camera.</p>
+      <div class="phone-qr" id="phone-qr"></div>
+      <p class="phone-url"><code id="phone-url"></code> <button class="btn sm" type="button" id="phone-copy">Copy link</button></p>
+      <p class="phone-alt" id="phone-alt" hidden></p>
+      <ul class="phone-notes small muted">
+        <li>The link has a private key in it, so only someone who scans this code can open the site. Don't share the link.</li>
+        <li>Progress (readiness, ticks, plan, code) syncs live between the phone and this Mac. Chats stay on the device they were started on.</li>
+        <li>Voice typing doesn't work on the phone, because the phone connects without HTTPS.</li>
+        <li>Won't load? If macOS asks whether <b>node</b> may accept incoming connections, choose Allow, and check that both devices are on the same Wi‑Fi.</li>
+      </ul>
+      <form method="dialog"><button class="btn">Close</button></form>
+    </div>
+  </dialog>
 
   <dialog class="search" id="search" aria-label="Search the site">
     <div class="search-box"><span class="s-ic" aria-hidden="true">⌕</span><input id="sq" type="search" placeholder="Search notes, formulas, programs, past papers…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="sres" aria-autocomplete="list"><kbd>esc</kbd></div>

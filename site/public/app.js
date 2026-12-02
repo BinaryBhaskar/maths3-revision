@@ -72,19 +72,83 @@ const mdc = (s) => { if (!mdCache.has(s)) mdCache.set(s, renderMd(s)); return md
 // ───────── state ─────────
 const DEFAULT = { readiness: {}, checks: {}, plan: {}, cards: {}, code: {}, examDate: '2026-12-03', examTime: '10:00', theme: 'auto', savedAt: 0 }
 let S = structuredClone(DEFAULT)
+// Progress sync: the server keeps one shared copy. Each change goes up as a small patch (only the values that
+// changed), and the server tells every open page (Mac, phone) to pull the latest. Changes not yet sent stay on top.
+const NOSYNC = new Set(['theme', 'savedAt'])   // per-device
+const CLIENT = Math.random().toString(36).slice(2)
+let base = {}   // the server's copy as last seen
+const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x)
+function diff(a, b, path = [], out = { set: [], del: [] }) {
+  for (const k of Object.keys(b)) {
+    if (!path.length && NOSYNC.has(k)) continue
+    // objects are compared key by key, so a change only ever sends single values, never a whole section
+    if (isObj(b[k]) && (isObj(a?.[k]) || a?.[k] === undefined)) diff(a?.[k] || {}, b[k], [...path, k], out)
+    else if (JSON.stringify(a?.[k]) !== JSON.stringify(b[k])) out.set.push([[...path, k], b[k]])
+  }
+  for (const k of Object.keys(a || {})) if (!(k in b) && !(!path.length && NOSYNC.has(k))) out.del.push([...path, k])
+  return out
+}
+function patch(obj, { set, del }) {
+  for (const [p, v] of set) { let o = obj; for (const k of p.slice(0, -1)) o = isObj(o[k]) ? o[k] : (o[k] = {}); o[p.at(-1)] = structuredClone(v) }
+  for (const p of del) { let o = obj; for (const k of p.slice(0, -1)) { o = o?.[k]; if (!isObj(o)) break } if (isObj(o)) delete o[p.at(-1)] }
+  return obj
+}
+async function pull() {
+  const r = await fetch('/api/state/sync'); if (!r.ok) throw new Error('sync ' + r.status)
+  const { state } = await r.json()
+  const mine = diff(base, S)                       // local changes the server hasn't got yet
+  const keep = Object.fromEntries([...NOSYNC].filter((k) => k in S).map((k) => [k, S[k]]))
+  base = state
+  const before = JSON.stringify(S)
+  S = patch({ ...structuredClone(DEFAULT), ...structuredClone(state), ...keep }, mine)
+  lsSet('m3.state', S)
+  if (mine.set.length || mine.del.length) flush()
+  return before !== JSON.stringify(S)
+}
 async function loadState() {
   const local = lsGet('m3.state', null)
-  let remote = null
-  try { const r = await fetch('/api/state'); if (r.ok) remote = await r.json() } catch {}
-  const pick = [remote, local].filter((x) => x && typeof x === 'object').sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0))[0]
-  S = { ...structuredClone(DEFAULT), ...(pick || {}) }
+  S = { ...structuredClone(DEFAULT), ...(isObj(local) ? local : {}) }
+  base = structuredClone(S)                        // the local cache is not a change: the server's copy wins
+  const pending = lsGet('m3.pending', null)        // unsent changes from the last visit (e.g. offline)
+  try { await pull(); if (pending && (pending.set?.length || pending.del?.length)) { patch(S, pending); flush() } } catch { base = structuredClone(S) }
 }
-let saveTimer
+let saveTimer, sending = false
 function save() {
-  S.savedAt = Date.now()
   lsSet('m3.state', S)
+  clearTimeout(saveTimer); saveTimer = setTimeout(flush, 250)
+}
+async function flush() {
   clearTimeout(saveTimer)
-  saveTimer = setTimeout(() => fetch('/api/state', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(S) }).catch(() => {}), 500)
+  if (sending) { saveTimer = setTimeout(flush, 250); return }
+  const d = diff(base, S)
+  if (!d.set.length && !d.del.length) { lsSet('m3.pending', null); return }
+  lsSet('m3.pending', d)
+  sending = true
+  try {
+    const r = await fetch('/api/state/sync', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ client: CLIENT, ...d }) })
+    if (!r.ok) throw new Error('sync ' + r.status)
+    patch(base, d)
+    if (!diff(base, S).set.length && !diff(base, S).del.length) lsSet('m3.pending', null)
+  } catch { saveTimer = setTimeout(flush, 4000) } finally { sending = false }
+}
+// redraw after a change from the other device, but never under the user's fingers
+let redrawLater = false
+function redraw() {
+  const a = document.activeElement
+  if (a && a.closest('#view') && a.matches('input:not([type=checkbox]):not([type=radio]), textarea, select, [contenteditable]')) { redrawLater = true; return }
+  redrawLater = false; render()
+}
+document.addEventListener('focusout', () => { if (redrawLater) setTimeout(redraw, 0) })
+let syncToast = 0
+async function syncNow() {
+  try { if (await pull()) { redraw(); if (Date.now() - syncToast > 15000) { syncToast = Date.now(); toast('Updated from your other device') } } } catch {}
+}
+function startSync() {
+  // the first message after every (re)connect has client '' and pulls; later ones come from other pages
+  const es = new EventSource('/api/state/events')
+  es.onmessage = (e) => { const m = JSON.parse(e.data); if (m.client !== CLIENT) { syncNow(); if (!m.client) flush() } }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { syncNow(); flush() } })
+  addEventListener('online', () => { syncNow(); flush() })
 }
 let toastTimer
 function toast(msg, action) {
@@ -900,6 +964,25 @@ function applyTheme() {
   $('#theme-btn').textContent = { auto: '◐', light: '☀', dark: '☾' }[S.theme] || '◐'
   $('#theme-btn').title = `Theme: ${S.theme}`
 }
+// open on phone: QR for this Mac's Wi-Fi address (only shown on the Mac itself)
+if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) $('#phone-btn').hidden = false
+$('#phone-btn').addEventListener('click', async () => {
+  const dlg = $('#phone'), qr = $('#phone-qr'), url = $('#phone-url'), alt = $('#phone-alt')
+  qr.innerHTML = '<p class="muted">Loading…</p>'; url.textContent = ''; alt.hidden = true; $('#phone-copy').hidden = true
+  dlg.showModal()
+  let info
+  try { info = await (await fetch('/api/lan')).json() } catch { qr.innerHTML = '<p>Couldn\'t reach the server.</p>'; return }
+  if (!info.enabled) { qr.innerHTML = '<p>Phone access is turned off (the server was started with <code>LAN=0</code>). Restart it without that to use your phone.</p>'; return }
+  if (!info.urls?.length) { qr.innerHTML = '<p>This Mac isn\'t on a Wi‑Fi or network right now. Connect it, then try again.</p>'; return }
+  const show = (u) => { qr.innerHTML = u.svg; qr.firstElementChild.setAttribute('aria-label', 'QR code for ' + u.ip); qr.firstElementChild.setAttribute('role', 'img'); url.textContent = `http://${u.ip}:${info.port}`; $('#phone-copy').hidden = false; $('#phone-copy').onclick = () => navigator.clipboard.writeText(u.url).then(() => toast('Link copied (it includes the private key)')) }
+  show(info.urls[0])
+  if (info.urls.length > 1) {
+    alt.hidden = false
+    alt.innerHTML = 'Other networks: ' + info.urls.map((u, i) => `<button class="btn sm ghost" type="button" data-i="${i}">${u.ip} (${u.name})</button>`).join(' ')
+    alt.onclick = (e) => { const b = e.target.closest('[data-i]'); if (b) show(info.urls[+b.dataset.i]) }
+  }
+})
+$('#phone').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close() })
 $('#theme-btn').addEventListener('click', () => { S.theme = { auto: 'light', light: 'dark', dark: 'auto' }[S.theme] || 'auto'; save(); applyTheme() })
 
 // ───────── chat dock ─────────
@@ -1230,6 +1313,7 @@ $('#chips').innerHTML = QUICK_PROMPTS.map(([l, q]) => `<button class="btn sm" ty
 await loadState()
 applyTheme()
 render()
+startSync()
 loadModels()
 loadProgs().then(() => { const v = route().v; if (v === 'code' || v === 'check' || v === 'notes') render() })
 loadNotes().then(() => { if (route().v === 'notes') render() })

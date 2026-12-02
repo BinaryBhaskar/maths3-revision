@@ -47,7 +47,9 @@ The site runs on Linux too: run `cd site && npm install && node server.mjs`.
 
 **Chat:** drag the chat panel's left edge to resize it (double-click the edge to reset); the expand icon makes it full screen (Esc to exit). The bin icon next to **＋ New** deletes the open chat (with Undo). Hover a message to **Edit**, **Rewind** or **Fork** it (with Undo), or press **retry** / **fork** under an answer. The 🎤 button types what you say. The **˄** arrow next to it opens a menu to choose between **on-device** (Whisper, private and offline; the text appears when you stop) and **browser** (live words as you speak; Chrome, Edge or Safari, needs internet).
 
-Progress is saved in your browser and in `site/data/state.json`, which is not committed.
+**On your phone:** click the phone icon at the top (on the Mac) and scan the QR code with a phone on the same Wi‑Fi. `start.command` also prints the link and QR code in the terminal. The link has a private key in it (kept in `site/data/lan-key`), so other people on the network can't open the site, which can run code on your Mac. Delete that file and restart to make a new key. To keep the site on this Mac only, start it with `LAN=0`. Voice typing doesn't work on the phone, because the phone connects without HTTPS.
+
+Progress (readiness, ticks, plan, code) is kept in `site/data/state.json`, which is not committed, and syncs live between every open page (Mac and phone): each change is sent on its own and pushed to the other devices straight away. Chats stay in the browser they were started in.
 
 ## Layout
 

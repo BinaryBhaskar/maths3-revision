@@ -466,3 +466,17 @@ dialog.search::backdrop { background: rgb(8 16 20 / .45); backdrop-filter: blur(
 .ctx-menu [role=menuitem]:hover svg, .ctx-menu [role=menuitem]:focus-visible svg { color: var(--accent); }
 .ctx-sep { height: 1px; background: var(--rule); margin: .3rem .2rem; }
 .ctx-lv { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .3rem .55rem .35rem; }
+
+/* ───────── open on phone ───────── */
+dialog.phone { width: min(420px, calc(100vw - 32px)); padding: 0; border: 1px solid var(--rule); border-radius: 14px; background: var(--card); color: var(--ink); box-shadow: 0 24px 60px rgb(0 0 0 / .28); }
+dialog.phone::backdrop { background: rgb(8 16 20 / .45); backdrop-filter: blur(2px); }
+.phone-in { padding: 1.2rem 1.3rem 1rem; display: flex; flex-direction: column; gap: .6rem; }
+.phone-in h2 { margin: 0; font-size: 1.2rem; }
+.phone-in p { margin: 0; }
+.phone-qr { align-self: center; width: min(240px, 70vw); aspect-ratio: 1; display: grid; place-items: center; border-radius: 10px; overflow: hidden; }
+.phone-qr svg { width: 100%; height: 100%; display: block; }
+.phone-url { display: flex; align-items: center; justify-content: center; gap: .5rem; flex-wrap: wrap; }
+.phone-url code { font-size: .95rem; }
+.phone-alt { font-size: .82rem; color: var(--muted); text-align: center; }
+.phone-notes { margin: .2rem 0 0; padding-left: 1.1rem; display: grid; gap: .25rem; }
+.phone-in form { display: flex; justify-content: flex-end; margin: 0; }

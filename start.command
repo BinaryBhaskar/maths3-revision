@@ -32,4 +32,5 @@ else
   for i in {1..40}; do curl -fs "$URL/api/state" >/dev/null 2>&1 && break; sleep 0.25; done
   echo "Started at $URL (log: site/data/server.log)"
 fi
+curl -fs "$URL/api/lan?fmt=txt" 2>/dev/null
 open "$URL"

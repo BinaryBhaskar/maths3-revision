@@ -4,7 +4,9 @@
 import { spawn } from 'node:child_process'
 import { createServer } from 'node:http'
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync, createReadStream } from 'node:fs'
-import { homedir, tmpdir } from 'node:os'
+import { homedir, networkInterfaces, tmpdir } from 'node:os'
+import { randomBytes, timingSafeEqual } from 'node:crypto'
+import qrcode from 'qrcode-generator'
 import { basename, delimiter, extname, join, normalize } from 'node:path'
 import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
@@ -15,6 +17,36 @@ const WORK_DIR = join(ROOT, 'agy')
 const DATA = join(ROOT, 'data', 'state.json')
 const PORT = Number(process.env.PORT || 5174)
 const IDLE_MS = 15 * 60 * 1000
+// Phone access: listen on the Wi-Fi too (LAN=0 turns it off). Anything not from this Mac must carry
+// the secret key (in the QR code's URL, then an HttpOnly cookie), because /api/run runs code here.
+const LAN = process.env.LAN !== '0'
+const KEY_FILE = join(ROOT, 'data', 'lan-key')
+const LAN_KEY = (() => {
+  try { const k = readFileSync(KEY_FILE, 'utf8').trim(); if (/^[0-9a-f]{32,}$/.test(k)) return k } catch {}
+  const k = randomBytes(18).toString('hex')
+  mkdirSync(join(ROOT, 'data'), { recursive: true }); writeFileSync(KEY_FILE, k + '\n', { mode: 0o600 })
+  return k
+})()
+const isLocal = (req) => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress)
+const keyOk = (k) => typeof k === 'string' && k.length === LAN_KEY.length && timingSafeEqual(Buffer.from(k), Buffer.from(LAN_KEY))
+const cookieKey = (req) => (req.headers.cookie || '').split(/;\s*/).find((c) => c.startsWith('m3k='))?.slice(4)
+function lanAddrs() {
+  const out = []
+  for (const [name, list] of Object.entries(networkInterfaces()))
+    for (const a of list || []) if (a.family === 'IPv4' && !a.internal && !a.address.startsWith('169.254.')) out.push({ name, ip: a.address })
+  const rank = (a) => (/^en0$/.test(a.name) ? 0 : /^en\d/.test(a.name) ? 1 : /^(192\.168|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(a.ip) ? 2 : 3)
+  return out.sort((a, b) => rank(a) - rank(b))
+}
+function qrSvg(text) {
+  const q = qrcode(0, 'M'); q.addData(text); q.make()
+  const n = q.getModuleCount(); let d = ''
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + 4} ${r + 4}h1v1h-1z`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n + 8} ${n + 8}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path fill="#000" d="${d}"/></svg>`
+}
+function lanInfo() {
+  const urls = LAN ? lanAddrs().map((a) => ({ ...a, url: `http://${a.ip}:${PORT}/?k=${LAN_KEY}` })) : []
+  return { enabled: LAN, port: PORT, urls }
+}
 const TURN_TIMEOUT_MS = 6 * 60 * 1000
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
@@ -218,10 +250,58 @@ function serveFile(res, file) {
   createReadStream(file).pipe(res)
 }
 
+// ───────── progress: one shared copy, changed by small patches, pushed live to every open page ─────────
+let STATE = (() => { try { return JSON.parse(readFileSync(DATA, 'utf8')) } catch { return {} } })()
+delete STATE.savedAt
+let REV = Date.now()
+const LISTENERS = new Set()
+const BAD_KEY = new Set(['__proto__', 'constructor', 'prototype'])
+function setPath(obj, path, v, del) {
+  if (!Array.isArray(path) || !path.length || path.length > 6 || path.some((k) => typeof k !== 'string' || BAD_KEY.has(k))) return
+  let o = obj
+  for (const k of path.slice(0, -1)) { if (!o[k] || typeof o[k] !== 'object' || Array.isArray(o[k])) { if (del) return; o[k] = {} } o = o[k] }
+  const last = path[path.length - 1]
+  if (del) delete o[last]; else o[last] = v
+}
+let writeTimer
+function commit(client) {
+  REV++
+  clearTimeout(writeTimer)
+  writeTimer = setTimeout(() => { mkdirSync(join(DATA, '..'), { recursive: true }); writeFileSync(DATA, JSON.stringify(STATE, null, 2)) }, 200)
+  const msg = `data: ${JSON.stringify({ rev: REV, client })}\n\n`
+  for (const r of LISTENERS) r.write(msg)
+  return REV
+}
+setInterval(() => { for (const r of LISTENERS) r.write(': ping\n\n') }, 25000).unref()
+const flushState = () => { clearTimeout(writeTimer); try { writeFileSync(DATA, JSON.stringify(STATE, null, 2)) } catch {} }
+
 createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x')
   const p = decodeURIComponent(url.pathname)
   try {
+    if (!isLocal(req)) {
+      const k = url.searchParams.get('k')
+      if (keyOk(k)) {
+        url.searchParams.delete('k')
+        res.writeHead(302, { 'set-cookie': `m3k=${LAN_KEY}; Path=/; HttpOnly; SameSite=Lax; Max-Age=31536000`, location: url.pathname + url.search })
+        return res.end()
+      }
+      if (!keyOk(cookieKey(req))) {
+        res.writeHead(403, { 'content-type': 'text/html; charset=utf-8' })
+        return res.end('<!doctype html><meta name="viewport" content="width=device-width"><body style="font:17px system-ui;padding:2rem;max-width:30rem;margin:auto"><h2>Maths·III</h2><p>Scan the QR code on your Mac to connect: open the site there and click the phone icon at the top.</p>')
+      }
+    }
+    if (p === '/api/lan') {
+      if (!isLocal(req)) return json(res, 403, { error: 'Only from this Mac.' })
+      const info = lanInfo()
+      if (url.searchParams.get('fmt') === 'txt') {
+        res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' })
+        if (!info.urls.length) return res.end(info.enabled ? 'Phone: no Wi-Fi network found.\n' : 'Phone access is off (LAN=0).\n')
+        const q = qrcode(0, 'L'); q.addData(info.urls[0].url); q.make()
+        return res.end(`On your phone (same Wi-Fi), scan this or open:\n${info.urls[0].url}\n${q.createASCII(1, 2)}\n`)
+      }
+      return json(res, 200, { ...info, urls: info.urls.map((u) => ({ ...u, svg: qrSvg(u.url) })) })
+    }
     if (p === '/api/chat' && req.method === 'POST') {
       const { threadId, text, conversationId, model, fresh } = await readBody(req)
       if (typeof threadId !== 'string' || typeof text !== 'string' || !text.trim()) return json(res, 400, { error: 'threadId and text required' })
@@ -267,12 +347,33 @@ createServer(async (req, res) => {
       if (!['c', 'cpp', 'py', 'kt'].includes(lang) || typeof code !== 'string') return json(res, 400, { error: 'lang and code required' })
       return json(res, 200, await runCode(lang, code, typeof stdin === 'string' ? stdin : ''))
     }
+    if (p === '/api/state/sync') {
+      if (req.method === 'GET') return json(res, 200, { rev: REV, state: STATE })
+      if (req.method === 'POST') {
+        const { client, set, del } = await readBody(req)
+        if (!Array.isArray(set) || !Array.isArray(del)) return json(res, 400, { error: 'set and del required' })
+        for (const [path, v] of set) setPath(STATE, path, v)
+        for (const path of del) setPath(STATE, path, undefined, true)
+        return json(res, 200, { rev: commit(typeof client === 'string' ? client : '') })
+      }
+    }
+    if (p === '/api/state/events') {
+      res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache', 'x-accel-buffering': 'no' })
+      res.write(`retry: 2000\ndata: ${JSON.stringify({ rev: REV, client: '' })}\n\n`)
+      LISTENERS.add(res); req.on('close', () => LISTENERS.delete(res))
+      return
+    }
     if (p === '/api/state') {
-      if (req.method === 'GET') return json(res, 200, existsSync(DATA) ? JSON.parse(readFileSync(DATA, 'utf8')) : {})
+      if (req.method === 'GET') return json(res, 200, STATE)
       if (req.method === 'PUT') {
+        // old pages (loaded before live sync) send their whole copy: merge it in instead of replacing,
+        // so they can't wipe changes made on another device
         const body = await readBody(req)
-        mkdirSync(join(DATA, '..'), { recursive: true })
-        writeFileSync(DATA, JSON.stringify(body, null, 2))
+        if (body && typeof body === 'object') for (const [k, v] of Object.entries(body)) {
+          if (v && typeof v === 'object' && !Array.isArray(v) && STATE[k] && typeof STATE[k] === 'object') Object.assign(STATE[k], v)
+          else if (k !== 'savedAt') STATE[k] = v
+        }
+        commit('')
         return json(res, 200, { ok: true })
       }
     }
@@ -284,10 +385,12 @@ createServer(async (req, res) => {
   } catch (e) {
     if (!res.headersSent) json(res, 500, { error: String(e?.message ?? e) })
   }
-}).listen(PORT, '127.0.0.1', () => {
+}).listen(PORT, LAN ? '0.0.0.0' : '127.0.0.1', () => {
   console.log(`Maths-III site: http://localhost:${PORT}`)
+  for (const u of lanInfo().urls) console.log(`  phone (${u.name}): ${u.url}`)
   listModels().catch(() => {})
 })
 
+process.on('exit', flushState)
 process.on('SIGINT', () => { for (const id of [...sessions.keys()]) kill(id); process.exit(0) })
 process.on('SIGTERM', () => { for (const id of [...sessions.keys()]) kill(id); process.exit(0) })
