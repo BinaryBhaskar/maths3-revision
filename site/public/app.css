@@ -336,9 +336,16 @@ body.dock-open .fab { display: none; }
   position: fixed; top: 0; right: 0; bottom: 0; width: var(--dock); max-width: 100vw; z-index: 40;
   background: var(--card); border-left: 1px solid var(--rule); display: flex; flex-direction: column; box-shadow: -8px 0 30px rgb(0 0 0 / .08);
 }
-.dock.full { left: 0; width: auto; border-left: 0; }
+.dock.full { left: 0; width: auto; max-width: none; border-left: 0; }
+/* phone app: the app's toolbar opens agy, which always fills the screen */
+.in-app .fab, .in-app [data-act=chat-full], .in-app .dock-grip { display: none !important; }
+.in-app body.dock-open main { margin-right: 0; }
+/* while agy fills the screen, the page behind it must not scroll */
+html.in-app.agy-open, html.in-app.agy-open body { overflow: hidden; height: 100%; }
+.dock .msgs { overscroll-behavior: contain; }
+.dock { overscroll-behavior: contain; }
 .dock.full .msgs > *, .dock.full .composer, .dock.full .chips { max-width: 900px; margin-left: auto; margin-right: auto; width: 100%; }
-@media (max-width: 760px) { .dock { width: 100vw; } body.dock-open main { margin-right: 0; } }
+@media (max-width: 760px) { .dock { left: 0; width: auto; max-width: none; } body.dock-open main { margin-right: 0; } }
 .dock-h { display: flex; align-items: center; gap: .35rem; padding: .5rem .6rem; border-bottom: 1px solid var(--rule); }
 .dock-h select { min-width: 0; flex: 1; border: 1px solid var(--rule); border-radius: 8px; padding: .3rem .4rem; background: var(--paper); font-size: .85rem; }
 .dock-h .model { flex: 0 1 120px; }

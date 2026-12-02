@@ -350,7 +350,7 @@ createServer(async (req, res) => {
     if (p === '/api/state/sync') {
       if (req.method === 'GET') return json(res, 200, { rev: REV, state: STATE })
       if (req.method === 'POST') {
-        const { client, set, del } = await readBody(req)
+        const { client, set, del } = await readBody(req, 16e6)
         if (!Array.isArray(set) || !Array.isArray(del)) return json(res, 400, { error: 'set and del required' })
         for (const [path, v] of set) setPath(STATE, path, v)
         for (const path of del) setPath(STATE, path, undefined, true)

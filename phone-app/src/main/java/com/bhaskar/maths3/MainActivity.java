@@ -19,6 +19,7 @@ import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
@@ -41,6 +42,8 @@ public class MainActivity extends Activity {
   private SharedPreferences prefs;
   private LinearLayout rail, row;
   private int cutLeft, cutTop;
+  private boolean agy;                                 // the agy chat is open: it has its own scale and rotation
+  private ImageButton agyBtn;
   private TextView zoomLabel;
   private static final int[] ZOOMS = { 60, 70, 75, 80, 90, 100, 110, 125, 140, 160 };
 
@@ -53,12 +56,13 @@ public class MainActivity extends Activity {
     row = new LinearLayout(this);                       // [ toolbar | site ], toolbar on the camera side
     root.addView(row, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
     setContentView(root);
-    int o = prefs.getInt("orient", -1);                 // the rotate button's last choice
-    if (o != -1) setRequestedOrientation(o);
+    applyOrientation();
     root.setOnApplyWindowInsetsListener((v, in) -> {
       if (Build.VERSION.SDK_INT >= 30) {
         Insets i = in.getInsetsIgnoringVisibility(WindowInsets.Type.displayCutout() | WindowInsets.Type.statusBars());
         cutLeft = i.left; cutTop = i.top;
+        int kb = in.getInsets(WindowInsets.Type.ime()).bottom;   // keep the page above the keyboard
+        if (row.getPaddingBottom() != kb) row.setPadding(0, 0, 0, kb);
       } else if (in.getDisplayCutout() != null) { cutLeft = in.getDisplayCutout().getSafeInsetLeft(); cutTop = in.getDisplayCutout().getSafeInsetTop(); }
       sizeRail();
       return in;
@@ -80,6 +84,7 @@ public class MainActivity extends Activity {
         try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) {}
         return true;   // other sites (YouTube, GitHub…) open in their own app or the browser
       }
+      @Override public void onPageStarted(WebView v, String url, android.graphics.Bitmap f) { setAgy(false); }
       @Override public void onPageCommitVisible(WebView v, String url) { applyZoom(); }
       @Override public void onPageFinished(WebView v, String url) { applyZoom(); }
       @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
@@ -99,6 +104,10 @@ public class MainActivity extends Activity {
         hideBars();
       }
     });
+    // the page tells us when the agy chat opens or closes (app.js: window.M3App.agy(open))
+    web.addJavascriptInterface(new Object() {
+      @JavascriptInterface public void agy(boolean open) { runOnUiThread(() -> setAgy(open)); }
+    }, "M3App");
     relayout();
     if (b != null) web.restoreState(b); else web.loadUrl(siteUrl());
   }
@@ -127,10 +136,22 @@ public class MainActivity extends Activity {
     else { int w = Math.max(dp(52), cutLeft + dp(8)); if (lp.width != w) { lp.width = w; rail.setLayoutParams(lp); } }
   }
   @Override public void onConfigurationChanged(Configuration c) { super.onConfigurationChanged(c); relayout(); hideBars(); }
+  private String key(String k) { return agy ? k + ".agy" : k; }   // separate settings for the agy chat and the rest of the site
   private void toggleRotation() {
     int o = portrait() ? ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;
-    prefs.edit().putInt("orient", o).apply();
+    prefs.edit().putInt(key("orient"), o).apply();
     setRequestedOrientation(o);
+  }
+  private void applyOrientation() {
+    int o = prefs.getInt(key("orient"), agy ? prefs.getInt("orient", -1) : -1);   // agy starts like the site until you rotate it
+    setRequestedOrientation(o == -1 ? ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED : o);
+  }
+  private void setAgy(boolean on) {
+    if (agy == on) return;
+    agy = on;
+    if (agyBtn != null) { agyBtn.setColorFilter(on ? Color.WHITE : fg()); agyBtn.setBackgroundColor(on ? Color.parseColor("#0d6a74") : Color.TRANSPARENT); }
+    applyOrientation();
+    applyZoom();
   }
 
   /** Toolbar: back + reload at the top, page scale + address at the bottom (the middle stays clear for the camera). */
@@ -140,8 +161,11 @@ public class MainActivity extends Activity {
     r.setGravity(horizontal ? Gravity.CENTER_VERTICAL | Gravity.BOTTOM : Gravity.CENTER_HORIZONTAL);
     r.setBackgroundColor(bg());
     if (horizontal) r.setPadding(dp(10), 0, dp(10), 0); else r.setPadding(0, dp(10), 0, dp(10));
-    r.addView(railBtn(R.drawable.ic_back, "Back", v -> { if (web.canGoBack()) web.goBack(); }));
+    r.addView(railBtn(R.drawable.ic_back, "Back", v -> onBackPressed()));
     r.addView(railBtn(R.drawable.ic_reload, "Reload", v -> web.reload()));
+    agyBtn = railBtn(R.drawable.ic_agy, "Ask agy", v -> web.evaluateJavascript("window.m3Agy && m3Agy(" + !agy + ")", null));
+    if (agy) { agyBtn.setColorFilter(Color.WHITE); agyBtn.setBackgroundColor(Color.parseColor("#0d6a74")); }
+    r.addView(agyBtn);
     r.addView(railBtn(R.drawable.ic_rotate, horizontal ? "Turn to landscape" : "Turn to portrait", v -> toggleRotation()));
     View gap = new View(this);                         // the camera sits here
     r.addView(gap, horizontal ? new LinearLayout.LayoutParams(0, 1, 1f) : new LinearLayout.LayoutParams(1, 0, 1f));
@@ -150,7 +174,7 @@ public class MainActivity extends Activity {
     zoomLabel.setTextColor(fg()); zoomLabel.setTextSize(11); zoomLabel.setGravity(Gravity.CENTER);
     zoomLabel.setPadding(dp(6), dp(6), dp(6), dp(6));
     zoomLabel.setContentDescription("Page scale. Tap to reset to 100%");
-    zoomLabel.setOnClickListener(v -> { prefs.edit().putInt("zoom", 100).apply(); applyZoom(); });
+    zoomLabel.setOnClickListener(v -> { prefs.edit().putInt(key("zoom"), 100).apply(); applyZoom(); });
     r.addView(zoomLabel);
     r.addView(railBtn(horizontal ? R.drawable.ic_plus : R.drawable.ic_minus, horizontal ? "Bigger" : "Smaller", v -> stepZoom(horizontal ? +1 : -1)));
     View sp = new View(this);
@@ -169,13 +193,13 @@ public class MainActivity extends Activity {
     b.setLayoutParams(new LinearLayout.LayoutParams(dp(44), dp(44)));
     return b;
   }
-  private int zoom() { return prefs.getInt("zoom", 100); }
+  private int zoom() { return prefs.getInt(key("zoom"), agy ? prefs.getInt("zoom", 100) : 100); }
   private void stepZoom(int dir) {
     int z = zoom(), i = 0;
     while (i < ZOOMS.length - 1 && ZOOMS[i] < z) i++;
     if (ZOOMS[i] != z && dir < 0) i++;            // between steps: go to the nearer one in that direction
     i = Math.max(0, Math.min(ZOOMS.length - 1, i + dir));
-    prefs.edit().putInt("zoom", ZOOMS[i]).apply();
+    prefs.edit().putInt(key("zoom"), ZOOMS[i]).apply();
     applyZoom();
   }
   /** Page scale: CSS zoom on the whole page, so the layout reflows (unlike pinch zoom). */
@@ -234,6 +258,7 @@ public class MainActivity extends Activity {
   @Override public void onBackPressed() {
     if (videoView != null) { web.getWebChromeClient().onHideCustomView(); return; }
     if (setup != null) { hideSetup(); return; }
+    if (agy) { web.evaluateJavascript("window.m3Agy && m3Agy(false)", null); return; }
     if (web.canGoBack()) web.goBack(); else super.onBackPressed();
   }
   @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); web.saveState(b); }

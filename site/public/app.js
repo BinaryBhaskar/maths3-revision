@@ -141,7 +141,12 @@ function redraw() {
 document.addEventListener('focusout', () => { if (redrawLater) setTimeout(redraw, 0) })
 let syncToast = 0
 async function syncNow() {
-  try { if (await pull()) { redraw(); if (Date.now() - syncToast > 15000) { syncToast = Date.now(); toast('Updated from your other device') } } } catch {}
+  try { if (await pull()) { redraw(); chatsChanged(); if (Date.now() - syncToast > 15000) { syncToast = Date.now(); toast('Updated from your other device') } } } catch {}
+}
+function chatsChanged() {
+  if (typeof syncThreads !== 'function') return
+  syncThreads()
+  if (!$('#dock').hidden) { renderThreads(); if (editing < 0) renderMsgs() }
 }
 function startSync() {
   // the first message after every (re)connect has client '' and pulls; later ones come from other pages
@@ -986,18 +991,45 @@ $('#phone').addEventListener('click', (e) => { if (e.target === e.currentTarget)
 $('#theme-btn').addEventListener('click', () => { S.theme = { auto: 'light', light: 'dark', dark: 'auto' }[S.theme] || 'auto'; save(); applyTheme() })
 
 // ───────── chat dock ─────────
-let threads = lsGet('m3.threads', [])
+// Chats sync like progress: each one lives in S.chats[id] (sent as its own patch). Which chat is open stays per device.
+let threads = []
 let curId = lsGet('m3.cur', null)
-let busy = false, ctrl = null, warmed = new Set()
-const saveThreads = () => { lsSet('m3.threads', threads.slice(0, 30)); lsSet('m3.cur', curId) }
+let busy = false, ctrl = null, warmed = new Set(), busyTh = null
+const chatOut = (t) => JSON.parse(JSON.stringify(t))
+function saveThreads() {
+  threads = threads.slice(0, 30)
+  S.chats = Object.fromEntries(threads.filter((t) => t.msgs.length).map((t) => [t.id, chatOut(t)]))   // empty "New chat"s stay local
+  lsSet('m3.cur', curId); save()
+}
+function loadThreads() {
+  const old = lsGet('m3.threads', null)                        // chats saved in this browser before sync: move them in once
+  if (Array.isArray(old) && old.length) {
+    S.chats = isObj(S.chats) ? S.chats : {}
+    old.forEach((t, i) => { if (t?.id && t.msgs?.length && !S.chats[t.id]) S.chats[t.id] = { ...t, at: t.at || Date.now() - 1000 * (i + 1) } })
+    save()
+  }
+  lsSet('m3.threads', null)
+  syncThreads()
+}
+// S.chats → threads, keeping the same objects (a reply may be streaming into one of them)
+function syncThreads() {
+  const remote = isObj(S.chats) ? S.chats : {}, byId = new Map(threads.map((t) => [t.id, t]))
+  const next = Object.values(remote).filter((r) => isObj(r) && r.id && Array.isArray(r.msgs)).map((r) => {
+    const t = byId.get(r.id); if (!t) return structuredClone(r)
+    if (t !== busyTh) { for (const k of Object.keys(t)) if (!(k in r)) delete t[k]; Object.assign(t, structuredClone(r)) }
+    return t
+  })
+  for (const t of threads) if (!remote[t.id] && (!t.msgs.length || t === busyTh)) next.push(t)   // local-only: empty or answering now
+  threads = next.sort((a, b) => (b.at || 0) - (a.at || 0))
+}
 function curThread() {
   let t = threads.find((x) => x.id === curId)
-  if (!t) { t = { id: uid(), title: 'New chat', conversationId: null, msgs: [] }; threads.unshift(t); curId = t.id; saveThreads() }
+  if (!t) { t = { id: uid(), title: 'New chat', conversationId: null, msgs: [], at: Date.now() }; threads.unshift(t); curId = t.id; saveThreads() }
   return t
 }
 function newThread() {
   if (busy) return toast('Wait for the answer or press Stop')
-  const t = { id: uid(), title: 'New chat', conversationId: null, msgs: [] }
+  const t = { id: uid(), title: 'New chat', conversationId: null, msgs: [], at: Date.now() }
   threads.unshift(t); curId = t.id; saveThreads(); renderThreads(); renderMsgs(); warm(); $('#prompt').focus()
 }
 function deleteThread() {
@@ -1052,7 +1084,7 @@ function retry(i) {
 function forkAt(i) {
   if (busy) return toast('Wait for the answer or press Stop')
   const src = curThread(), msgs = src.msgs.slice(0, i + 1).filter((m) => !m.pending).map((m) => ({ ...m, note: undefined }))
-  const t = { id: uid(), title: `⑂ ${src.title.replace(/^⑂ /, '')}`.slice(0, 60), conversationId: null, replay: msgs.length > 0, msgs }
+  const t = { id: uid(), title: `⑂ ${src.title.replace(/^⑂ /, '')}`.slice(0, 60), conversationId: null, replay: msgs.length > 0, msgs, at: Date.now() }
   threads.unshift(t); curId = t.id; saveThreads(); renderThreads(); renderMsgs()
   toast(msgs.length ? `Forked with ${msgs.length} message${msgs.length > 1 ? 's' : ''}. The original chat is unchanged.` : 'Forked into an empty chat.')
   $('#prompt').focus()
@@ -1106,10 +1138,15 @@ function setFull(on) {
   const b = $('[data-act=chat-full]'), t = on ? 'Exit full screen (Esc)' : 'Full screen'
   b.title = t; b.setAttribute('aria-label', t); b.setAttribute('aria-pressed', on)
 }
+// Inside the phone app (phone-app/), agy opens from the app's toolbar and always fills the screen.
+const IN_APP = typeof window.M3App === 'object'
+if (IN_APP) document.documentElement.classList.add('in-app')
+window.m3Agy = (open) => toggleDock(open)
 function toggleDock(open) {
   const d = $('#dock'), show = open ?? d.hidden
   d.hidden = !show; document.body.classList.toggle('dock-open', show)
-  if (show) { renderThreads(); renderMsgs(); warm(); setTimeout(() => $('#prompt').focus(), 30) } else { setFull(false); micStop() }
+  if (IN_APP) { setFull(show); document.documentElement.classList.toggle('agy-open', show); try { window.M3App.agy(show) } catch {} }
+  if (show) { renderThreads(); renderMsgs(); warm(); if (!IN_APP) setTimeout(() => $('#prompt').focus(), 30) } else { setFull(false); micStop() }
 }
 function warm() {
   const t = curThread(); if (warmed.has(t.id)) return; warmed.add(t.id)
@@ -1163,7 +1200,7 @@ function askAgy(text) {
 async function send(text) {
   if (busy) return
   const th = curThread(), prefix = th.replay ? historyPrefix(th.msgs) : '', fresh = !!th.fresh
-  editing = -1
+  editing = -1; busyTh = th; th.at = Date.now()
   th.msgs.push({ role: 'user', text })
   if (th.title === 'New chat') th.title = text.replace(/\s+/g, ' ').slice(0, 60)
   const m = { role: 'agy', text: '', tools: [], pending: true }
@@ -1193,7 +1230,7 @@ async function send(text) {
     if (e.name === 'AbortError') m.err = 'Stopped.'
     else m.err = `${e.message}. Is the server running? (start.command)`
   } finally {
-    m.pending = false; m.secs = ((performance.now() - t0) / 1000).toFixed(1); ctrl = null
+    m.pending = false; m.secs = ((performance.now() - t0) / 1000).toFixed(1); ctrl = null; busyTh = null
     saveThreads(); setBusy(false); if (curId === th.id) { cancelAnimationFrame(raf); raf = 0; renderMsgs() }
   }
 }
@@ -1311,6 +1348,7 @@ $('#chips').innerHTML = QUICK_PROMPTS.map(([l, q]) => `<button class="btn sm" ty
 
 // ───────── boot ─────────
 await loadState()
+loadThreads()
 applyTheme()
 render()
 startSync()
