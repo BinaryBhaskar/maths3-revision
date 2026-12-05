@@ -333,15 +333,20 @@ function pipeline(p) {
 }
 
 // ───────── DC: line coding, CRC, capacity ─────────
+const LC_NAMES = { unipolar: 'Unipolar NRZ', urz: 'Unipolar RZ', polar: 'Polar NRZ (1 = +V)', nrzl: 'Polar NRZ-L (0 = +V)', nrzi: 'NRZ-I', rz: 'Polar RZ', ami: 'Bipolar NRZ (AMI)', brz: 'Bipolar RZ', manchester2: 'Manchester (1 = high→low)', manchester: 'Manchester (0 = high→low)', dmanchester: 'Differential Manchester', pseudo: 'Pseudoternary' }
+const LC_RULES = { unipolar: '1 = +V for the whole bit, 0 = no pulse (on-off keying).', urz: '1 = +V for the first half, then back to 0; 0 = no pulse.', polar: '1 = +V, 0 = −V for the whole bit.', nrzl: '0 = +V, 1 = −V (level shows the bit).', nrzi: '1 = invert the level at the start of the bit, 0 = no change.', rz: '1 = +V then 0, 0 = −V then 0 (returns to zero mid-bit).', ami: '0 = zero, 1 = alternating +V and −V for the whole bit.', brz: '0 = zero, 1 = alternating +V and −V for half the bit, then 0.', manchester2: '1 = high→low, 0 = low→high (always a mid-bit transition).', manchester: '0 = +V→−V, 1 = −V→+V (always a mid-bit transition).', dmanchester: 'Always a mid-bit transition; 0 = extra transition at the start, 1 = none.', pseudo: '1 = zero, 0 = alternating +V and −V.' }
 function linecode(p) {
-  const bits = bitsOf(p.bits) || '01001110', code = ['nrzl', 'nrzi', 'rz', 'manchester', 'dmanchester', 'ami', 'pseudo', 'unipolar'].includes(p.code) ? p.code : 'nrzl'
-  const names = { nrzl: 'Polar NRZ-L', nrzi: 'Polar NRZ-I', rz: 'Polar RZ', manchester: 'Manchester', dmanchester: 'Differential Manchester', ami: 'Bipolar AMI', pseudo: 'Pseudoternary', unipolar: 'Unipolar NRZ' }
-  const rules = { nrzl: '0 = +V, 1 = −V (level shows the bit).', nrzi: '1 = invert the level at the start of the bit, 0 = no change.', rz: '1 = +V then 0, 0 = −V then 0 (returns to zero mid-bit).', manchester: '0 = +V→−V, 1 = −V→+V (always a mid-bit transition).', dmanchester: 'Always a mid-bit transition; 0 = extra transition at the start, 1 = none.', ami: '0 = zero, 1 = alternating +V and −V.', pseudo: '1 = zero, 0 = alternating +V and −V.', unipolar: '1 = +V, 0 = 0.' }
+  const bits = bitsOf(p.bits) || '01001110', code = Object.hasOwn(LC_NAMES, p.code) ? p.code : 'nrzl'
+  const names = LC_NAMES, rules = LC_RULES
   // levels: 2 half-bit levels per bit
   const L = []; let lvl = 1, alt = 1
   for (const b of bits) {
     if (code === 'nrzl') L.push(b === '0' ? [1, 1] : [-1, -1])
     else if (code === 'unipolar') L.push(b === '1' ? [1, 1] : [0, 0])
+    else if (code === 'urz') L.push(b === '1' ? [1, 0] : [0, 0])
+    else if (code === 'polar') L.push(b === '1' ? [1, 1] : [-1, -1])
+    else if (code === 'manchester2') L.push(b === '1' ? [1, -1] : [-1, 1])
+    else if (code === 'brz') { if (b === '1') { L.push([alt, 0]); alt = -alt } else L.push([0, 0]) }
     else if (code === 'nrzi') { if (b === '1') lvl = -lvl; L.push([lvl, lvl]) }
     else if (code === 'rz') L.push(b === '1' ? [1, 0] : [-1, 0])
     else if (code === 'manchester') L.push(b === '0' ? [1, -1] : [-1, 1])
@@ -405,7 +410,7 @@ registerSims({
   ieee754: { title: 'IEEE 754 floating point', inputs: [{ k: 'x', label: 'Number', def: '-12.375' }, { k: 'prec', label: 'Precision', def: '32', opts: ['32', '64'] }], build: ieee754 },
   cache: { title: 'Cache mapping', inputs: [{ k: 'map', label: 'Mapping', def: 'direct', opts: ['direct', 'set', 'assoc'] }, { k: 'lines', label: 'Cache lines', def: '4' }, { k: 'ways', label: 'Ways (set-assoc.)', def: '2' }, { k: 'refs', label: 'Block references', def: '0, 4, 8, 0, 4, 1, 5, 0' }, { k: 'repl', label: 'Replacement', def: 'LRU', opts: ['LRU', 'FIFO'] }], build: cache },
   pipeline: { title: 'Instruction pipeline', inputs: [{ k: 'stages', label: 'Stages k', def: '4' }, { k: 'n', label: 'Instructions n', def: '5' }, { k: 'tp', label: 'Cycle time (optional)', def: '' }], build: pipeline },
-  linecode: { title: 'Line coding', inputs: [{ k: 'code', label: 'Scheme', def: 'nrzl', opts: ['unipolar', 'nrzl', 'nrzi', 'rz', 'manchester', 'dmanchester', 'ami', 'pseudo'] }, { k: 'bits', label: 'Bits', def: '01001110' }], build: linecode },
+  linecode: { title: 'Line coding', inputs: [{ k: 'code', label: 'Scheme', def: 'nrzl', opts: Object.keys(LC_NAMES) }, { k: 'bits', label: 'Bits', def: '01001110' }], build: linecode },
   crc: { title: 'CRC (mod-2 division)', inputs: [{ k: 'data', label: 'Data', def: '100100' }, { k: 'gen', label: 'Generator', def: '1101' }], build: crc },
   capacity: { title: 'Channel capacity', inputs: [{ k: 'B', label: 'Bandwidth B (Hz)', def: '3000' }, { k: 'snr', label: 'SNR (ratio, 0 = noiseless)', def: '3162' }, { k: 'L', label: 'Signal levels L', def: '4' }], build: capacity },
 })

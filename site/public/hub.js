@@ -19,7 +19,7 @@ const SUBJ = [
   { id: 'de', name: 'DE', full: 'Digital Electronics', date: '2026-12-11', sims: ['numsys', 'kmap', 'hamming', 'flipflop', 'counter', 'adc', 'dac'] },
   { id: 'oop', name: 'OOP', full: 'Object-Oriented Programming with C++', date: '2026-12-16', sims: [] },
   { id: 'coa', name: 'COA', full: 'Computer Organization & Architecture', date: '2026-12-21', sims: ['booth', 'divide', 'ieee754', 'cache', 'pipeline'] },
-  { id: 'dc', name: 'DC', full: 'Data Communication', date: '2026-12-24', sims: ['linecode', 'crc', 'capacity'] },
+  { id: 'dc', name: 'DC', full: 'Data Communication', date: '2026-12-24', sims: ['linecode', 'crc', 'hamming', 'capacity'] },
 ]
 const EXAM_TIME = '10:00'
 const examAt = (s) => new Date(`${s.date}T${EXAM_TIME}:00+05:30`)

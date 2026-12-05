@@ -1,13 +1,4 @@
-## p-23n-int-q1 | Internal Nov 2023 | U1 | 3 | topics: t-dc-basics | sim:
-### Q
-What are the three criteria necessary for effective & efficient network?
-### A
-The three essential criteria for an effective and efficient network (Forouzan) are:
-1. **Performance:** Measured by transit time (time for a message to travel from sender to receiver) and response time (time between inquiry and response); evaluated via **throughput** and **delay**.
-2. **Reliability:** Measured by frequency of failure, time taken to recover from a failure, and robustness during catastrophes.
-3. **Security:** Protecting data from unauthorized access, damage, or alteration, and implementing recovery policies for breaches.
-
-## p-23n-int-q2 | Internal Nov 2023 | U1 | 3 | topics: t-dc-basics | sim:
+## p-23n-int-q2 | Internal Nov 2023 | U3 | 3 | topics: t-topology | sim:
 ### Q
 Name the four basic network topologies, and cite an advantage of each type.
 ### A
@@ -17,43 +8,7 @@ The four basic physical network topologies are:
 3. **Bus Topology:** A single backbone cable acts as a shared medium connected via drop lines and taps. *Advantage:* Least cabling cost and easy to install.
 4. **Ring Topology:** Devices connect point-to-point in a closed loop passing signals sequentially. *Advantage:* Simple unidirectional repeaters and uniform access without a central hub.
 
-## p-23n-int-q3 | Internal Nov 2023 | U1 | 3 | topics: t-osi-tcpip | sim:
-### Q
-What are the responsibilities of the data link layer in the OSI model?
-### A
-The **Data Link Layer (Layer 2)** transforms the raw Physical Layer bit stream into a reliable **node-to-node (hop-to-hop)** link. Its five core responsibilities are:
-1. **Framing:** Divides the stream of bits from the Network Layer into manageable data units called **frames**.
-2. **Physical Addressing:** Adds a header with the **MAC (physical) addresses** of the sender and next-hop receiver.
-3. **Flow Control:** Prevents a fast sender from overwhelming a slower receiver.
-4. **Error Control:** Adds trailers (e.g., CRC) to detect/retransmit damaged or lost frames.
-5. **Access Control:** Determines which device has control over a shared multipoint link at any given time.
-
-## p-23n-int-q4 | Internal Nov 2023 | U1 | 3 | topics: t-dc-basics | sim:
-### Q
-What are the two types of line configuration? Explain it.
-### A
-**Line configuration** defines how two or more communication devices attach to a link:
-1. **Point-to-Point Configuration:** Provides a **dedicated link** solely between two devices; the entire channel capacity is reserved for those two devices (e.g., microwave link, PC-to-router cable).
-2. **Multipoint (Multidrop) Configuration:** A **single link is shared** by more than two devices, either spatially (simultaneously) or temporally (time-shared, e.g., Ethernet bus or wireless channel).
-
-## p-23n-int-q5 | Internal Nov 2023 | U1 | 3 | topics: t-dc-basics | sim:
-### Q
-Explain Local Area Network with example.
-### A
-A **Local Area Network (LAN)** is a privately owned network that connects hosts within a single office, building, or campus (typically up to a few kilometers) to share resources such as printers, file servers, and internet gateways.
-
-- **Key traits:** High data rates (100 Mbps – 10 Gbps), low error rates, typically Star or Bus topology using twisted-pair, fiber, or Wi-Fi.
-- **Examples:** IEEE 802.3 **Ethernet** LAN in a college computer lab; IEEE 802.11 **Wi-Fi** WLAN in an office.
-
-## p-23n-int-q6 | Internal Nov 2023 | U1 | 3 | topics: t-osi-tcpip | sim:
-### Q
-What are the responsibilities of the session layer in the OSI model?
-### A
-The **Session Layer (Layer 5)** establishes, manages, and terminates communication sessions between cooperating applications. Its two main responsibilities are:
-1. **Dialog Control:** Allows two systems to enter into a dialog in either **half-duplex** (one-way at a time) or **full-duplex** (both ways simultaneously) mode.
-2. **Synchronization:** Inserts **checkpoints (sync points)** into a long data stream so that if a crash occurs mid-transfer, only data after the last checkpoint needs to be resent (e.g., resuming a 2,000-page file transfer after a crash at page 1,052).
-
-## p-23d-int-q1 | Internal Dec 2023 | U2 | 5 | topics: t-impairments-capacity | sim: capacity?B=3000&snr=0&L=2
+## p-23d-int-q1 | Internal Dec 2023 | U1 | 5 | topics: t-capacity | sim: capacity?B=3000&snr=0&L=2
 ### Q
 What is Nyquist signaling rate for noiseless channel? Consider a noiseless channel with a bandwidth of 3000 Hz transmitting a signal with two signal levels. Find the maximum bit rate for the channel.
 ### A
@@ -64,109 +19,78 @@ $$C = 2 B \log_2 L \quad (\text{bps})$$
 
 $$C = 2 \times 3000 \times \log_2(2) = 6000 \times 1 = \boxed{6000\text{ bps (6 kbps)}}$$
 
-## p-23d-int-q2 | Internal Dec 2023 | U3 | 5 | topics: t-modulation-mux | sim:
-### Q
-What is Modulation? Explain Phase Modulation in detail.
-### A
-**Modulation** is the process of varying one or more properties (amplitude, frequency, or phase) of a high-frequency periodic **carrier wave** in accordance with an information-bearing **modulating signal** so it can travel efficiently over a bandpass channel.
-
-**Phase Modulation (PM):**
-- An analog-to-analog modulation technique where the **instantaneous phase** $\phi(t)$ of the carrier varies linearly with the instantaneous amplitude of the modulating signal $m(t)$, while carrier amplitude $A_c$ and nominal frequency $f_c$ remain constant:
-  $$s(t) = A_c \cos\bigl(2\pi f_c t + k_p m(t)\bigr)$$
-  where $k_p$ is the phase sensitivity (rad/V).
-- **Properties:** Constant envelope (amplitude noise can be clipped), strong noise immunity compared to AM, and bandwidth approximated by Carson's rule $B \approx 2(\beta_p + 1) f_m$. Used in angle-modulated telemetry and as the conceptual foundation for digital PSK/QAM.
-
-## p-23d-int-q3 | Internal Dec 2023 | U3 | 5 | topics: t-line-coding | sim: linecode?code=nrzl&bits=01001110
+## p-23d-int-q3 | Internal Dec 2023 | U2 | 5 | topics: t-line-coding | sim: linecode?code=polar&bits=01001110
 ### Q
 What is Line Coding? Explain its characteristics.
 ### A
-**Line coding** is the process of converting digital data (a sequence of binary `0`s and `1`s) into digital signal pulses (voltage levels) suitable for transmission over a physical link.
+**Line coding** converts a sequence of bits into a digital signal (voltage pulses) for transmission over a line, chosen to avoid overlap and inter-symbol interference.
 
-**Key Characteristics:**
-1. **Signal Element vs Data Element ($r$):** Ratio $r = \text{data elements}/\text{signal element}$ relates data rate $N$ (bps) and baud rate $S = c \cdot N / r$ (baud).
-2. **Minimum Bandwidth:** Schemes with mid-bit transitions (Manchester, RZ) require twice the bandwidth of NRZ.
-3. **DC Component:** Low-frequency/constant voltage offsets must be avoided because transformers and AC-coupled lines block DC.
-4. **Baseline Wandering:** Long runs of identical levels shift the receiver's average reference voltage.
-5. **Self-Synchronization:** Frequent signal transitions allow the receiver's clock to stay locked to the transmitter's clock.
-6. **Error Detection & Noise Immunity:** Some schemes (e.g., AMI) detect single violations natively.
+**Properties (characteristics) of a good line code:**
+1. **Reduced bandwidth** for the bits carried.
+2. **Efficient use of power** for a given bandwidth.
+3. **Low probability of error.**
+4. **Error detection** capability (bipolar codes can even help correct).
+5. **Favourable power spectral density** — no DC/low-frequency component.
+6. **Adequate timing content** so the receiver can recover the clock.
+7. **Transparency** — long strings of 1s or 0s are avoided so sync is not lost.
 
-## p-23d-int-q4 | Internal Dec 2023 | U3 | 5 | topics: t-modulation-mux | sim:
-### Q
-Explain ASK with neat diagram.
-### A
-**Amplitude Shift Keying (ASK)** is a digital-to-analog modulation technique in which the **amplitude** of a high-frequency sinusoidal carrier is varied to represent binary `1` and `0`, while carrier frequency $f_c$ and phase remain constant. In **Binary ASK / On-Off Keying (OOK)**:
-- Bit `1`: Carrier transmitted at amplitude $A$ $\bigl(s(t) = A\cos(2\pi f_c t)\bigr)$.
-- Bit `0`: Carrier amplitude is $0$ $\bigl(s(t) = 0\bigr)$.
+Types: **unipolar**, **polar** and **bipolar**, each in NRZ and RZ forms.
 
-```text
-Data:    1         0         1         1         0
-ASK:  /\/\/\/\  ________  /\/\/\/\  /\/\/\/\  ________
-      (Amp = A) (Amp = 0) (Amp = A) (Amp = A) (Amp = 0)
-```
-- **Bandwidth:** $B = (1 + d) S$, where $S$ is the baud rate and $0 \le d \le 1$.
-- **Features:** Simple circuitry, but highly susceptible to amplitude noise and interference (used in optical fiber LED modulation and RFID).
-
-## p-23e-q1a | End-sem 2023-24 | U1 | 2 | topics: t-dc-basics | sim:
+## p-23e-q1a | End-sem 2023-24 | U2 | 2 | topics: t-dc-basics | sim:
 ### Q
 MCQ: ____ are rules that govern a communication exchange. (1. Media, 2. Criteria, 3. Protocols, 4. All of the above)
 ### A
 **3. Protocols** (a protocol defines syntax, semantics, and timing of communication).
 
-## p-23e-q1b | End-sem 2023-24 | U1 | 2 | topics: t-dc-basics | sim:
+## p-23e-q1b | End-sem 2023-24 | U2 | 2 | topics: t-modes | sim:
 ### Q
 MCQ: A television broadcast is an example of ____ transmission. (1. Simplex, 2. Half-duplex, 3. Full-duplex, 4. automatic)
 ### A
 **1. Simplex** (unidirectional communication from transmitter to TVs).
 
-## p-23e-q1c | End-sem 2023-24 | U1 | 2 | topics: t-osi-tcpip | sim:
-### Q
-MCQ: Decryption and encryption of data are the responsibility of the ____ layer. (1. Physical, 2. Data link, 3. presentation, 4. session)
-### A
-**3. presentation** (the Presentation Layer handles translation, encryption/decryption, and compression).
-
-## p-23e-q1d | End-sem 2023-24 | U3 | 2 | topics: t-line-coding | sim:
+## p-23e-q1d | End-sem 2023-24 | U2 | 2 | topics: t-line-coding | sim:
 ### Q
 MCQ: Unipolar, bipolar, and polar encoding are types of ____ encoding. (1. Digital to digital, 2. Digital to analog, 3. Analog to analog, 4. Analog to digital)
 ### A
 **1. Digital to digital** (line coding schemes).
 
-## p-23e-q1e | End-sem 2023-24 | U4 | 2 | topics: t-media | sim:
+## p-23e-q1e | End-sem 2023-24 | U5 | 2 | topics: t-media | sim:
 ### Q
 MCQ: The RG number gives us information about ____. (1. Twisted pair, 2. Coaxial Cables, 3. Optical fiber, 4. All of the above)
 ### A
 **2. Coaxial Cables** (Radio Government ratings such as RG-58, RG-59, RG-11).
 
-## p-23e-q1f | End-sem 2023-24 | U3 | 2 | topics: t-modulation-mux | sim:
+## p-23e-q1f | End-sem 2023-24 | U3 | 2 | topics: t-mux | sim:
 ### Q
 MCQ: Which multiplexing technique transmits analog signals? (1. FDM, 2. Synchronous TDM, 3. Asynchronous TDM, 4. 2 and 3)
 ### A
 **1. FDM** (Frequency-Division Multiplexing combines analog signals into distinct frequency bands).
 
-## p-23e-q1g | End-sem 2023-24 | U5 | 2 | topics: t-error-detection | sim:
+## p-23e-q1g | End-sem 2023-24 | U4 | 2 | topics: t-error-detection | sim:
 ### Q
 MCQ: Which error detection method consists of just one redundant bit per data unit? (1. VRC, 2. LRC, 3. CRC, 4. checksum)
 ### A
 **1. VRC** (Vertical Redundancy Check / simple parity check appends 1 parity bit per data unit).
 
-## p-23e-q1h | End-sem 2023-24 | U3 | 2 | topics: t-pcm-dm | sim:
+## p-23e-q1h | End-sem 2023-24 | U3 | 2 | topics: t-pcm | sim:
 ### Q
 MCQ: The Nyquist theorem specifies the minimum sampling rate to be ____. (1. equal to the lowest frequency of a signal, 2. equal to the highest frequency of a signal, 3. twice the bandwidth of a signal, 4. twice the highest frequency of a signal)
 ### A
 **4. twice the highest frequency of a signal** ($f_s \ge 2 f_{\max}$).
 
-## p-23e-q1i | End-sem 2023-24 | U4 | 2 | topics: t-media | sim:
+## p-23e-q1i | End-sem 2023-24 | U5 | 2 | topics: t-media | sim:
 ### Q
 MCQ: Radio communication frequencies range from ____. (1. 3 KHz to 300 KHz, 2. 300 KHz to 3 GHz, 3. 3 KHz to 300 GHz, 4. 3 KHz to 3000 GHz)
 ### A
 **3. 3 KHz to 300 GHz** (Forouzan classifies electromagnetic waves from 3 kHz to 300 GHz as radio waves and microwaves used for wireless radio communication).
 
-## p-23e-q1j | End-sem 2023-24 | U2 | 2 | topics: t-signals | sim:
+## p-23e-q1j | End-sem 2023-24 | U1 | 2 | topics: t-bandwidth-bitrate | sim:
 ### Q
 MCQ: If the bandwidth of a signal is 5 KHz and the lowest frequency is 52 KHz, what is the highest frequency? (1. 5 KHz, 2. 10 KHz, 3. 47 KHz, 4. 57 KHz)
 ### A
 **4. 57 KHz** ($B = f_{\max} - f_{\min} \implies f_{\max} = 52 + 5 = 57\text{ KHz}$).
 
-## p-23e-q2a | End-sem 2023-24 | U1 | 4 | topics: t-dc-basics | sim:
+## p-23e-q2a | End-sem 2023-24 | U2 | 4 | topics: t-dc-basics | sim:
 ### Q
 Identify the five components of a data communications system.
 ### A
@@ -177,17 +101,7 @@ A data communications system consists of five components:
 4. **Transmission Medium:** The physical path through which the message travels (twisted-pair, coaxial, fiber-optic cable, or radio waves).
 5. **Protocol:** A set of agreed-upon rules (syntax, semantics, timing) governing the communication exchange.
 
-## p-23e-q2b | End-sem 2023-24 | U1 | 4 | topics: t-osi-tcpip | sim:
-### Q
-What are the responsibilities of the transport layer in the Internet model?
-### A
-The **Transport Layer** provides **process-to-process delivery** of the entire message (via TCP or UDP). Its key responsibilities are:
-1. **Service-Point (Port) Addressing:** Routes data to the exact application process on a host using 16-bit port numbers.
-2. **Segmentation and Reassembly:** Breaks messages into numbered segments at the sender and reassembles them in order at the receiver.
-3. **Connection Control:** Supports connectionless (UDP) or connection-oriented (TCP 3-way handshake) transfer.
-4. **Flow Control & Error Control:** Performed end-to-end across the network (TCP sliding window, checksums, ACKs, retransmissions).
-
-## p-23e-q2c | End-sem 2023-24 | U2 | 4 | topics: t-impairments-capacity | sim: capacity?B=20000&snr=10000&L=2
+## p-23e-q2c | End-sem 2023-24 | U1 | 4 | topics: t-capacity | sim: capacity?B=20000&snr=10000&L=2
 ### Q
 What is the theoretical capacity of a channel in each of the following cases:
 a. Bandwidth: $20\text{ KHz}$, $\text{SNR}_{\text{dB}} = 40$
@@ -205,7 +119,7 @@ $$C = 200{,}000 \times \log_2(3.51189) = 200{,}000 \times 1.81225 \approx \boxed
 **c.** $B = 1{,}000{,}000\text{ Hz}$, $\text{SNR}_{\text{dB}} = 20 \implies \text{SNR} = 10^{20/10} = 100$:
 $$C = 1{,}000{,}000 \times \log_2(101) = 1{,}000{,}000 \times 6.65821 \approx \boxed{6.658\text{ Mbps (6,658,211 bps)}}$$
 
-## p-23e-q3a | End-sem 2023-24 | U3 | 4 | topics: t-line-coding | sim: linecode?code=nrzl&bits=01001110
+## p-23e-q3a | End-sem 2023-24 | U2 | 4 | topics: t-line-coding | sim: linecode?code=polar&bits=01001110
 ### Q
 Explain any 3 line coding scheme.
 ### A
@@ -213,7 +127,7 @@ Explain any 3 line coding scheme.
 2. **Manchester Encoding:** Transitions at the **middle** of every bit interval (`0` $\to +V$ to $-V$, `1` $\to -V$ to $+V$ in Forouzan). Eliminates DC component and provides built-in clock synchronization, at the cost of doubling minimum bandwidth ($B_{\min} = N$).
 3. **Bipolar AMI (Alternate Mark Inversion):** Uses three levels ($+V, 0, -V$). Binary `0` stays at $0\text{ V}$, while successive `1`s alternate between $+V$ and $-V$. Has zero DC component and provides basic error detection on polarity violations.
 
-## p-23e-q3b | End-sem 2023-24 | U2 | 4 | topics: t-signals | sim:
+## p-23e-q3b | End-sem 2023-24 | U2 | 4 | topics: t-modes | sim:
 ### Q
 List three different techniques in serial transmission and explain the difference.
 ### A
@@ -226,13 +140,7 @@ The three techniques in serial transmission are **Asynchronous**, **Synchronous*
 | Overhead | High (2+ extra bits per 8 bits) | Very low overhead | Optimized for constant delay |
 | Use case | Keyboards, low-speed terminals | High-speed network links | Real-time audio & video |
 
-## p-23e-q3c | End-sem 2023-24 | U3 | 4 | topics: t-modulation-mux | sim:
-### Q
-Explain ASK with neat diagram.
-### A
-Same as [p-23d-int-q4](#p-23d-int-q4) — see that answer for definition, waveform diagram, bandwidth formula, and noise characteristics.
-
-## p-23e-q4a | End-sem 2023-24 | U3 | 4 | topics: t-modulation-mux | sim:
+## p-23e-q4a | End-sem 2023-24 | U3 | 4 | topics: t-mux | sim:
 ### Q
 What is multiplexing? Explain frequency division multiplexing in detail.
 ### A
@@ -250,7 +158,7 @@ Ch2(f2)--[MUX]===(Guard bands sep f1,f2,f3)===[DEMUX]->Chs
 Ch3(f3)-/
 ```
 
-## p-23e-q4b | End-sem 2023-24 | U1 | 4 | topics: t-dc-basics | sim:
+## p-23e-q4b | End-sem 2023-24 | U3 | 4 | topics: t-topology | sim:
 ### Q
 What is meant by Network Topology? Draw and explain the structure of all Multipoint Topologies.
 ### A
@@ -268,32 +176,40 @@ Star: [PC1] -- [Hub] -- [PC2]
 - **Bus Topology:** One shared backbone cable; taps and drop lines connect stations; terminators absorb signals at both ends to prevent reflections.
 - **Star Topology:** All stations connect to a central hub; in a passive/broadcast hub network, frames are broadcast to all nodes (multipoint logical medium).
 
-## p-23e-q4c | End-sem 2023-24 | U3 | 4 | topics: t-pcm-dm | sim:
+## p-23e-q4c | End-sem 2023-24 | U3 | 4 | topics: t-pcm | sim:
 ### Q
 Explain Pulse Code Modulation in detail.
 ### A
-**Pulse Code Modulation (PCM)** converts an analog signal into a digital bit stream in three stages:
-1. **Sampling (PAM):** Measures the analog waveform every $T_s$ seconds at or above the Nyquist rate $f_s \ge 2 f_{\max}$ to avoid aliasing.
-2. **Quantization:** Divides the signal's amplitude range $(V_{\max} - V_{\min})$ into $L$ discrete levels of step size $\Delta = (V_{\max}-V_{\min})/L$, rounding each sample to the nearest level midpoint.
-3. **Encoding:** Converts each quantized level into an $n_b = \log_2 L$-bit binary word, producing total bit rate $R = f_s \cdot n_b$.
-
+**Pulse Code Modulation (PCM)** converts an analog signal into a digital bit stream.
 ```text
-Analog -> [Sampler fs>=2fm] -> [Quantizer L] -> [Encoder]
+Analog -> [LPF] -> [Sampler] -> [Quantizer] -> [Encoder] ~~ [Regenerative repeaters] ~~ [Decoder] -> [Reconstruction filter] -> Analog
 ```
+1. **Low-pass (anti-aliasing) filter:** removes frequencies above the highest wanted frequency $W$.
+2. **Sampler:** takes samples at $f_s \ge 2W$ (Nyquist rate) so the signal can be rebuilt.
+3. **Quantizer:** rounds each sample to the nearest of $L$ levels (introduces quantization noise).
+4. **Encoder:** converts each level into an $n = \log_2 L$-bit code; bit rate $= f_s \times n$.
+5. **Regenerative repeaters:** rebuild clean pulses along the channel.
+6. **Decoder:** converts codes back to quantized levels.
+7. **Reconstruction filter:** low-pass filter that smooths the pulses into the analog output.
+
+Example: 4 kHz voice → $f_s = 8000$/s, 8 bits/sample → 64 kbps.
 
 ## p-23e-q5a | End-sem 2023-24 | U4 | 4 | topics: t-switching | sim:
 ### Q
 What are the types of switching? Explain datagram packet switching in detail.
 ### A
-The three types of switching are: **(1) Circuit Switching**, **(2) Packet Switching** (Datagram & Virtual-Circuit), and **(3) Message Switching**.
+The three types of switching are **message switching**, **circuit switching** and **packet switching**.
+- **Message switching:** the whole message is stored at each intermediate node and then forwarded (store-and-forward); no dedicated path.
+- **Circuit switching:** a dedicated path is reserved before transmission for the whole session (telephone network).
+- **Packet switching:** the message is divided into packets.
 
-**Datagram Packet Switching:**
-- Operates at the Network Layer as a **connectionless** service (no prior call-setup or teardown phase).
-- Each message is divided into independent packets (**datagrams**) carrying the full source and destination addresses.
-- Every intermediate router examines each packet's destination address against its **routing table** and forwards it independently.
-- Because network conditions change dynamically, packets of the same message may take **different paths** and arrive **out of order** (reordered at the destination).
+**Datagram packet switching** is packet switching in which every packet is treated independently:
+- Each packet carries part of the message and the **destination address**.
+- Each switch/router forwards every packet on its own, so packets of the same message may take **different paths** and arrive **out of order**.
+- The destination **reassembles** the packets into the original message.
+- No dedicated path is set up, so links are shared efficiently; this is how the Internet works. *(Analogy: a book sent chapter by chapter by different couriers and reassembled at the destination.)*
 
-## p-23e-q5b | End-sem 2023-24 | U5 | 4 | topics: t-error-detection | sim: crc?data=1101011011&gen=10011
+## p-23e-q5b | End-sem 2023-24 | U4 | 4 | topics: t-error-detection | sim: crc?data=1101011011&gen=10011
 ### Q
 A bit stream `1101011011` is transmitted using the standard CRC method. The generator polynomial is $x^4+x+1$. What is the actual bit string transmitted?
 ### A
@@ -329,7 +245,7 @@ Remainder $= 1110$.
 **Step 3:** Replace the 4 appended zeros with remainder `1110`:
 $$\text{Transmitted bit string} = \boxed{11010110111110}$$
 
-## p-23e-q5c | End-sem 2023-24 | U5 | 4 | topics: t-error-detection | sim:
+## p-23e-q5c | End-sem 2023-24 | U4 | 4 | topics: t-error-detection | sim:
 ### Q
 Assuming even parity, find the parity bit for each of the following data units:
 a. `1001011`
@@ -343,7 +259,7 @@ Under **even parity**, the total number of `1`s (including the parity bit) must 
 - **c. `1000000`:** Contains one `1` (odd) $\implies$ parity bit $= \boxed{1}$
 - **d. `1110111`:** Contains six `1`s (already even) $\implies$ parity bit $= \boxed{0}$
 
-## p-23e-q6a | End-sem 2023-24 | U4 | 4 | topics: t-media | sim:
+## p-23e-q6a | End-sem 2023-24 | U5 | 4 | topics: t-media | sim:
 ### Q
 Explain Coaxial cable along with its performance and applications.
 ### A
@@ -352,7 +268,7 @@ Explain Coaxial cable along with its performance and applications.
 - **Performance:** Supports higher frequencies and data rates than twisted pair (hundreds of MHz) with stronger noise immunity, though attenuation increases steeply at very high frequencies, requiring repeaters for long runs.
 - **Applications:** Cable TV (CATV) distribution, broadband internet access, legacy 10BASE2/10BASE5 Ethernet, and RF/antenna feeds.
 
-## p-23e-q6b | End-sem 2023-24 | U4 | 4 | topics: t-media | sim:
+## p-23e-q6b | End-sem 2023-24 | U5 | 4 | topics: t-media | sim:
 ### Q
 Explain the different unguided media in detail.
 ### A
@@ -361,7 +277,7 @@ Explain the different unguided media in detail.
 2. **Microwaves ($1\text{ GHz} - 300\text{ GHz}$):** Unidirectional **line-of-sight** beams focused using parabolic dish or horn antennas; blocked by buildings/rain fade at high frequencies. Used in cellular backhaul, satellite links, and Wi-Fi.
 3. **Infrared ($300\text{ GHz} - 400\text{ THz}$):** Short-range line-of-sight communication; cannot penetrate solid walls (no interference across rooms). Used in remote controls and IrDA links.
 
-## p-23e-q6c | End-sem 2023-24 | U2 | 4 | topics: t-impairments-capacity | sim:
+## p-23e-q6c | End-sem 2023-24 | U1 | 4 | topics: t-impairments | sim:
 ### Q
 Write down three causes of impairment in transmission media.
 ### A
@@ -370,10 +286,12 @@ The three causes of transmission impairment are:
 2. **Distortion:** Alteration of a composite signal's shape because different frequency components propagate at slightly different speeds and arrive with shifted phase relationships.
 3. **Noise:** Unwanted random signals (thermal noise, induced noise from motors, crosstalk between adjacent wires, impulse spikes) that corrupt the transmitted signal.
 
-## p-25a-ct1-q1 | CT-1 Aug 2025 | U3 | 5 | topics: t-line-coding | sim: linecode?code=manchester&bits=01100110
+## p-25a-ct1-q1 | CT-1 Aug 2025 | U1 | 5 | topics: t-baseband | sim: linecode?code=manchester&bits=01100110
 ### Q
 Encode the bit sequence `"01100110"` using Manchester and Differential Manchester encoding.
 ### A
+> Your Module I notes use the opposite Manchester convention (**1 = high→low, 0 = low→high**). Either is accepted if you state the convention you use.
+
 Using Forouzan's convention:
 - **Manchester:** Mid-bit transition in every bit: **`0` = High-to-Low (`+V -> -V`)**, **`1` = Low-to-High (`-V -> +V`)**.
 - **Differential Manchester:** Always a mid-bit transition; **`0` = transition at bit start**, **`1` = no transition at bit start** (assume initial level starts at `+V` before bit 1).
@@ -387,7 +305,7 @@ Diff. Man.:     |- + |+ - |- + |+ - |- + |+ - |- + |+ - |
 - **Manchester levels (half-bits):** `(+,-), (-,+), (-,+), (+,-), (+,-), (-,+), (-,+), (+,-)`
 - **Diff. Manchester levels (half-bits, starting from `+V`):** `(-,+), (+,-), (-,+), (+,-), (-,+), (+,-), (-,+), (+,-)`
 
-## p-25a-ct1-q2 | CT-1 Aug 2025 | U3 | 5 | topics: t-pcm-dm,t-impairments-capacity | sim: capacity?B=4000&snr=198667&L=256
+## p-25a-ct1-q2 | CT-1 Aug 2025 | U3 | 5 | topics: t-pcm,t-capacity | sim:
 ### Q
 An analog voice signal has a frequency range of $400\text{ Hz}$ to $4{,}400\text{ Hz}$. To convert this analog signal into a digital signal, we sample it using the Nyquist rate and represent each sample with 8 bits.
 a) What is the data rate of the converted digital voice signal?
@@ -405,16 +323,7 @@ $$B \log_2(1 + \text{SNR}) = 70{,}400 \implies \log_2(1 + \text{SNR}) = \frac{70
 $$\text{SNR} = 2^{17.6} - 1 \approx \boxed{198{,}667 \;\;(\text{or } \approx 52.98\text{ dB})}$$
 *(Note: If low-pass channel bandwidth $B = f_{\max} = 4400\text{ Hz}$ is used, $\log_2(1+\text{SNR}) = 16 \implies \text{SNR} = 2^{16}-1 = 65{,}535 \approx 48.16\text{ dB}$.)*
 
-## p-25a-ct1-q3 | CT-1 Aug 2025 | U1 | 5 | topics: t-osi-tcpip | sim:
-### Q
-What is OSI model? Discuss the function of Network Layer and Transport Layer.
-### A
-The **OSI (Open Systems Interconnection) Model** is a 7-layer ISO standard architecture (Physical, Data Link, Network, Transport, Session, Presentation, Application) that standardizes communication between heterogeneous systems.
-
-- **Network Layer (Layer 3) Functions:** Responsible for **source-to-destination (host-to-host) delivery** across multiple networks via **logical (IP) addressing** and **routing** packets along optimal paths.
-- **Transport Layer (Layer 4) Functions:** Responsible for **process-to-process delivery** of complete messages via **port addressing**, **segmentation & reassembly**, connection control (TCP/UDP), and end-to-end flow/error control.
-
-## p-25o-ct2-q1 | CT-2 Oct 2025 | U5 | 5 | topics: t-error-detection | sim: hamming?data=1011
+## p-25o-ct2-q1 | CT-2 Oct 2025 | U4 | 5 | topics: t-error-correction | sim: hamming?data=1011
 ### Q
 A 7-bit sequence is transmitted using Hamming code. The receiver received the bit sequence `110011100101`. It was found that, there is a single bit error in the received sequence. Find the actual transmitted bit sequence.
 ### A
@@ -431,114 +340,70 @@ Flipping bit at **position 1** (`1 -> 0`) gives the corrected transmitted codewo
 $$\boxed{010011100101}$$
 *(Using right-to-left 1-based numbering `12..1` yields the same syndrome $0001_2 = 1$, flipping the rightmost bit to `110011100100`.)*
 
-## p-25o-ct2-q2 | CT-2 Oct 2025 | U5 | 5 | topics: t-flow-dlc | sim:
-### Q
-What is error control protocol? Discuss the Selective-Reject ARQ protocol in detail.
-### A
-An **error control protocol** detects and recovers from lost, damaged, or out-of-order frames at the Data Link Layer using sequence numbers, timers, ACKs/NAKs, and **Automatic Repeat Request (ARQ)** retransmissions.
-
-**Selective-Reject (Selective-Repeat) ARQ:**
-1. Both sender and receiver maintain sliding windows of size $W_s = W_r = 2^{m-1}$ (for $m$-bit sequence numbers).
-2. The sender transmits frames continuously within its window without waiting for individual ACKs.
-3. Unlike Go-Back-N, the receiver **accepts and buffers valid out-of-order frames** arriving after a lost/corrupted frame.
-4. When a frame arrives damaged or missing, the receiver sends a **NAK (SREJ)** identifying only that specific frame.
-5. The sender retransmits **only the damaged/lost frame** (or the frame whose timer expires); the receiver reorders buffered frames and delivers them sequentially to the Network Layer.
-
-## p-25o-ct2-q3 | CT-2 Oct 2025 | U1 | 5 | topics: t-osi-tcpip | sim:
-### Q
-Draw the TCP and UDP datagram format.
-### A
-**TCP Segment Header (20–60 bytes, connection-oriented):**
-```text
- 0                   15 16                 31
-+----------------------+----------------------+
-|   Source Port (16)   | Destination Port(16) |
-+----------------------+----------------------+
-|            Sequence Number (32)             |
-+---------------------------------------------+
-|         Acknowledgement Number (32)         |
-+------+-------+-------+----------------------+
-| HLEN | Resv  | Flags |   Window Size (16)   |
-+------+-------+-------+----------------------+
-|    Checksum (16)     |  Urgent Pointer (16) |
-+----------------------+----------------------+
-|        Options & Padding (0–40 bytes)       |
-+---------------------------------------------+
-```
-
-**UDP User Datagram Header (8 bytes, connectionless):**
-```text
- 0                   15 16                 31
-+----------------------+----------------------+
-|   Source Port (16)   | Destination Port(16) |
-+----------------------+----------------------+
-|   Total Length (16)  |    Checksum (16)     |
-+----------------------+----------------------+
-|                 Data Payload                |
-+---------------------------------------------+
-```
-
-## p-25e-q1 | End-sem 2025-26 | U2 | 1 | topics: t-signals | sim:
+## p-25e-q1 | End-sem 2025-26 | U1 | 1 | topics: t-signals | sim:
 ### Q
 Differentiate analog and digital signals.
 ### A
 An **analog signal** has continuously varying amplitude over time (infinite values), whereas a **digital signal** takes only a finite set of discrete amplitude levels.
 
-## p-25e-q2 | End-sem 2025-26 | U2 | 1 | topics: t-signals | sim:
+## p-25e-q2 | End-sem 2025-26 | U1 | 1 | topics: t-bandwidth-bitrate | sim:
 ### Q
 Define the term bit rate.
 ### A
 **Bit rate** is the number of bits transmitted per second over a communication channel, measured in **bits per second (bps)**.
 
-## p-25e-q3 | End-sem 2025-26 | U2 | 1 | topics: t-impairments-capacity | sim:
+## p-25e-q3 | End-sem 2025-26 | U1 | 1 | topics: t-impairments | sim:
 ### Q
 Write a short note on attenuation and distortion.
 ### A
 **Attenuation** is the loss of signal energy over distance due to medium resistance (compensated by amplifiers/repeaters). **Distortion** is the change in shape of a composite signal caused by different frequency components traveling at different propagation speeds.
 
-## p-25e-q4 | End-sem 2025-26 | U2 | 1 | topics: t-impairments-capacity | sim: capacity?B=3000&snr=0&L=2
+## p-25e-q4 | End-sem 2025-26 | U1 | 1 | topics: t-capacity | sim: capacity?B=3000&snr=0&L=2
 ### Q
 Define the Nyquist bit rate and state its corresponding formula.
 ### A
 The **Nyquist bit rate** is the theoretical maximum data rate for a **noiseless** channel of bandwidth $B$ (Hz) with $L$ signal levels: $C = 2 B \log_2 L\text{ bps}$.
 
-## p-25e-q5 | End-sem 2025-26 | U2 | 1 | topics: t-signals | sim:
+## p-25e-q5 | End-sem 2025-26 | U2 | 1 | topics: t-modes | sim:
 ### Q
 Differentiate between synchronous transmission and asynchronous transmission.
 ### A
 **Asynchronous transmission** sends 1 byte at a time framed by start/stop bits with variable idle gaps, whereas **synchronous transmission** sends continuous streams of multi-byte frames timed by a shared clock without start/stop bits per byte.
 
-## p-25e-q6 | End-sem 2025-26 | U3 | 1 | topics: t-line-coding | sim:
+## p-25e-q6 | End-sem 2025-26 | U2 | 1 | topics: t-line-coding | sim:
 ### Q
 Classify the various line coding schemes used in data communication.
 ### A
-Line coding schemes are classified into five categories: **Unipolar** (NRZ), **Polar** (NRZ-L, NRZ-I, RZ, Manchester, Differential Manchester), **Bipolar** (AMI, Pseudoternary), **Multilevel** (2B1Q, 8B6T, 4D-PAM5), and **Multitransition** (MLT-3).
+Line coding schemes are classified into three types, each with an NRZ and an RZ form:
+1. **Unipolar** (on-off keying) — Unipolar NRZ and Unipolar RZ: 1 = +V pulse, 0 = no pulse.
+2. **Polar** — Polar NRZ and Polar RZ: 1 = +V, 0 = −V.
+3. **Bipolar** (duo-binary, AMI) — Bipolar NRZ and Bipolar RZ: 0 = 0 V, successive 1s alternate +V and −V.
 
-## p-25e-q7 | End-sem 2025-26 | U3 | 1 | topics: t-modulation-mux | sim:
+## p-25e-q7 | End-sem 2025-26 | U3 | 1 | topics: t-mux | sim:
 ### Q
 List the advantages of time-division multiplexing (TDM) over frequency-division multiplexing (FDM).
 ### A
 TDM eliminates analog guard bands, uses simpler digital circuitry (no per-channel analog modulators/filters), offers lower crosstalk, and dynamically allocates slots efficiently in statistical TDM.
 
-## p-25e-q8 | End-sem 2025-26 | U5 | 1 | topics: t-error-detection | sim:
+## p-25e-q8 | End-sem 2025-26 | U4 | 1 | topics: t-error-detection | sim:
 ### Q
 State the purpose of cyclic redundancy check (CRC) in error detection.
 ### A
 **CRC** appends a modulo-2 polynomial division remainder to data frames so the receiver can reliably detect single-bit, double-bit, odd-numbered, and long **burst errors** with very high accuracy.
 
-## p-25e-q9 | End-sem 2025-26 | U3 | 1 | topics: t-line-coding | sim:
+## p-25e-q9 | End-sem 2025-26 | U2 | 1 | topics: t-line-coding | sim:
 ### Q
 Explain the differences between unipolar, polar, and bipolar encoding schemes.
 ### A
 **Unipolar** uses one polarity ($+V$ and $0$), **Polar** uses two opposite polarities ($+V$ and $-V$), and **Bipolar** uses three voltage levels ($+V, 0, -V$) with alternating polarity for `1`s to eliminate DC.
 
-## p-25e-q10 | End-sem 2025-26 | U1 | 1 | topics: t-dc-basics | sim:
+## p-25e-q10 | End-sem 2025-26 | U2 | 1 | topics: t-modes | sim:
 ### Q
 Describe the fundamental differences between simplex, half-duplex, and full-duplex modes of communication.
 ### A
 **Simplex** is strictly one-way; **Half-duplex** allows two-way traffic one direction at a time; **Full-duplex** allows simultaneous two-way transmission.
 
-## p-25e-q11a | End-sem 2025-26 | U2 | 10 | topics: t-impairments-capacity | sim: capacity?B=8000&snr=0&L=2
+## p-25e-q11a | End-sem 2025-26 | U1 | 10 | topics: t-capacity | sim: capacity?B=8000&snr=0&L=2
 ### Q
 Your Wi-Fi confidently boasts: "I have $8\text{ kHz}$ bandwidth and only two signal levels!" Using Nyquist's formula, find out its maximum bit rate.
 ### A
@@ -547,7 +412,7 @@ Your Wi-Fi confidently boasts: "I have $8\text{ kHz}$ bandwidth and only two sig
 By Nyquist's noiseless channel formula:
 $$C = 2 B \log_2 L = 2 \times 8000 \times \log_2(2) = 16{,}000 \times 1 = \boxed{16{,}000\text{ bps (16 kbps)}}$$
 
-## p-25e-q11b | End-sem 2025-26 | U2 | 10 | topics: t-impairments-capacity | sim: capacity?B=15000&snr=0&L=4
+## p-25e-q11b | End-sem 2025-26 | U1 | 10 | topics: t-capacity | sim: capacity?B=15000&snr=0&L=4
 ### Q
 A noiseless channel has bandwidth of $15\text{ kHz}$ and uses $4$ signal levels. Using Nyquist's theorem, calculate the maximum data rate. Is this speed enough to load cat memes from the early 2000s?
 ### A
@@ -558,7 +423,7 @@ $$C = 2 B \log_2 L = 2 \times 15{,}000 \times \log_2(4) = 30{,}000 \times 2 = \b
 
 **Verdict:** Yes—$60\text{ kbps}$ slightly exceeds a classic $56\text{ kbps}$ dial-up modem, so loading a small early-2000s compressed cat meme ($\sim 50\text{ KB}$) takes only about 7 seconds.
 
-## p-25e-q12a | End-sem 2025-26 | U2 | 10 | topics: t-impairments-capacity | sim: capacity?B=2000000&snr=50&L=2
+## p-25e-q12a | End-sem 2025-26 | U1 | 10 | topics: t-capacity | sim: capacity?B=2000000&snr=50&L=2
 ### Q
 A communication channel flexes that it has a bandwidth of $2\text{ MHz}$ and an SNR of $50$. Using Shannon's theorem, compute its maximum data capacity. Then decide whether this channel can stream Netflix in 4K glory or if you'll be stuck watching blurry videos that look like they were filmed with a potato.
 ### A
@@ -571,7 +436,7 @@ $$C = 2 \times 10^6 \times 5.672425 \approx \boxed{11.345\text{ Mbps (11,344,851
 
 **Verdict:** 4K streaming on Netflix requires around $15\text{–}25\text{ Mbps}$. At $\sim 11.34\text{ Mbps}$ maximum theoretical capacity, this channel **cannot reliably stream 4K**, though it easily handles smooth 1080p HD video (not potato quality!).
 
-## p-25e-q12b | End-sem 2025-26 | U3 | 10 | topics: t-line-coding | sim: linecode?code=manchester&bits=01001110
+## p-25e-q12b | End-sem 2025-26 | U1 | 10 | topics: t-baseband | sim: linecode?code=manchester2&bits=01001110
 ### Q
 Why is Manchester encoding like a Bollywood dance routine? Every bit has a transition—calculate the extra bandwidth needed for a $2\text{ Mbps}$ Manchester-encoded signal compared to NRZ.
 ### A
@@ -583,7 +448,7 @@ $$B_{\min,\text{Manchester}} = N = 2\text{ MHz}$$
 
 $$\text{Extra bandwidth required} = B_{\min,\text{Manchester}} - B_{\min,\text{NRZ}} = 2\text{ MHz} - 1\text{ MHz} = \boxed{1\text{ MHz (100\% increase)}}$$
 
-## p-25e-q13a | End-sem 2025-26 | U3 | 10 | topics: t-line-coding | sim: linecode?code=rz&bits=01001110
+## p-25e-q13a | End-sem 2025-26 | U2 | 10 | topics: t-line-coding | sim: linecode?code=rz&bits=01001110
 ### Q
 A $2\text{ Mbps}$ data stream is encoded using RZ (Return-to-Zero). Calculate the minimum bandwidth required. Then justify whether this bandwidth is more disciplined than a class that becomes silent only when the teacher enters.
 ### A
@@ -592,7 +457,7 @@ $$B_{\min,\text{RZ}} = N = \boxed{2\text{ MHz}}$$
 
 **Justification:** Yes—because the signal deterministically returns to `0 V` in the middle of **every single bit**, it enforces strict self-synchronization and zero baseline ambiguity at every bit interval rather than waiting for an external cue, at the price of doubling bandwidth compared to NRZ ($1\text{ MHz}$).
 
-## p-25e-q13b | End-sem 2025-26 | U2 | 10 | topics: t-signals,t-impairments-capacity | sim:
+## p-25e-q13b | End-sem 2025-26 | U1 | 10 | topics: t-signals | sim:
 ### Q
 (b) Explain the differences between time-domain representation and frequency-domain representation of a signal. [5]
 (c) Define attenuation, distortion, and noise. Discuss how each affects data transmission quality. [5]
@@ -610,7 +475,7 @@ $$B_{\min,\text{RZ}} = N = \boxed{2\text{ MHz}}$$
 2. **Distortion:** Varying propagation delays across frequency components of a composite signal. *Effect:* Pulse spreading / inter-symbol interference (ISI) causing bit errors.
 3. **Noise:** Unwanted random energy (thermal, induced, crosstalk, impulse). *Effect:* Directly corrupts voltage levels and flips received bits.
 
-## p-25e-q14a | End-sem 2025-26 | U5 | 10 | topics: t-error-detection | sim: crc?data=100100&gen=1101
+## p-25e-q14a | End-sem 2025-26 | U4 | 10 | topics: t-error-detection | sim: crc?data=100100&gen=1101
 ### Q
 A data frame of $1000$ bits uses CRC with a $4$-bit divisor. How many redundancy bits are added? Decide if this overhead feels like adding 5 extra assignments when you already can't finish the first one.
 ### A
@@ -621,7 +486,7 @@ For CRC with an $n$-bit divisor (representing a generator polynomial of degree $
 
 **Verdict:** Not at all like 5 extra assignments! Adding just 3 check bits ($< 0.3\%$ overhead) to a 1000-bit frame is tiny and buys strong burst-error detection.
 
-## p-25e-q14b | End-sem 2025-26 | U5 | 10 | topics: t-error-detection | sim: crc?data=1010011&gen=1101
+## p-25e-q14b | End-sem 2025-26 | U4 | 10 | topics: t-error-detection | sim: crc?data=1010011&gen=1101
 ### Q
 (a) A receiver obtains the codeword `1010011101`, which was encoded using CRC divisor `1101`. [5]
 (b) Perform CRC checking and determine whether the received frame contains an error. [5]
@@ -664,7 +529,7 @@ Let's trace every step left-to-right cleanly:
 
 Since the syndrome/remainder is **`010` $\ne$ `000`**, the received frame **$\boxed{\text{CONTAINS AN ERROR}}$** and must be rejected/retransmitted.
 
-## p-25e-q15a | End-sem 2025-26 | U4 | 10 | topics: t-media | sim:
+## p-25e-q15a | End-sem 2025-26 | U5 | 10 | topics: t-media | sim:
 ### Q
 (a) Differentiate between guided and unguided transmission media, giving suitable examples of each. [5]
 (b) Explain the key differences among Category 5, Category 6, and Category 7 cables with respect to structure, bandwidth, and applications. [5]
@@ -685,7 +550,7 @@ Since the syndrome/remainder is **`010` $\ne$ `000`**, the received frame **$\bo
 | Typical Speed | $100\text{ Mbps}$ (up to $1\text{ Gbps}$) | $1\text{ Gbps}$ ($10\text{ Gbps}$ up to $55\text{ m}$) | $10\text{ Gbps}$ (up to $100\text{ m}$) |
 | Applications | Legacy Fast Ethernet LANs | Modern office/campus Gigabit LANs | High-EMI data centers & backbones |
 
-## p-25e-q15b | End-sem 2025-26 | U5 | 10 | topics: t-error-detection | sim: hamming?data=1011
+## p-25e-q15b | End-sem 2025-26 | U4 | 10 | topics: t-error-correction | sim: hamming?data=1011
 ### Q
 (a) Use the standard Hamming (7,4) code with parity bits at positions 1, 2, 4 (positions counted from 1). [3]
 (b) Let the 4 data bits be $d_3\,d_2\,d_1\,d_0 = 1\,0\,1\,1$. Construct the 7-bit transmitted Hamming code (calculate parity bits for even parity). [3]
@@ -716,14 +581,20 @@ The syndrome identifies **position 3** as the erroneous bit. Flipping bit 3 (`0 
 # Frequency
 | Topic | Times asked | Papers |
 |---|---|---|
-| t-impairments-capacity | 10 | Internal Dec 2023 (Q1), End-sem 2023-24 (Q2c, Q6c), CT-1 Aug 2025 (Q2), End-sem 2025-26 (Q3, Q4, Q11a, Q11b, Q12a, Q13b) |
-| t-dc-basics | 9 | Internal Nov 2023 (Q1, Q2, Q4, Q5), End-sem 2023-24 (Q1a, Q1b, Q2a, Q4b), End-sem 2025-26 (Q10) |
-| t-error-detection | 8 | End-sem 2023-24 (Q1g, Q5b, Q5c), CT-2 Oct 2025 (Q1), End-sem 2025-26 (Q8, Q14a, Q14b, Q15b) |
-| t-line-coding | 8 | Internal Dec 2023 (Q3), End-sem 2023-24 (Q1d, Q3a), CT-1 Aug 2025 (Q1), End-sem 2025-26 (Q6, Q9, Q12b, Q13a) |
-| t-modulation-mux | 6 | Internal Dec 2023 (Q2, Q4), End-sem 2023-24 (Q1f, Q3c, Q4a), End-sem 2025-26 (Q7) |
-| t-osi-tcpip | 6 | Internal Nov 2023 (Q3, Q6), End-sem 2023-24 (Q1c, Q2b), CT-1 Aug 2025 (Q3), CT-2 Oct 2025 (Q3) |
-| t-signals | 6 | End-sem 2023-24 (Q1j, Q3b), End-sem 2025-26 (Q1, Q2, Q5, Q13b) |
-| t-media | 5 | End-sem 2023-24 (Q1e, Q1i, Q6a, Q6b), End-sem 2025-26 (Q15a) |
-| t-pcm-dm | 3 | End-sem 2023-24 (Q1h, Q4c), CT-1 Aug 2025 (Q2) |
-| t-flow-dlc | 1 | CT-2 Oct 2025 (Q2) |
-| t-switching | 1 | End-sem 2023-24 (Q5a) |
+| t-capacity | 7 | Internal Dec 2023 (Q1), End-sem 2023-24 (Q2C), CT-1 Aug 2025 (Q2), End-sem 2025-26 (Q4, Q11A, Q11B, Q12A) |
+| t-line-coding | 6 | Internal Dec 2023 (Q3), End-sem 2023-24 (Q1D, Q3A), End-sem 2025-26 (Q6, Q9, Q13A) |
+| t-error-detection | 6 | End-sem 2023-24 (Q1G, Q5B, Q5C), End-sem 2025-26 (Q8, Q14A, Q14B) |
+| t-media | 5 | End-sem 2023-24 (Q1E, Q1I, Q6A, Q6B), End-sem 2025-26 (Q15A) |
+| t-modes | 4 | End-sem 2023-24 (Q1B, Q3B), End-sem 2025-26 (Q5, Q10) |
+| t-mux | 3 | End-sem 2023-24 (Q1F, Q4A), End-sem 2025-26 (Q7) |
+| t-pcm | 3 | End-sem 2023-24 (Q1H, Q4C), CT-1 Aug 2025 (Q2) |
+| t-bandwidth-bitrate | 2 | End-sem 2023-24 (Q1J), End-sem 2025-26 (Q2) |
+| t-impairments | 2 | End-sem 2023-24 (Q6C), End-sem 2025-26 (Q3) |
+| t-baseband | 2 | CT-1 Aug 2025 (Q1), End-sem 2025-26 (Q12B) |
+| t-signals | 2 | End-sem 2025-26 (Q1, Q13B) |
+| t-dc-basics | 2 | End-sem 2023-24 (Q1A, Q2A) |
+| t-topology | 2 | Internal Nov 2023 (Q2), End-sem 2023-24 (Q4B) |
+| t-error-correction | 2 | CT-2 Oct 2025 (Q1), End-sem 2025-26 (Q15B) |
+| t-switching | 1 | End-sem 2023-24 (Q5A) |
+
+Topics never asked yet (from the modules): t-telephone, t-isdn, t-rj45-nic, t-cables.

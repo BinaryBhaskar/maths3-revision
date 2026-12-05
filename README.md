@@ -36,7 +36,7 @@ Each subject page has a unit → topic list on the left (a drawer on the phone) 
 | Tab | What it does |
 |---|---|
 | Learn | Notes for each topic in English, a Hinglish tip you can open, an exam-ready answer, and editable C++ programs you can run with your own input. Mark each topic 0–3 for readiness; the subject card on the home page fills up as you go |
-| Visualize | Step-by-step visualisers with narration and the table you'd write in the exam: sorting, searching, stacks, queues, linked lists, BST/AVL/heaps, tree traversals and graph algorithms (DSA); number systems, K-maps, Hamming code, flip-flops, counters, ADC/DAC (DE); Booth's multiplication, restoring/non-restoring division, IEEE 754, cache mapping and pipelining (COA); line coding, CRC and channel capacity (DC). **Try your own input** on any of them. Keys: ← → step, Space play/pause, Home/End |
+| Visualize | Step-by-step visualisers with narration and the table you'd write in the exam: sorting, searching, stacks, queues, linked lists, BST/AVL/heaps, tree traversals and graph algorithms (DSA); number systems, K-maps, Hamming code, flip-flops, counters, ADC/DAC (DE); Booth's multiplication, restoring/non-restoring division, IEEE 754, cache mapping and pipelining (COA); line coding, CRC, Hamming code and channel capacity (DC, matching the teacher's Modules I–V). **Try your own input** on any of them. Keys: ← → step, Space play/pause, Home/End |
 | PYQs | Every past-paper question with a full model answer, a "most asked topics" frequency map, and filters by unit, topic and text |
 | Revise | Flashcards (Space flips), a cheat sheet, a quiz and difference tables |
 
