@@ -235,7 +235,7 @@ async function render() {
     const C = await loadSubj(s.id)
     const tab = r.a === 'viz' ? 'viz' : r.a === 'pyq' ? 'pyq' : r.a === 'revise' ? 'revise' : 'learn'
     const t = C.byId[r.a]
-    document.title = `${t ? t.title : s.name} · ${s.name} · Sem 3`
+    document.title = t ? `${t.title} · ${s.name} · Sem 3` : `${s.name} · Sem 3`
     v.innerHTML = `<div class="subj">${sideHtml(s, C, r)}<div class="pane">
       <div class="pane-top"><button class="btn sm side-btn" type="button" data-act="side">☰ Topics</button>
         <nav class="stabs" aria-label="${esc(s.name)} sections">${[['learn', 'Learn', `#${s.id}`], ['viz', 'Visualize', `#${s.id}/viz`], ['pyq', 'PYQs', `#${s.id}/pyq`], ['revise', 'Revise', `#${s.id}/revise`]]
