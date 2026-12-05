@@ -376,3 +376,12 @@ ol.freq { list-style: none; padding: 0; margin: 0; display: grid; gap: 3px; }
 .dash-next { display: grid; gap: .2rem; } .dash-next > .row { padding: .55rem 0; border-top: 1px dashed var(--rule); gap: .6rem; } .dash-next > .row:first-child { border-top: 0; }
 @media (max-width: 900px) { .dash-hero, .dash-2 { grid-template-columns: 1fr; } }
 .dash-exam .btn.primary { white-space: normal; text-align: left; }
+
+/* topic sub-tabs */
+.t-tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; border-bottom: 2px solid var(--rule); margin: 1rem 0 1.2rem; }
+.t-tabs a { flex: none; padding: .55rem .9rem; font-family: var(--display); font-weight: 700; font-size: .92rem; color: var(--muted); text-decoration: none; border-bottom: 3px solid transparent; margin-bottom: -2px; }
+.t-tabs a:hover { color: var(--ink); }
+.t-tabs a[aria-current] { color: var(--accent); border-bottom-color: var(--accent); }
+.t-tabs a span { font-family: var(--mono); font-size: .72rem; font-weight: 500; background: var(--accent-soft); color: var(--accent); border-radius: 9px; padding: 1px 6px; margin-left: 2px; }
+.t-pyq .ck-list { padding: 0; }
+.ov-more { margin: .3rem 0 1rem; }

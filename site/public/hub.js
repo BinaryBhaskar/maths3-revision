@@ -236,21 +236,20 @@ async function render() {
   if (!s) { document.title = 'Sem 3 Sprint'; await renderHome(v) }
   else {
     const C = await loadSubj(s.id)
-    const tab = !r.a ? 'dash' : ['viz', 'code', 'pyq', 'map', 'check', 'revise'].includes(r.a) ? r.a : 'learn'
-    const hasCode = C.topics.some((x) => x.code.length)
+    const tab = !r.a || r.a === 'map' ? 'dash' : ['viz', 'code', 'pyq', 'map', 'check', 'revise'].includes(r.a) ? r.a : 'learn'
     const t = C.byId[r.a]
     document.title = t ? `${t.title} · ${s.name} · Sem 3` : `${s.name} · Sem 3`
     v.innerHTML = `<div class="subj">${sideHtml(s, C, r)}<div class="pane">
       <div class="pane-top"><button class="btn sm side-btn" type="button" data-act="side">☰ Topics</button>
-        <nav class="stabs" aria-label="${esc(s.name)} sections">${[['dash', 'Dashboard', `#${s.id}`], ['learn', 'Learn', `#${s.id}/learn`], ['viz', 'Visualize', `#${s.id}/viz`], ...(hasCode ? [['code', 'Code', `#${s.id}/code`]] : []), ['pyq', 'PYQs', `#${s.id}/pyq`], ['map', 'Marks map', `#${s.id}/map`], ['check', 'Checklist', `#${s.id}/check`], ['revise', 'Revise', `#${s.id}/revise`]]
+        <nav class="stabs" aria-label="${esc(s.name)} sections">${[['dash', 'Dashboard', `#${s.id}`], ['learn', 'Topics', `#${s.id}/learn`], ['check', 'Checklist', `#${s.id}/check`], ['pyq', 'PYQs', `#${s.id}/pyq`], ['revise', 'Revise', `#${s.id}/revise`], ...(r.a === 'viz' ? [['viz', 'Visualize', `#${s.id}/viz`]] : []), ...(r.a === 'code' ? [['code', 'All code', `#${s.id}/code`]] : [])]
           .map(([k, l, h]) => `<a href="${h}" ${k === tab ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav></div>
-      <div class="pane-body">${tab === 'viz' ? vizHtml(s, C, r) : tab === 'code' ? codeTabHtml(s, C, r) : tab === 'map' ? mapHtml(s, C) : tab === 'check' ? checkHtml(s, C) : tab === 'pyq' ? pyqHtml(s, C, r) : tab === 'revise' ? reviseHtml(s, C, r) : tab === 'dash' ? dashHtml(s, C) : t ? topicHtml(s, C, t) : overviewHtml(s, C)}</div>
+      <div class="pane-body">${tab === 'viz' ? vizHtml(s, C, r) : tab === 'code' ? codeTabHtml(s, C, r) : tab === 'map' ? mapHtml(s, C) : tab === 'check' ? checkHtml(s, C) : tab === 'pyq' ? pyqHtml(s, C, r) : tab === 'revise' ? reviseHtml(s, C, r) : tab === 'dash' ? dashHtml(s, C) : t ? topicHtml(s, C, t, r.b) : overviewHtml(s, C)}</div>
     </div></div><div class="side-bg" data-act="side-close"></div>`
     mountSims(v); mountEditors(v)
     if (tab === 'pyq') applyPyqFilter()
   }
   if (path !== lastPath) {
-    const target = r.a === 'pyq' && r.b ? document.getElementById('q-' + r.b) : r.a === 'code' && r.b ? document.getElementById('code-' + r.b) : null
+    const target = r.a === 'pyq' && r.b ? document.getElementById('q-' + r.b) : r.a === 'code' && r.b ? document.getElementById('code-' + r.b) : r.a === 'map' ? document.getElementById('lines') : null
     if (target) { target.scrollIntoView({ block: 'start' }); const d = $('details', target); if (d) d.open = true } else scrollTo(0, 0)
     $('.side a[aria-current]')?.scrollIntoView({ block: 'nearest' })
   }
@@ -332,32 +331,37 @@ function overviewHtml(s, C) {
       <h1>${esc(s.full)}</h1>
       <div class="row spread small"><span>${C.topics.length} topics in ${C.units.length} units</span><span>Ready <b data-ready="${s.id}">${Math.round(ready(s.id, C) * 100)}%</b></span></div>${segbar(s.id, C)}</header>
     ${C.intro ? `<div class="md small muted">${mdc(C.intro)}</div>` : ''}
+    <div class="row ov-more">${s.sims.some((x) => SIMS[x]) || C.topics.some((t) => t.sims.length) ? `<a class="btn sm" href="#${s.id}/viz">All visualisers</a>` : ''}${C.topics.some((t) => t.code.length) ? `<a class="btn sm" href="#${s.id}/code">All ${C.topics.reduce((a, t) => a + t.code.length, 0)} programs</a>` : ''}</div>
     ${top.length ? `<section class="card flat"><h3>Asked most in past papers</h3><ol class="most">${top.map(([id, qs]) => `<li><a href="#${s.id}/${id}">${esc(C.byId[id]?.title || id)}</a> <span class="chip">${qs.length}×</span></li>`).join('')}</ol></section>` : ''}
     <div class="units">${C.units.map((u) => `<section class="card flat unit"><div class="eyebrow">Unit ${u.n}</div><h3>${esc(u.title)}</h3>
       <ul>${u.topics.map((t) => `<li><a href="#${s.id}/${t.id}"><i class="dot l${lv(s.id, t.id)}" data-dot="${s.id}/${t.id}" title="${esc(t.title)}: ${LV_LONG[lv(s.id, t.id)]}"></i>${esc(t.title)}</a>
-        ${t.sims.length ? '<span class="chip" title="Has a step-by-step visualiser">▶ sim</span>' : ''}${C.asked[t.id] ? `<span class="chip">${C.asked[t.id].length}× asked</span>` : ''}</li>`).join('')}</ul></section>`).join('')}</div>`
+        ${t.sims.length ? '<span class="chip" title="Has a step-by-step visualiser">▶ sim</span>' : ''}${t.code.length ? `<span class="chip" title="Runnable programs">${t.code.length} code</span>` : ''}${C.asked[t.id] ? `<span class="chip">${C.asked[t.id].length}× asked</span>` : ''}</li>`).join('')}</ul></section>`).join('')}</div>`
 }
 const playing = new Set()
 const ytEmbed = (id, autoplay) => `<iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0${autoplay ? '&autoplay=1' : ''}" title="YouTube video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`
 const ytCard = (v) => `<figure class="yt-card"><div class="yt-frame">${playing.has(v.id) ? ytEmbed(v.id, false)
   : `<button type="button" data-act="yt" data-id="${esc(v.id)}" style="background-image:url(https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg)" aria-label="Play video: ${esc(v.title)}"></button>`}</div>
   <figcaption><span>${esc(v.title)}${v.ch ? ` <span class="muted">· ${esc(v.ch)}</span>` : ''}</span><a href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener">YouTube ↗</a></figcaption></figure>`
-function topicHtml(s, C, t) {
+function topicHtml(s, C, t, sub) {
   const i = C.topics.indexOf(t), prev = C.topics[i - 1], next = C.topics[i + 1]
   const asked = C.asked[t.id] || []
+  const subs = [['', 'Learn', 1], ['viz', 'Visualize', t.sims.length], ['code', 'Code', t.code.length], ['watch', 'Watch', t.videos.length], ['pyq', 'Past questions', asked.length]].filter((x) => x[2])
+  const cur = subs.some(([k]) => k === sub) ? sub : ''
+  const body = cur === 'viz' ? `<section class="t-sims">${t.sims.length > 1 ? `<div class="row sim-pick" role="tablist">${t.sims.map((r, k) => `<button class="btn sm" type="button" role="tab" data-act="sim-pick" data-k="${k}" aria-selected="${!k}">${esc(simLabel(r))}</button>`).join('')}</div>` : ''}
+      <div class="sim-slot" data-refs="${esc(JSON.stringify(t.sims.map(refStr)))}">${simHtml(t.sims[0])}</div></section>`
+    : cur === 'code' ? `<section class="t-code"><p class="muted small">${t.code.length} program${t.code.length > 1 ? 's' : ''} you can edit and run.</p>${t.code.map((c, k) => codeHtml(`${s.id}/${t.id}/${k}`, c)).join('')}</section>`
+    : cur === 'watch' ? `<section class="t-videos"><div class="yt-grid">${t.videos.map(ytCard).join('')}</div></section>`
+    : cur === 'pyq' ? `<section class="t-pyq"><p class="muted small">Asked ${asked.length}× in past papers. Open one for its model answer.</p><ul class="ck-list">${asked.map((q) => `<li class="${done(s.id, 'q:' + q.id) ? 'done' : ''}"><label><input type="checkbox" data-act="tick" data-k="q:${esc(q.id)}" data-t="${t.id}" ${done(s.id, 'q:' + q.id) ? 'checked' : ''}><span><code>${esc(q.paper)}${q.marks ? ` · ${esc(q.marks)}m` : ''}</code> ${esc(plain(q.Q).slice(0, 220))}${plain(q.Q).length > 220 ? '…' : ''}</span></label><a class="btn sm" href="#${s.id}/pyq/${esc(q.id)}">Answer</a></li>`).join('')}</ul></section>`
+    : `<div class="md notes-body">${mdc(t.body)}</div>
+    ${t.exam.trim() ? `<section class="exam-ans"><h2>Exam answer</h2><div class="callout exam md">${mdc(t.exam)}</div></section>` : ''}
+    ${t.hinglish.trim() ? `<details class="hinglish"><summary>Hinglish tip</summary><div class="md">${mdc(t.hinglish)}</div></details>` : ''}`
   return `<article class="topic">
-    <header class="t-h"><div class="eyebrow">Unit ${t.unit.n} · ${esc(t.unit.title)}</div><h1>${esc(t.title)}</h1>
+    <header class="t-h"><div class="eyebrow"><a href="#${s.id}/learn">Topics</a> · Unit ${t.unit.n} · ${esc(t.unit.title)}</div><h1>${esc(t.title)}</h1>
       <div class="row t-lv"><span class="small muted">How well do you know it?</span>
         <div class="seg lv" role="group" aria-label="How well you know this topic" data-lvseg="${s.id}/${t.id}">${LV.map((l, k) => `<button type="button" data-act="lv" data-l="${k}" aria-pressed="${lv(s.id, t.id) === k}" title="${LV_LONG[k]}">${l}</button>`).join('')}</div>
         <button class="btn sm ghost" type="button" data-act="ask-topic">Ask AI about this</button></div></header>
-    <div class="md notes-body">${mdc(t.body)}</div>
-    ${t.sims.length ? `<section class="t-sims"><h2>Visualize it</h2>${t.sims.length > 1 ? `<div class="row sim-pick" role="tablist">${t.sims.map((r, k) => `<button class="btn sm" type="button" role="tab" data-act="sim-pick" data-k="${k}" aria-selected="${!k}">${esc(simLabel(r))}</button>`).join('')}</div>` : ''}
-      <div class="sim-slot" data-refs="${esc(JSON.stringify(t.sims.map(refStr)))}">${simHtml(t.sims[0])}</div></section>` : ''}
-    ${t.exam.trim() ? `<section class="exam-ans"><h2>Exam answer</h2><div class="callout exam md">${mdc(t.exam)}</div></section>` : ''}
-    ${t.hinglish.trim() ? `<details class="hinglish"><summary>Hinglish tip</summary><div class="md">${mdc(t.hinglish)}</div></details>` : ''}
-    ${t.code.length ? `<section class="t-code"><h2>Programs</h2><a class="card flat code-link" href="#${s.id}/code/${t.id}"><span>${t.code.map((c) => esc(c.title)).join(' · ')}</span><b>${t.code.length} runnable program${t.code.length > 1 ? 's' : ''} in the Code tab →</b></a></section>` : ''}
-    ${t.videos.length ? `<section class="t-videos"><h2>Watch</h2><div class="yt-grid">${t.videos.map(ytCard).join('')}</div></section>` : ''}
-    ${asked.length ? `<section class="t-pyq"><h2>Asked in past papers</h2><ul>${asked.map((q) => `<li><a href="#${s.id}/pyq/${q.id}">${esc(q.paper)}${q.marks ? ` · ${esc(q.marks)} marks` : ''}</a> — ${esc(plain(q.Q).slice(0, 140))}${plain(q.Q).length > 140 ? '…' : ''}</li>`).join('')}</ul></section>` : ''}
+    ${subs.length > 1 ? `<nav class="t-tabs" aria-label="This topic">${subs.map(([k, l, n]) => `<a href="#${s.id}/${t.id}${k ? '/' + k : ''}" ${k === cur ? 'aria-current="page"' : ''}>${l}${k && k !== 'viz' ? ` <span>${n}</span>` : ''}</a>`).join('')}</nav>` : ''}
+    ${body}
     <nav class="t-nav">${prev ? `<a class="btn" href="#${s.id}/${prev.id}">← ${esc(prev.title)}</a>` : '<span></span>'}${next ? `<a class="btn" href="#${s.id}/${next.id}">${esc(next.title)} →</a>` : `<a class="btn" href="#${s.id}/pyq">Past papers →</a>`}</nav>
   </article>`
 }
@@ -386,23 +390,27 @@ function weights(C) {
 const done = (sid, k) => !!S.hub?.done?.[sid]?.[k]
 function setDone(sid, k, v) { S.hub ??= {}; S.hub.done ??= {}; S.hub.done[sid] ??= {}; if (v) S.hub.done[sid][k] = 1; else delete S.hub.done[sid][k]; save() }
 const f1 = (x) => (Math.round(x * 10) / 10).toFixed(1)
-function mapHtml(s, C) {
-  if (!C.topics.length) return `<h1>Marks map</h1><p class="callout">Notes for ${esc(s.name)} are being written.</p>`
-  const { w, papers } = weights(C)
-  const tot = Object.values(w).reduce((a, b) => a + b, 0), got = C.topics.reduce((a, t) => a + (w[t.id] || 0) * LV_F[lv(s.id, t.id)], 0)
-  const next = C.topics.map((t) => ({ t, gain: (w[t.id] || 0) * (1 - LV_F[lv(s.id, t.id)]) })).filter((x) => x.gain > 0.05).sort((a, b) => b.gain - a.gain).slice(0, 6)
+function linesHtml(s, C, w) {
   const short = (x) => { x = x.replace(/`/g, ''); if (x.length <= 26) return x; x = x.replace(/\s*[(:&,].*$/, ''); return x.length <= 26 ? x : x.slice(0, 26).replace(/\s+\S*$/, '') + '…' }
-  return `<div class="row spread"><h1>Marks map</h1><span class="legend small muted">${LV_LONG.map((l, i) => `<span><i class="sw l${i}"></i>${l}</span>`).join(' ')}</span></div>
-    <section class="card flat mm-sum"><div><div class="eyebrow">Marks you've covered</div><b class="mm-big">${f1(got)}</b><span class="muted"> of ~${f1(tot)} marks of questions a paper usually has on these topics (you choose which to answer)</span></div>
-      <div class="mm-bar" role="img" aria-label="${Math.round(tot ? got / tot * 100 : 0)}% covered"><i style="width:${tot ? got / tot * 100 : 0}%"></i></div>
-      <p class="small muted">From ${papers} past ${/end/i.test(C.pyqs?.list.find((q) => /end/i.test(q.paper))?.paper || '') ? 'end-sem ' : ''}paper${papers > 1 ? 's' : ''}: each question's marks are split between the topics it tests, then averaged per paper. A topic counts fully at “${LV_LONG[3]}”, 70% at “${LV_LONG[2]}” and 35% at “${LV_LONG[1]}”. Click a station to change how well you know it.</p></section>
-    ${next.length ? `<section class="card flat"><h3>Do next: most marks still open</h3><ol class="mm-next">${next.map(({ t, gain }) => `<li><a href="#${s.id}/${t.id}">${esc(t.title)}</a> <span class="chip">+${f1(gain)} marks</span> <span class="small muted">${(C.asked[t.id] || []).length}× asked · now “${LV_LONG[lv(s.id, t.id)]}”</span></li>`).join('')}</ol></section>` : ''}
-    <section class="card flat mm-lines"><h3>Topic lines</h3>${C.units.map((u) => {
+  return `<section class="card flat mm-lines"><div class="row spread"><h3>Topic lines</h3><span class="legend small muted">${LV_LONG.map((l, i) => `<span><i class="sw l${i}"></i>${l}</span>`).join(' ')}</span></div><p class="small muted">Each station is a topic; the number under it is the marks it carries per paper. Click a station to change how well you know it.</p>${C.units.map((u) => {
       const uw = u.topics.reduce((a, t) => a + (w[t.id] || 0), 0), ug = u.topics.reduce((a, t) => a + (w[t.id] || 0) * LV_F[lv(s.id, t.id)], 0)
       return `<div class="mm-line"><div class="mm-u"><b>Unit ${u.n}</b><span class="small muted">${esc(u.title)}</span></div>
         <ol class="mm-st">${u.topics.map((t) => { const l = lv(s.id, t.id); return `<li><button type="button" class="st l${l}" data-act="lv-cycle" data-t="${t.id}" title="${esc(t.title)}: ${LV_LONG[l]} (click to change)" aria-label="${esc(t.title)}: ${LV_LONG[l]}">${l === 3 ? '✓' : ''}</button><a href="#${s.id}/${t.id}">${esc(short(t.title))}</a><small>${f1(w[t.id] || 0)}</small></li>` }).join('')}</ol>
         <span class="mm-uw small">${f1(ug)} / ${f1(uw)}</span></div>`
     }).join('')}</section>`
+}
+function mapHtml(s, C) {
+  if (!C.topics.length) return `<h1>Marks map</h1><p class="callout">Notes for ${esc(s.name)} are being written.</p>`
+  const { w, papers, tot, got, exp } = expected(s, C)
+  const next = C.topics.map((t) => ({ t, gain: (w[t.id] || 0) * (1 - LV_F[lv(s.id, t.id)]) })).filter((x) => x.gain > 0.05).sort((a, b) => b.gain - a.gain).slice(0, 6)
+  const short = (x) => { x = x.replace(/`/g, ''); if (x.length <= 26) return x; x = x.replace(/\s*[(:&,].*$/, ''); return x.length <= 26 ? x : x.slice(0, 26).replace(/\s+\S*$/, '') + '…' }
+  return `<div class="row spread"><h1>Marks map</h1><span class="legend small muted">${LV_LONG.map((l, i) => `<span><i class="sw l${i}"></i>${l}</span>`).join(' ')}</span></div>
+    <section class="card flat mm-sum"><div><div class="eyebrow">Expected end-sem marks</div><b class="mm-big">${Math.round(exp)}</b><span class="muted"> / ${PAPER} · pass 24</span></div>
+      <div class="mm-bar" role="img" aria-label="${Math.round(exp / PAPER * 100)}% of the paper"><i style="width:${exp / PAPER * 100}%"></i></div>
+      <p class="small">You can answer about <b>${f1(got)}</b> of the ~${f1(tot)} marks of questions a paper sets on these topics; with the choice of questions, that counts up to ${PAPER}.</p>
+      <p class="small muted">From ${papers} past ${/end/i.test(C.pyqs?.list.find((q) => /end/i.test(q.paper))?.paper || '') ? 'end-sem ' : ''}paper${papers > 1 ? 's' : ''}: each question's marks are split between the topics it tests, then averaged per paper. A topic counts fully at “${LV_LONG[3]}”, 70% at “${LV_LONG[2]}” and 35% at “${LV_LONG[1]}”. Station numbers are the marks a topic carries per paper. Click a station to change how well you know it.</p></section>
+    ${next.length ? `<section class="card flat"><h3>Do next: most marks still open</h3><ol class="mm-next">${next.map(({ t, gain }) => `<li><a href="#${s.id}/${t.id}">${esc(t.title)}</a> <span class="chip">+${f1(gain)} marks</span> <span class="small muted">${(C.asked[t.id] || []).length}× asked · now “${LV_LONG[lv(s.id, t.id)]}”</span></li>`).join('')}</ol></section>` : ''}
+    ${linesHtml(s, C, w)}`
 }
 const PAPER = 60   // end-sem papers are out of 60, with a choice of questions
 function expected(s, C) {
@@ -430,7 +438,7 @@ function dashHtml(s, C) {
       <div class="row"><a class="btn primary" href="#${s.id}/${resume}">Continue: ${esc(C.byId[resume].title.replace(/`/g, ''))} →</a><a class="btn" href="#${s.id}/revise">Quick revise</a></div>
     </section>
     <section class="card flat dash-marks">
-      <div class="eyebrow">Expected marks (from your readiness)</div>
+      <div class="eyebrow">Expected end-sem marks (from your readiness)</div>
       <div class="gauge">
         <svg viewBox="0 0 220 128" role="img" aria-label="Expected ${f1(exp)} of ${PAPER}">
           <path d="M20 112 A90 90 0 0 1 200 112" fill="none" stroke="var(--rule)" stroke-width="18" stroke-linecap="round"/>
@@ -440,7 +448,7 @@ function dashHtml(s, C) {
         </svg>
         <div class="small stack-s">
           <div>Questions you could answer: <b>${f1(got)}</b> of ~${f1(tot)} marks a paper asks on these topics</div>
-          <div class="muted">A rough guess: with the choice of questions you answer what you know, up to ${PAPER}. Change a topic's level on its page, in the <a href="#${s.id}/check">Checklist</a> or on the <a href="#${s.id}/map">Marks map</a>.</div>
+          <div class="muted">A rough guess: with the choice of questions you answer what you know, up to ${PAPER}. Change a topic's level on its page, in the <a href="#${s.id}/check">Checklist</a> or on the topic lines below.</div>
         </div>
       </div>
       <div class="ubars">${C.units.map((u) => {
@@ -453,7 +461,7 @@ function dashHtml(s, C) {
   <div class="dash-2">
     <section class="card flat"><h3>Do next: most marks still open</h3>
       ${next.length ? `<div class="dash-next">${next.map(({ t, gain }) => `<div class="row spread"><div><a href="#${s.id}/${t.id}"><b>${esc(t.title.replace(/`/g, ''))}</b></a><div class="small muted">+${f1(gain)} marks · ${(C.asked[t.id] || []).length}× asked · now “${LV_LONG[lv(s.id, t.id)]}”</div></div>
-        <div class="row"><a class="btn sm" href="#${s.id}/${t.id}">Notes</a>${t.code.length ? `<a class="btn sm" href="#${s.id}/code/${t.id}">Code</a>` : ''}</div></div>`).join('')}</div>` : '<p>Every topic is exam-ready. Do a past paper under time.</p>'}
+        <div class="row"><a class="btn sm" href="#${s.id}/${t.id}">Notes</a>${t.code.length ? `<a class="btn sm" href="#${s.id}/${t.id}/code">Code</a>` : ''}</div></div>`).join('')}</div>` : '<p>Every topic is exam-ready. Do a past paper under time.</p>'}
     </section>
     <section class="card flat"><h3>Practice</h3>
       <div class="ubars">
@@ -463,7 +471,8 @@ function dashHtml(s, C) {
       <p class="small muted">Tick past questions and programs as you do them.</p>
       <div class="row"><a class="btn sm" href="#${s.id}/check">Checklist</a><a class="btn sm" href="#${s.id}/pyq">Past papers</a>${pk.length ? `<a class="btn sm" href="#${s.id}/code">Code</a>` : ''}<a class="btn sm" href="#${s.id}/learn">All topics</a></div>
     </section>
-  </div>`
+  </div>
+  <section class="card flat mm-lines" id="lines">${linesHtml(s, C, w).replace(/^<section[^>]*>|<\/section>$/g, '')}</section>`
 }
 function checkHtml(s, C) {
   if (!C.topics.length) return `<h1>Checklist</h1><p class="callout">Notes for ${esc(s.name)} are being written.</p>`
@@ -476,7 +485,7 @@ function checkHtml(s, C) {
         <div class="seg lv" role="group" aria-label="How well you know this topic" data-lvseg="${s.id}/${t.id}">${LV.map((l, k) => `<button type="button" data-act="lv" data-l="${k}" aria-pressed="${lv(s.id, t.id) === k}" title="${LV_LONG[k]}">${l}</button>`).join('')}</div>
         <p class="small muted">${qs.length ? `${qd}/${qs.length} past questions` : 'Not asked in the past papers yet'}${t.code.length ? ` · ${pd}/${t.code.length} programs` : ''}</p>
         ${qs.length || t.code.length ? `<ul class="ck-list">${qs.map((q) => `<li class="${done(s.id, 'q:' + q.id) ? 'done' : ''}"><label><input type="checkbox" data-act="tick" data-k="q:${esc(q.id)}" data-t="${t.id}" ${done(s.id, 'q:' + q.id) ? 'checked' : ''}><span><code>${esc(q.paper.replace(/^End-sem\s*/i, ''))}${q.marks ? ` · ${esc(q.marks)}m` : ''}</code> ${esc(plain(q.Q).slice(0, 110))}${plain(q.Q).length > 110 ? '…' : ''}</span></label><a class="btn sm" href="#${s.id}/pyq/${esc(q.id)}">Answer</a></li>`).join('')}
-          ${t.code.map((c, k) => `<li class="${done(s.id, `p:${t.id}/${k}`) ? 'done' : ''}"><label><input type="checkbox" data-act="tick" data-k="p:${t.id}/${k}" ${done(s.id, `p:${t.id}/${k}`) ? 'checked' : ''}><span><code>program</code> ${esc(c.title)}</span></label><a class="btn sm" href="#${s.id}/code/${t.id}">Code</a></li>`).join('')}</ul>` : ''}
+          ${t.code.map((c, k) => `<li class="${done(s.id, `p:${t.id}/${k}`) ? 'done' : ''}"><label><input type="checkbox" data-act="tick" data-k="p:${t.id}/${k}" ${done(s.id, `p:${t.id}/${k}`) ? 'checked' : ''}><span><code>program</code> ${esc(c.title)}</span></label><a class="btn sm" href="#${s.id}/${t.id}/code">Code</a></li>`).join('')}</ul>` : ''}
       </article>`
     }).join('')}</div>`).join('')}`
 }
