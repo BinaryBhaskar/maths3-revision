@@ -332,8 +332,8 @@ What is stack? What is underflow and overflow condition in stack? Write an algor
 A **Stack** is a linear data structure in which all insertions (`PUSH`) and deletions (`POP`) take place at one end only, called the `TOP`. It follows the **LIFO (Last-In, First-Out)** principle.
 
 **2. Overflow & Underflow Conditions (Array `STACK[0..MAX-1]`, initially `TOP = -1`):**
-- **Overflow:** Occurs when trying to `PUSH` an element onto a full stack: **`TOP == MAX - 1`** (or `TOP == MAX` in 1-based indexing).
-- **Underflow:** Occurs when trying to `POP` an element from an empty stack: **`TOP == -1`** (or `TOP == 0` in 1-based indexing).
+- **Overflow:** Occurs when trying to `PUSH` an element onto a full stack: **`TOP == MAX - 1`**.
+- **Underflow:** Occurs when trying to `POP` an element from an empty stack: **`TOP == -1`**.
 
 **3. Algorithms (0-based Array `STACK[0..MAX-1]`):**
 

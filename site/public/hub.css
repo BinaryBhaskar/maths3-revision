@@ -417,3 +417,4 @@ ol.freq { list-style: none; padding: 0; margin: 0; display: grid; gap: 3px; }
 .t-tabs a span { font-family: var(--mono); font-size: .72rem; font-weight: 500; background: var(--accent-soft); color: var(--accent); border-radius: 9px; padding: 1px 6px; margin-left: 2px; }
 .t-pyq .ck-list { padding: 0; }
 .ov-more { margin: .3rem 0 1rem; }
+.ck-list li.rep code { color: var(--accent); font-weight: 600; }

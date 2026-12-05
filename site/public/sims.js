@@ -522,9 +522,37 @@ function parseGraph(p) {
   for (const v of vs) adj[v].sort((x, y) => ord(val(x.to), val(y.to)))
   const key = vs.join(','), pre = PRESET[key]
   const pos = {}
-  vs.forEach((v, i) => { pos[v] = pre ? pre[v] : [200 + 150 * Math.cos((2 * Math.PI * i) / vs.length - Math.PI / 2), 145 + 115 * Math.sin((2 * Math.PI * i) / vs.length - Math.PI / 2)] })
+  if (pre) vs.forEach((v) => { pos[v] = pre[v] })
+  else Object.assign(pos, treeLayout(vs, E, p.start && adj[p.start] ? p.start : vs[0]))
   return { vs, E, adj, directed, pos, weighted: E.some((e) => e.weighted) }
 }
+// Layered ("tree-like") layout: levels by BFS from the start vertex (edges taken both ways), then
+// each level is ordered by the average position of its neighbours a few times to remove crossings.
+function treeLayout(vs, E, start) {
+  const nb = Object.fromEntries(vs.map((v) => [v, new Set()]))
+  for (const e of E) if (e.a !== e.b) { nb[e.a].add(e.b); nb[e.b].add(e.a) }
+  const lvl = {}, L = []
+  for (const root of [start, ...vs]) {
+    if (lvl[root] !== undefined) continue
+    const base = L.length; lvl[root] = base; const q = [root]
+    while (q.length) { const v = q.shift(); (L[lvl[v]] ??= []).push(v); for (const w of [...nb[v]].sort((x, y) => ord(val(x), val(y)))) if (lvl[w] === undefined) { lvl[w] = lvl[v] + 1; q.push(w) } }
+  }
+  const ix = {}, idx = () => L.forEach((row) => row.forEach((v, i) => { ix[v] = (i + 0.5) / row.length }))
+  idx()
+  const bary = (v, d) => { const ns = [...nb[v]].filter((w) => lvl[w] === lvl[v] + d); return ns.length ? ns.reduce((s, w) => s + ix[w], 0) / ns.length : ix[v] }
+  const cross = () => { let n = 0; const es = E.filter((e) => lvl[e.a] !== lvl[e.b]).map((e) => (lvl[e.a] < lvl[e.b] ? [ix[e.a], ix[e.b], lvl[e.a]] : [ix[e.b], ix[e.a], lvl[e.b]]))
+    for (let i = 0; i < es.length; i++) for (let j = i + 1; j < es.length; j++) if (es[i][2] === es[j][2] && (es[i][0] - es[j][0]) * (es[i][1] - es[j][1]) < 0) n++; return n }
+  let best = L.map((r) => [...r]), bc = cross()
+  for (let it = 0; it < 8 && bc; it++) {
+    for (let k = 1; k < L.length; k++) { const b = Object.fromEntries(L[k].map((v) => [v, bary(v, -1)])); L[k].sort((x, y) => b[x] - b[y]); idx() }
+    for (let k = L.length - 2; k >= 0; k--) { const b = Object.fromEntries(L[k].map((v) => [v, bary(v, 1)])); L[k].sort((x, y) => b[x] - b[y]); idx() }
+    const c = cross(); if (c < bc) { bc = c; best = L.map((r) => [...r]) }
+  }
+  const pos = {}, H = best.length, gap = Math.min(85, 250 / Math.max(1, H - 1))
+  best.forEach((row, k) => row.forEach((v, i) => { pos[v] = [Math.round(28 + (344 * (i + 0.5)) / row.length), Math.round(H === 1 ? 145 : 145 - (gap * (H - 1)) / 2 + gap * k)] }))
+  return pos
+}
+const segNear = ([px, py], [x1, y1], [x2, y2]) => { const dx = x2 - x1, dy = y2 - y1, t = ((px - x1) * dx + (py - y1) * dy) / (dx * dx + dy * dy || 1); return t > 0.05 && t < 0.95 && Math.hypot(x1 + t * dx - px, y1 + t * dy - py) < 20 }
 function graphSvg(G, { vmark = {}, emark = {}, vlabel = {} } = {}) {
   const ek = (a, b) => (G.directed ? `${a}>${b}` : [a, b].sort().join('~'))
   const mk = (id, cls = '') => `<marker id="${id}" class="${cls}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker>`
@@ -533,6 +561,14 @@ function graphSvg(G, { vmark = {}, emark = {}, vlabel = {} } = {}) {
     const [x1, y1] = G.pos[e.a], [x2, y2] = G.pos[e.b], d = Math.hypot(x2 - x1, y2 - y1) || 1, r = 17
     const k = ek(e.a, e.b), cls = emark[k] || '', mid = cls === 'e-on' ? 'ah-on' : cls === 'e-bad' ? 'ah-bad' : 'ah'
     if (e.a === e.b) { s += `<circle cx="${x1}" cy="${y1 - 24}" r="12" class="eg ${cls}" fill="none"/>`; continue }
+    const blocked = G.vs.some((v) => v !== e.a && v !== e.b && segNear(G.pos[v], [x1, y1], [x2, y2]))
+    if (blocked) { // bend around the vertex in the way
+      const nx = -(y2 - y1) / d, ny = (x2 - x1) / d, bend = 0.28 * d * (ny > 0 ? -1 : 1), cx = (x1 + x2) / 2 + nx * bend, cy = (y1 + y2) / 2 + ny * bend
+      const u1 = Math.hypot(cx - x1, cy - y1) || 1, u2 = Math.hypot(cx - x2, cy - y2) || 1
+      s += `<path class="eg ${cls}" fill="none" d="M${x1 + ((cx - x1) * r) / u1} ${y1 + ((cy - y1) * r) / u1}Q${cx} ${cy} ${x2 + ((cx - x2) * r) / u2} ${y2 + ((cy - y2) * r) / u2}" ${G.directed ? `marker-end="url(#${mid})"` : ''}/>`
+      if (G.weighted) s += `<text class="ew" x="${(x1 + x2) / 4 + cx / 2 + 4}" y="${(y1 + y2) / 4 + cy / 2 - 4}">${e.w}</text>`
+      continue
+    }
     s += `<line class="eg ${cls}" x1="${x1 + ((x2 - x1) * r) / d}" y1="${y1 + ((y2 - y1) * r) / d}" x2="${x2 - ((x2 - x1) * r) / d}" y2="${y2 - ((y2 - y1) * r) / d}" ${G.directed ? `marker-end="url(#${mid})"` : ''}/>`
     if (G.weighted) s += `<text class="ew" x="${(x1 + x2) / 2 + 4}" y="${(y1 + y2) / 2 - 4}">${e.w}</text>`
   }

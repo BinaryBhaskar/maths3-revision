@@ -1401,13 +1401,9 @@ int main() {
 A **Stack** is a linear data structure following the **LIFO (Last-In, First-Out)** principle: insertions (**PUSH**) and deletions (**POP**) happen only at one end called **`TOP`**.
 
 #### Array Representation & Boundary Conditions
-Using an array `STACK` of capacity `MAXSTK` and index `TOP`:
-- **Lipschutz (1-based `1..MAXSTK`):**
-  - Empty / **Underflow:** `TOP == 0` (or `TOP == NULL`).
-  - Full / **Overflow:** `TOP == MAXSTK`.
-- **C++ (0-based `0..MAXSTK-1`):**
-  - Empty / **Underflow:** `TOP == -1`.
-  - Full / **Overflow:** `TOP == MAXSTK - 1`.
+Using an array `STACK[0..MAXSTK-1]` (0-indexed, as in C++) and index `TOP`, which starts at `-1`:
+- Empty / **Underflow:** `TOP == -1`.
+- Full / **Overflow:** `TOP == MAXSTK - 1`.
 
 #### Linked Representation of Stack
 Each `PUSH` inserts a new node at the **beginning** (`TOP` pointer), and each `POP` deletes the **first** node (`TOP = TOP->next`).
@@ -1423,7 +1419,7 @@ Each `PUSH` inserts a new node at the **beginning** (`TOP` pointer), and each `P
 5. **Backtracking**, Undo/Redo in editors, and **DFS** traversal of graphs.
 
 ### Hinglish
-Stack bilkul shaadi ki plates ke dher (pile) jaisa hai — jo plate sabse aakhir mein upar rakhi jaati hai (`PUSH`), wahi sabse pehle uthayi jaati hai (`POP`), isliye isko LIFO kehte hain. Exam mein algorithm likhte waqt **Overflow** (`TOP == MAXSTK` ya `MAXSTK - 1`) aur **Underflow** (`TOP == 0` ya `-1`) check likhna kabhi mat bhoolna — har saal iske alag marks hote hain!
+Stack bilkul shaadi ki plates ke dher (pile) jaisa hai — jo plate sabse aakhir mein upar rakhi jaati hai (`PUSH`), wahi sabse pehle uthayi jaati hai (`POP`), isliye isko LIFO kehte hain. Exam mein algorithm likhte waqt **Overflow** (`TOP == MAXSTK - 1`) aur **Underflow** (`TOP == -1`) check likhna kabhi mat bhoolna — har saal iske alag marks hote hain!
 
 ### Exam answer
 **1. Definition:**
@@ -1436,18 +1432,18 @@ A **Stack** is a linear data structure in which insertion (`PUSH`) and deletion 
                   +----+
 ```
 
-**2. Overflow & Underflow Conditions** (for `STACK[1..MAXSTK]`):
-- **Overflow:** Occurs when attempting `PUSH` on a full stack, i.e., `TOP == MAXSTK` (in 0-based C++, `TOP == MAXSTK - 1`).
-- **Underflow:** Occurs when attempting `POP` on an empty stack, i.e., `TOP == 0` (in 0-based C++, `TOP == -1`).
+**2. Overflow & Underflow Conditions** (for `STACK[0..MAXSTK-1]`, `TOP` starts at `-1`):
+- **Overflow:** Occurs when attempting `PUSH` on a full stack, i.e., `TOP == MAXSTK - 1`.
+- **Underflow:** Occurs when attempting `POP` on an empty stack, i.e., `TOP == -1`.
 
 **3. `PUSH(STACK, TOP, MAXSTK, ITEM)` Algorithm:**
-1. If `TOP == MAXSTK`, then print `"OVERFLOW"` and Exit.
+1. If `TOP == MAXSTK - 1`, then print `"OVERFLOW"` and Exit.
 2. Set `TOP = TOP + 1`.
 3. Set `STACK[TOP] = ITEM`.
 4. Exit.
 
 **4. `POP(STACK, TOP, ITEM)` Algorithm:**
-1. If `TOP == 0`, then print `"UNDERFLOW"` and Exit.
+1. If `TOP == -1`, then print `"UNDERFLOW"` and Exit.
 2. Set `ITEM = STACK[TOP]`.
 3. Set `TOP = TOP - 1`.
 4. Exit.

@@ -213,7 +213,10 @@ function loadSubj(id) {
     const P = pyq ? parsePyqs(pyq) : null
     const asked = {}
     for (const q of P?.list || []) for (const t of q.topics) (asked[t] ??= []).push(q)
-    return { ...N, pyqs: P, rev: rev ? parseRevise(rev) : null, asked }
+    const ends = [...new Set((P?.list || []).map((q) => q.paper).filter((x) => /^end-sem/i.test(x)))]
+    const groups = {}
+    for (const t in asked) groups[t] = qGroup(asked[t])
+    return { ...N, pyqs: P, rev: rev ? parseRevise(rev) : null, asked, groups, ends }
   })()
 }
 const ready = (sid, C) => C.topics.length ? C.topics.reduce((a, t) => a + lv(sid, t.id), 0) / (3 * C.topics.length) : 0
@@ -363,13 +366,13 @@ const ytCard = (v) => `<figure class="yt-card"><div class="yt-frame">${playing.h
 function topicHtml(s, C, t, sub) {
   const i = C.topics.indexOf(t), prev = C.topics[i - 1], next = C.topics[i + 1]
   const asked = C.asked[t.id] || []
-  const subs = [['', 'Learn', 1], ['viz', 'Visualize', t.sims.length], ['code', 'Code', t.code.length], ['watch', 'Watch', t.videos.length], ['pyq', 'Past questions', asked.length]].filter((x) => x[2])
+  const subs = [['', 'Learn', 1], ['viz', 'Visualize', t.sims.length], ['code', 'Code', t.code.length], ['watch', 'Watch', t.videos.length], ['pyq', 'Past questions', (C.groups[t.id] || []).length]].filter((x) => x[2])
   const cur = subs.some(([k]) => k === sub) ? sub : ''
   const body = cur === 'viz' ? `<section class="t-sims">${t.sims.length > 1 ? `<div class="row sim-pick" role="tablist">${t.sims.map((r, k) => `<button class="btn sm" type="button" role="tab" data-act="sim-pick" data-k="${k}" aria-selected="${!k}">${esc(simLabel(r))}</button>`).join('')}</div>` : ''}
       <div class="sim-slot" data-refs="${esc(JSON.stringify(t.sims.map(refStr)))}">${simHtml(t.sims[0])}</div></section>`
     : cur === 'code' ? `<section class="t-code"><p class="muted small">${t.code.length} program${t.code.length > 1 ? 's' : ''} you can edit and run.</p>${t.code.map((c, k) => codeHtml(`${s.id}/${t.id}/${k}`, c)).join('')}</section>`
     : cur === 'watch' ? `<section class="t-videos"><div class="yt-grid">${t.videos.map(ytCard).join('')}</div></section>`
-    : cur === 'pyq' ? `<section class="t-pyq"><p class="muted small">Asked ${asked.length}× in past papers. Open one for its model answer.</p><ul class="ck-list">${asked.map((q) => `<li class="${done(s.id, 'q:' + q.id) ? 'done' : ''}"><label><input type="checkbox" data-act="tick" data-k="q:${esc(q.id)}" data-t="${t.id}" ${done(s.id, 'q:' + q.id) ? 'checked' : ''}><span><code>${esc(q.paper)}${q.marks ? ` · ${esc(q.marks)}m` : ''}</code> ${esc(plain(q.Q).slice(0, 220))}${plain(q.Q).length > 220 ? '…' : ''}</span></label><a class="btn sm" href="#${s.id}/pyq/${esc(q.id)}">Answer</a></li>`).join('')}</ul></section>`
+    : cur === 'pyq' ? `<section class="t-pyq"><p class="muted small">Asked ${asked.length}× in past papers${(C.groups[t.id] || []).length < asked.length ? (C.groups[t.id].length === 1 ? ', the same question each time' : `, ${C.groups[t.id].length} different questions`) : ''}. Open one for its model answer.</p><ul class="ck-list">${(C.groups[t.id] || []).map((g) => gItem(s, C, g, t, 220)).join('')}</ul></section>`
     : `<div class="md notes-body">${mdc(t.body)}</div>
     ${t.exam.trim() ? `<section class="exam-ans"><h2>Exam answer</h2><div class="callout exam md">${mdc(t.exam)}</div></section>` : ''}
     ${t.hinglish.trim() ? `<details class="hinglish"><summary>Hinglish tip</summary><div class="md">${mdc(t.hinglish)}</div></details>` : ''}`
@@ -406,6 +409,30 @@ function weights(C) {
   return { w, papers }
 }
 const done = (sid, k) => !!S.hub?.done?.[sid]?.[k]
+// Repeated past questions (same wording, small differences like a trailing "[2+2+4]") become one item.
+const qList = (q) => (plain(q.Q).toLowerCase().replace(/\[[^\]]*\]|\([^)]*marks?\)|^\(or\)/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter((w) => w.length > 1).map((w) => w.length > 3 ? w.replace(/e?s$/, '') : w))
+const qWords = (q) => { const l = qList(q), s = new Set(l); s.len = l.length; return s }
+// Same words, or one wording contains the other plus a word, or (long questions) 85% overlap. "Ripple counter" vs "Synchronous counter" stays apart.
+const qSame = (a, b) => { let n = 0; for (const w of a) if (b.has(w)) n++; const m = Math.max(a.size, b.size, 1), lo = Math.min(a.size, b.size); return n === lo && m - lo <= 1 && Math.abs(a.len - b.len) <= 1 && lo >= 4 || (m >= 12 && n / m >= 0.85) }
+function qGroup(qs) {
+  const G = []
+  for (const q of qs) { const w = qWords(q), g = G.find((g) => g.qs.every((x) => x.paper !== q.paper) && qSame(g.w, w)); if (g) g.qs.push(q); else G.push({ w, qs: [q] }) }
+  return G.map((g) => g.qs)
+}
+const gKeys = (g) => g.map((q) => 'q:' + q.id)
+const gDone = (sid, g) => g.every((q) => done(sid, 'q:' + q.id))
+const shortPaper = (x) => x.replace(/^End-sem\s*/i, '')
+function gLabel(C, g) {
+  const m = g[0].marks ? ` · ${g[0].marks}m` : ''
+  if (g.length === 1) return g[0].paper + m
+  const ends = g.filter((q) => /^end-sem/i.test(q.paper)).length
+  const all = C.ends.length > 1 && ends === C.ends.length && g.length === ends
+  return `${all ? `Asked in all ${ends} end-sems` : `Asked ${g.length}×`}: ${g.map((q) => shortPaper(q.paper)).join(', ')}${m}`
+}
+function gItem(s, C, g, t, n) {
+  const q = g[0], d = gDone(s.id, g), txt = plain(q.Q)
+  return `<li class="${d ? 'done' : ''}${g.length > 1 ? ' rep' : ''}"><label><input type="checkbox" data-act="tick" data-k="${esc(gKeys(g).join(' '))}" data-t="${t.id}" ${d ? 'checked' : ''}><span><code>${esc(gLabel(C, g))}</code> ${esc(txt.slice(0, n))}${txt.length > n ? '…' : ''}</span></label><a class="btn sm" href="#${s.id}/pyq/${esc(q.id)}">Answer</a></li>`
+}
 function setDone(sid, k, v) { S.hub ??= {}; S.hub.done ??= {}; S.hub.done[sid] ??= {}; if (v) S.hub.done[sid][k] = 1; else delete S.hub.done[sid][k]; save() }
 const f1 = (x) => (Math.round(x * 10) / 10).toFixed(1)
 function linesHtml(s, C, w) {
@@ -443,8 +470,8 @@ function dashHtml(s, C) {
   const { w, tot, got, exp } = expected(s, C), pct = Math.max(0.01, exp / PAPER * 100)
   const cnt = [0, 1, 2, 3].map((k) => C.topics.filter((t) => lv(s.id, t.id) === k).length)
   const next = C.topics.map((t) => ({ t, gain: (w[t.id] || 0) * (1 - LV_F[lv(s.id, t.id)]) })).filter((x) => x.gain > 0.05).sort((a, b) => b.gain - a.gain).slice(0, 5)
-  const keys = [...new Set(C.topics.flatMap((t) => [...(C.asked[t.id] || []).map((q) => 'q:' + q.id), ...t.code.map((_, k) => `p:${t.id}/${k}`)]))]
-  const qk = keys.filter((k) => k[0] === 'q'), pk = keys.filter((k) => k[0] === 'p'), dn = (a) => a.filter((k) => done(s.id, k)).length
+  const keys = [...new Set(C.topics.flatMap((t) => [...(C.groups[t.id] || []).map((g) => gKeys(g).join(' ')), ...t.code.map((_, k) => `p:${t.id}/${k}`)]))]
+  const qk = keys.filter((k) => k[0] === 'q'), pk = keys.filter((k) => k[0] === 'p'), dn = (a) => a.filter((k) => k.split(' ').every((x) => done(s.id, x))).length
   const resume = (C.topics.find((x) => lv(s.id, x.id) < 2) || C.topics[0]).id
   const left = until(examAt(s))
   return `<div class="dash-hero">
@@ -494,15 +521,15 @@ function dashHtml(s, C) {
 }
 function checkHtml(s, C) {
   if (!C.topics.length) return `<h1>Checklist</h1><p class="callout">Notes for ${esc(s.name)} are being written.</p>`
-  const all = C.topics.flatMap((t) => [...(C.asked[t.id] || []).map((q) => 'q:' + q.id), ...t.code.map((_, k) => `p:${t.id}/${k}`)])
-  const nd = new Set(all).size, dn = [...new Set(all)].filter((k) => done(s.id, k)).length
+  const all = C.topics.flatMap((t) => [...(C.groups[t.id] || []).map((g) => gKeys(g).join(' ')), ...t.code.map((_, k) => `p:${t.id}/${k}`)])
+  const nd = new Set(all).size, dn = [...new Set(all)].filter((k) => k.split(' ').every((x) => done(s.id, x))).length
   return `<div class="row spread"><h1>Checklist</h1><span class="small muted">${dn} / ${nd} ticked · ticking a past question moves its topic up to “${LV_LONG[2]}”</span></div>
     ${C.units.map((u) => `<h2 class="ck-u"><span class="chip">U${u.n}</span> ${esc(u.title)}</h2><div class="ck-grid">${u.topics.map((t) => {
-      const qs = C.asked[t.id] || [], qd = qs.filter((q) => done(s.id, 'q:' + q.id)).length, pd = t.code.filter((_, k) => done(s.id, `p:${t.id}/${k}`)).length
+      const qs = C.groups[t.id] || [], qd = qs.filter((g) => gDone(s.id, g)).length, pd = t.code.filter((_, k) => done(s.id, `p:${t.id}/${k}`)).length
       return `<article class="card flat ck"><h3><a href="#${s.id}/${t.id}">${esc(t.title)}</a></h3>
         <div class="seg lv" role="group" aria-label="How well you know this topic" data-lvseg="${s.id}/${t.id}">${LV.map((l, k) => `<button type="button" data-act="lv" data-l="${k}" aria-pressed="${lv(s.id, t.id) === k}" title="${LV_LONG[k]}">${l}</button>`).join('')}</div>
         <p class="small muted">${qs.length ? `${qd}/${qs.length} past questions` : 'Not asked in the past papers yet'}${t.code.length ? ` · ${pd}/${t.code.length} programs` : ''}</p>
-        ${qs.length || t.code.length ? `<ul class="ck-list">${qs.map((q) => `<li class="${done(s.id, 'q:' + q.id) ? 'done' : ''}"><label><input type="checkbox" data-act="tick" data-k="q:${esc(q.id)}" data-t="${t.id}" ${done(s.id, 'q:' + q.id) ? 'checked' : ''}><span><code>${esc(q.paper.replace(/^End-sem\s*/i, ''))}${q.marks ? ` · ${esc(q.marks)}m` : ''}</code> ${esc(plain(q.Q).slice(0, 110))}${plain(q.Q).length > 110 ? '…' : ''}</span></label><a class="btn sm" href="#${s.id}/pyq/${esc(q.id)}">Answer</a></li>`).join('')}
+        ${qs.length || t.code.length ? `<ul class="ck-list">${qs.map((g) => gItem(s, C, g, t, 110)).join('')}
           ${t.code.map((c, k) => `<li class="${done(s.id, `p:${t.id}/${k}`) ? 'done' : ''}"><label><input type="checkbox" data-act="tick" data-k="p:${t.id}/${k}" ${done(s.id, `p:${t.id}/${k}`) ? 'checked' : ''}><span><code>program</code> ${esc(c.title)}</span></label><a class="btn sm" href="#${s.id}/${t.id}/code">Code</a></li>`).join('')}</ul>` : ''}
       </article>`
     }).join('')}</div>`).join('')}`
@@ -857,7 +884,7 @@ document.addEventListener('click', (e) => {
     case 'lv': { const [sid, tid] = el.closest('[data-lvseg]').dataset.lvseg.split('/'); setLv(sid, tid, +el.dataset.l); if (r.a === 'map' || !r.a) render(); break }
     case 'lv-cycle': setLv(r.subj, el.dataset.t, (lv(r.subj, el.dataset.t) + 1) % 4); render(); break
     case 'tick': {
-      setDone(r.subj, el.dataset.k, el.checked)
+      for (const k of el.dataset.k.split(' ')) setDone(r.subj, k, el.checked)
       if (el.checked && el.dataset.t && lv(r.subj, el.dataset.t) < 2) setLv(r.subj, el.dataset.t, 2)
       render(); break
     }
