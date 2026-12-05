@@ -660,7 +660,7 @@ async function send(text) {
   try {
     const r = STATIC
       ? await fetch('https://text.pollinations.ai/openai', { method: 'POST', signal: ctrl.signal, headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ model: 'openai', stream: true, private: true, messages: [{ role: 'system', content: systemText() }, ...prior, { role: 'user', content: text }] }) })
+        body: JSON.stringify({ model: 'openai', stream: true, private: true, referrer: 'revision.amurot.com', messages: [{ role: 'system', content: systemText() }, ...prior, { role: 'user', content: text }] }) })
       : await fetch('/api/chat', { method: 'POST', signal: ctrl.signal, headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ threadId: th.id, text: th.ctx !== ctxKey ? `${systemText()}\n\n---\nStudent's question: ${text}` : text, fresh: !th.started, conversationId: th.conversationId || undefined, model: '' }) })
     if (!r.ok) { const j = await r.text().catch(() => ''); throw new Error((j.match(/"error"\s*:\s*"([^"]+)/)?.[1] || `HTTP ${r.status}`)) }
