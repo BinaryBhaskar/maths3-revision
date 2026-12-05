@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Maths-III Sprint</title>
+  <meta name="description" content="Two-day revision cockpit for Maths-III (Numerical Methods): marks map, plan, checklist, formulas, programs and an agy tutor.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230d6a74'/><text x='16' y='23' font-size='19' text-anchor='middle' fill='white' font-family='serif'>Δ</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="/vendor/katex.css">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <header class="top">
+    <div class="top-in">
+      <a class="btn sm ghost" href="/" title="All Sem-3 subjects">← Sem 3</a>
+      <a class="brand" href="#dash">Maths<span>·III</span></a>
+      <nav class="tabs" id="tabs" aria-label="Sections"></nav>
+      <div class="top-right">
+        <button class="btn sm search-btn" id="search-btn" type="button" title="Search (/ or ⌘K)"><span aria-hidden="true">⌕</span> <span class="lbl">Search</span> <kbd>/</kbd></button>
+        <span class="pill-count" id="top-count" title="Time left to the exam"></span>
+        <button class="btn icon-btn ghost" id="phone-btn" type="button" title="Open on your phone" aria-label="Open on your phone" hidden><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></g></svg></button>
+        <button class="btn icon-btn ghost" id="theme-btn" type="button" title="Theme" aria-label="Toggle theme">◐</button>
+      </div>
+    </div>
+  </header>
+
+  <dialog class="phone" id="phone" aria-labelledby="phone-h">
+    <div class="phone-in">
+      <h2 id="phone-h">Open on your phone</h2>
+      <p class="muted" id="phone-sub">Connect your phone to the same Wi‑Fi as this Mac, then scan the code with the camera.</p>
+      <div class="phone-qr" id="phone-qr"></div>
+      <p class="phone-url"><code id="phone-url"></code> <button class="btn sm" type="button" id="phone-copy">Copy link</button></p>
+      <p class="phone-alt" id="phone-alt" hidden></p>
+      <ul class="phone-notes small muted">
+        <li>The link has a private key in it, so only someone who scans this code can open the site. Don't share the link.</li>
+        <li>Progress (readiness, ticks, plan, code) syncs live between the phone and this Mac. Chats stay on the device they were started on.</li>
+        <li>Voice typing doesn't work on the phone, because the phone connects without HTTPS.</li>
+        <li>Won't load? If macOS asks whether <b>node</b> may accept incoming connections, choose Allow, and check that both devices are on the same Wi‑Fi.</li>
+      </ul>
+      <form method="dialog"><button class="btn">Close</button></form>
+    </div>
+  </dialog>
+
+  <dialog class="search" id="search" aria-label="Search the site">
+    <div class="search-box"><span class="s-ic" aria-hidden="true">⌕</span><input id="sq" type="search" placeholder="Search notes, formulas, programs, past papers…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="sres" aria-autocomplete="list"><kbd>esc</kbd></div>
+    <div class="search-meta"><span id="sres-count">Topics</span><span>↑↓ move · ↵ open · ⌘-click new tab</span></div>
+    <ul id="sres" role="listbox" aria-label="Results"></ul>
+  </dialog>
+
+  <main id="view" tabindex="-1"></main>
+
+  <button class="btn primary fab" type="button" data-act="chat-toggle" title="Ask agy (Shift+C)">Ask agy <kbd>⇧C</kbd></button>
+
+  <aside class="dock" id="dock" hidden aria-label="agy tutor">
+    <div class="dock-grip" id="dock-grip" role="separator" aria-orientation="vertical" aria-label="Resize chat (drag, or use ← →; double-click to reset)" title="Drag to resize · double-click to reset" tabindex="0"></div>
+    <div class="dock-h">
+      <select id="thread-sel" aria-label="Chat thread"></select>
+      <button class="btn sm" type="button" data-act="chat-new" title="New chat">＋ New</button>
+      <button class="btn icon-btn ghost" type="button" data-act="chat-del" title="Delete this chat" aria-label="Delete this chat"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M9 7V4.5h6V7M6.5 7l.9 12.2a1.5 1.5 0 0 0 1.5 1.3h6.2a1.5 1.5 0 0 0 1.5-1.3L17.5 7M10 11v5.5M14 11v5.5"/></svg></button>
+      <select id="model-sel" class="model" aria-label="Model"><option value="">Default model</option></select>
+      <button class="btn icon-btn ghost" type="button" data-act="chat-full" title="Full screen" aria-label="Full screen" aria-pressed="false"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path class="ic-expand" d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/><path class="ic-collapse" d="M20 10h-6V4M14 10l6.5-6.5M4 14h6v6M10 14l-6.5 6.5"/></g></svg></button>
+      <button class="btn icon-btn ghost" type="button" data-act="chat-close" title="Close (Shift+C)" aria-label="Close">✕</button>
+    </div>
+    <div class="msgs" id="msgs" aria-live="polite"></div>
+    <div class="chips" id="chips"></div>
+    <form class="composer" id="composer">
+      <textarea id="prompt" rows="1" placeholder="Ask anything… (Enter to send, Shift+Enter for a new line)"></textarea>
+      <div class="mic-group" id="mic-group" hidden>
+        <button class="btn mic-btn" id="mic-btn" type="button" data-act="mic" title="Speak your question (voice to text)" aria-label="Voice input" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg></button><button class="btn mic-more" id="voice-menu-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="voice-menu" aria-label="Choose voice engine" title="Choose voice engine" hidden><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m6 15 6-6 6 6"/></svg></button>
+        <div class="voice-menu" id="voice-menu" role="menu" aria-label="Voice engine" hidden>
+          <div class="vm-head">Voice typing</div>
+          <button type="button" role="menuitemradio" data-voice="local" aria-checked="false"><span class="vm-check" aria-hidden="true">✓</span><span><b>On-device</b><small>Whisper on this Mac · private, works offline · text appears when you stop</small></span></button>
+          <button type="button" role="menuitemradio" data-voice="browser" aria-checked="false"><span class="vm-check" aria-hidden="true">✓</span><span><b>Browser</b><small>Live words as you speak · needs internet</small></span></button>
+        </div>
+      </div>
+      <button class="btn primary" id="send-btn" type="submit">Send</button>
+      <button class="btn danger" id="stop-btn" type="button" data-act="chat-stop" hidden>Stop</button>
+    </form>
+  </aside>
+
+  <script src="/vendor/katex.js"></script>
+  <script src="/vendor/marked.js"></script>
+  <script src="/vendor/marked-katex.js"></script>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
