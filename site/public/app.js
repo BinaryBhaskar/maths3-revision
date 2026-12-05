@@ -230,7 +230,9 @@ function countdown() {
 }
 function tickTop() {
   const c = countdown()
-  $('#top-count').textContent = c.over ? 'Exam time — all the best' : `${c.d ? c.d + 'd ' : ''}${c.h}h ${c.m}m left`
+  const nx = c.over && SEM.find(([, , d]) => semAt(d) > Date.now() - 3 * 36e5)
+  const left = (t) => { const ms = t - Date.now(), d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60; return ms <= 0 ? 'progress' : d ? `${d}d ${h}h` : `${h}h ${m}m` }
+  $('#top-count').textContent = !c.over ? `Maths in ${c.d ? c.d + 'd ' : ''}${c.h}h ${c.m}m` : nx ? `${nx[1]} in ${left(semAt(nx[2]))}` : ''
   const big = $('#count-big')
   if (big) big.innerHTML = c.over ? '<b>Go!</b>' : `<div><b>${c.d}</b><span>days</span></div><div><b>${c.h}</b><span>hrs</span></div><div><b>${c.m}</b><span>min</span></div>`
 }
@@ -241,7 +243,14 @@ const askPyq = (src, q) => `Solve this past-paper question exactly as I should w
 const askBtn = (q, label = 'Ask agy') => `<button class="btn sm" type="button" data-act="ask" data-q="${esc(q)}">${label}</button>`
 
 // ───────── views ─────────
-const ROUTES = [['dash', 'Today'], ['map', 'Marks map'], ['plan', '2-day plan'], ['check', 'Checklist'], ['revise', 'Quick revision'], ['code', 'Code'], ['notes', 'Notes']]
+const ROUTES = [['dash', 'Today'], ['notes', 'Learn'], ['code', 'Code'], ['map', 'Marks map'], ['check', 'Checklist'], ['plan', '2-day plan'], ['revise', 'Revise']]
+// the same subject bar as the Sem-3 hub (index.html), with Maths current
+const SEM = [['maths', 'Maths', '2026-12-03'], ['dsa', 'DSA', '2026-12-08'], ['de', 'DE', '2026-12-11'], ['oop', 'OOP', '2026-12-16'], ['coa', 'COA', '2026-12-21'], ['dc', 'DC', '2026-12-24']]
+const semAt = (d) => new Date(`${d}T10:00:00+05:30`)
+function paintSubjTabs() {
+  const el = $('#subj-tabs'); if (!el) return
+  el.innerHTML = SEM.map(([id, n, d]) => `<a href="${id === 'maths' ? '#dash' : '/#' + id}" ${id === 'maths' ? 'aria-current="page"' : ''}>${n}${semAt(d) < Date.now() - 3 * 36e5 ? ' ✓' : ''}</a>`).join('')
+}
 function route() { const [v, ...rest] = location.hash.slice(1).split('/'); return { v: ROUTES.some(([r]) => r === v) ? v : 'dash', arg: rest.join('/') } }
 
 function viewDash() {
@@ -588,6 +597,7 @@ async function doRun(check) {
 // ───────── render / router ─────────
 function renderTabs() {
   const { v } = route()
+  paintSubjTabs()
   $('#tabs').innerHTML = ROUTES.map(([r, l]) => `<a href="#${r}" ${r === v ? 'aria-current="page"' : ''}>${l}</a>`).join('')
 }
 let lastView = '', lastKey = ''

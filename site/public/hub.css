@@ -246,7 +246,7 @@ table.sv-mat { border-collapse: collapse; font-family: var(--mono); font-size: .
 .sv-adj { font-family: var(--mono); font-size: .8rem; display: grid; gap: 2px; }
 
 /* PYQs */
-.freq { list-style: none; padding: 0; margin: 0; display: grid; gap: 3px; }
+ol.freq { list-style: none; padding: 0; margin: 0; display: grid; gap: 3px; }
 .freq button { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 90px 2em; gap: 8px; align-items: center; border: 0; background: transparent; padding: .25rem .3rem; border-radius: 6px; cursor: pointer; text-align: left; color: var(--ink); font: inherit; font-size: .88rem; }
 .freq button:hover { background: var(--accent-soft); }
 .freq span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -271,7 +271,7 @@ table.sv-mat { border-collapse: collapse; font-family: var(--mono); font-size: .
 .rtabs a[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .fc-top { flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
 .fc-top label { gap: .35rem; align-items: center; cursor: pointer; }
-.fc { display: block; width: 100%; min-height: 220px; text-align: left; cursor: pointer; font: inherit; color: var(--ink); border-top: 5px solid var(--accent); }
+.rbody .fc { display: block; width: 100%; min-height: 220px; text-align: left; cursor: pointer; font: inherit; color: var(--ink); border-top: 5px solid var(--accent); }
 .fc-q { font-family: var(--display); font-size: 1.2rem; font-weight: 700; }
 .fc-a { margin-top: 1rem; padding-top: 1rem; border-top: 1px dashed var(--rule); font-size: 1.02rem; }
 .fc-hint { margin-top: 2rem; }
@@ -306,3 +306,56 @@ table.sv-mat { border-collapse: collapse; font-family: var(--mono); font-size: .
 }
 .t-videos .yt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; }
 .t-videos figcaption > span { min-width: 0; }
+
+/* Maths page (maths.html) inside the hub look: subject bar on top, its sections as a sticky pill row */
+.m-sub { position: sticky; top: 52px; z-index: 15; background: color-mix(in srgb, var(--paper) 94%, transparent); backdrop-filter: blur(6px); border-bottom: 1px solid var(--rule); }
+.m-sub .stabs { max-width: 1400px; margin: 0 auto; padding: 8px 16px; }
+@media (max-width: 900px) { .m-sub { top: 50px; } }
+@media (max-width: 560px) { body.m3 .pill-count { display: none; } }
+
+/* code tab */
+.code-link { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1rem; text-decoration: none; color: var(--ink); }
+.code-link b { color: var(--accent); font-family: var(--display); }
+.code-link:hover { background: var(--accent-soft); }
+.code-jump { flex-wrap: wrap; margin: .4rem 0 1rem; }
+.code-jump a[aria-current="page"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.code-unit { margin: 1.4rem 0 .2rem; color: var(--accent); }
+.code-topic { scroll-margin-top: 120px; }
+.code-topic h2 { font-family: var(--display); font-size: 1.2rem; margin: .6rem 0 .5rem; }
+.code-topic h2 a { color: var(--ink); text-decoration: none; }
+.code-topic .runner { margin-bottom: 14px; }
+
+/* marks map */
+.mm-sum { display: grid; gap: .5rem; margin-bottom: 14px; border-top: 5px solid var(--accent); }
+.mm-big { font-family: var(--display); font-size: 2.4rem; color: var(--accent); }
+.mm-bar { height: 12px; border-radius: 6px; background: var(--rule); overflow: hidden; }
+.mm-bar i { display: block; height: 100%; background: var(--accent); }
+.mm-sum p { margin: 0; }
+.mm-next { margin: .3rem 0 0; padding-left: 1.3rem; } .mm-next li { margin: .3rem 0; }
+.mm-lines { margin-top: 14px; }
+.mm-line { display: grid; grid-template-columns: 150px minmax(0, 1fr) 80px; gap: 12px; align-items: start; padding: 14px 0; border-top: 1px dashed var(--rule); }
+.mm-u { display: flex; flex-direction: column; } .mm-u b { color: var(--accent); font-family: var(--display); }
+.mm-uw { text-align: right; font-family: var(--mono); color: var(--muted); padding-top: 6px; }
+.mm-st { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 14px 0; position: relative; }
+.mm-st li { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; width: 128px; gap: 3px; }
+.mm-st li::before { content: ""; position: absolute; top: 13px; left: 0; right: 0; height: 6px; background: var(--accent); opacity: .85; z-index: 0; }
+.mm-st li:first-child::before { left: 50%; } .mm-st li:last-child::before { right: 50%; }
+.mm-st .st { position: relative; z-index: 1; width: 32px; height: 32px; border-radius: 50%; border: 5px solid var(--accent); background: var(--card); color: #fff; font-weight: 800; cursor: pointer; display: grid; place-items: center; font-size: .8rem; padding: 0; }
+.mm-st .st.l1 { background: var(--l1); } .mm-st .st.l2 { background: var(--l2); } .mm-st .st.l3 { background: var(--l3); }
+.mm-st a { font-family: var(--display); font-weight: 700; font-size: .8rem; line-height: 1.2; color: var(--ink); text-decoration: none; padding: 0 4px; }
+.mm-st small { font-family: var(--mono); font-size: .7rem; color: var(--muted); }
+@media (max-width: 700px) { .mm-line { grid-template-columns: 1fr; } .mm-uw { text-align: left; padding: 0; } .mm-st li { width: 104px; } }
+
+/* checklist */
+.ck-u { font-family: var(--display); font-size: 1.2rem; margin: 1.4rem 0 .6rem; display: flex; align-items: center; gap: .5rem; }
+.ck-u .chip { background: var(--accent); color: var(--on-accent); }
+.ck-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+.ck h3 { margin: 0 0 .5rem; font-family: var(--display); font-size: 1.02rem; } .ck h3 a { color: var(--ink); text-decoration: none; }
+.ck > p { margin: .5rem 0 .3rem; }
+.ck-list { list-style: none; margin: 0; padding: 0; }
+.ck-list li { display: flex; gap: .5rem; align-items: flex-start; justify-content: space-between; padding: .45rem 0; border-top: 1px dashed var(--rule); font-size: .88rem; }
+.ck-list label { display: flex; gap: .5rem; align-items: flex-start; cursor: pointer; flex: 1; min-width: 0; }
+.ck-list input { margin-top: .2rem; accent-color: var(--accent); width: 1.05rem; height: 1.05rem; flex: none; }
+.ck-list code { display: block; font-size: .75rem; color: var(--accent); }
+.ck-list li.done span { text-decoration: line-through; color: var(--muted); }
+@media (max-width: 400px) { .ck-grid { grid-template-columns: 1fr; } }
