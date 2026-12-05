@@ -1883,8 +1883,33 @@ Maintains two pointers `front` and `rear`:
 - **Dequeue:** If `front == NULL` $\implies$ Underflow; else remove `front`, advance `front = front->next`, and if `front == NULL` set `rear = NULL`.
 - Both operations take **$O(1)$** time with no fixed capacity limit.
 
+#### Queue using Two Stacks
+A queue can be built from two stacks `S1` and `S2` (each an array stack with `TOP = -1` when empty). A stack reverses order (LIFO), and pouring one stack into another reverses it again, so the oldest element comes out first (FIFO).
+
+**Method 1: costly dequeue (usual exam answer)**
+- **Enqueue(x):** `PUSH(S1, x)`. $O(1)$
+- **Dequeue():**
+  1. If `S1` and `S2` are both empty $\implies$ **Underflow**.
+  2. If `S2` is empty, `POP` every element from `S1` and `PUSH` it onto `S2` (this reverses the order).
+  3. `POP(S2)` and return it; this is the front of the queue.
+- Each element is pushed and popped at most twice, so dequeue is **$O(1)$ amortised** ($O(n)$ in the worst single call).
+
+**Method 2: costly enqueue**
+- **Enqueue(x):** move all of `S1` to `S2`, `PUSH(S1, x)`, then move all of `S2` back to `S1`. $O(n)$
+- **Dequeue():** `POP(S1)`. $O(1)$
+
+```text
+Enqueue 10, 20, 30           Dequeue (S2 empty, so transfer)
+S1: | 30 | <- TOP            S1: (empty)    S2: | 10 | <- TOP  -> POP gives 10
+    | 20 |                                      | 20 |
+    | 10 |                                      | 30 |
+S2: (empty)
+```
+
+**Overflow:** the queue is full when `S1` is full (`TOP1 == MAX - 1`) and cannot be emptied into `S2`, i.e. `S2` is not empty.
+
 ### Hinglish
-Queue matlab ticket counter ya canteen ki line — jo sabse pehle aata hai (`FRONT`), wahi sabse pehle ticket lekar nikalta hai (`Dequeue`), aur naya banda hamesha piche lagta hai (`REAR`, `Enqueue`). Linear array queue ki ek badi dikkat hai **False Overflow**: aage se log nikal jaate hain par `REAR` aakhri index par atak jaata hai, toh array khali hote hue bhi "Queue Full" bol deta hai!
+Queue matlab ticket counter ya canteen ki line — jo sabse pehle aata hai (`FRONT`), wahi sabse pehle ticket lekar nikalta hai (`Dequeue`), aur naya banda hamesha piche lagta hai (`REAR`, `Enqueue`). Linear array queue ki ek badi dikkat hai **False Overflow**: aage se log nikal jaate hain par `REAR` aakhri index par atak jaata hai, toh array khali hote hue bhi "Queue Full" bol deta hai! Do stacks se bhi queue ban jaati hai: `S1` mein push karo, aur nikalte waqt agar `S2` khaali hai toh `S1` ko poora `S2` mein ulat do — ulti cheez ko ek baar aur ulto toh seedhi ho jaati hai, isliye sabse purana element sabse pehle nikalta hai!
 
 ### Exam answer
 **1. Definition:**
@@ -2034,6 +2059,75 @@ int main() {
 ```
 ```stdin
 10 20 30
+```
+
+### Code | Queue using two stacks (enqueue, dequeue, display)
+```cpp
+#include <iostream>
+using namespace std;
+
+const int MAX = 50;
+
+class Stack {
+    int arr[MAX];
+    int top;
+public:
+    Stack() : top(-1) {}
+    bool isEmpty() { return top == -1; }
+    bool isFull() { return top == MAX - 1; }
+    void push(int x) { arr[++top] = x; }
+    int pop() { return arr[top--]; }
+    int size() { return top + 1; }
+    int at(int i) { return arr[i]; }   // i = 0 is the bottom
+};
+
+class QueueTwoStacks {
+    Stack s1, s2;   // s1 takes new elements, s2 gives out the oldest
+public:
+    void enqueue(int x) {
+        if (s1.isFull()) { cout << "Queue Overflow!" << endl; return; }
+        s1.push(x);
+        cout << "Enqueued " << x << endl;
+    }
+
+    void dequeue() {
+        if (s1.isEmpty() && s2.isEmpty()) { cout << "Queue Underflow!" << endl; return; }
+        if (s2.isEmpty()) {
+            while (!s1.isEmpty()) s2.push(s1.pop());   // reverse S1 into S2
+        }
+        cout << "Dequeued " << s2.pop() << endl;
+    }
+
+    void display() {
+        if (s1.isEmpty() && s2.isEmpty()) { cout << "Queue is empty." << endl; return; }
+        cout << "Queue (front to rear): ";
+        for (int i = s2.size() - 1; i >= 0; i--) cout << s2.at(i) << " ";   // S2 from its top
+        for (int i = 0; i < s1.size(); i++) cout << s1.at(i) << " ";         // S1 from its bottom
+        cout << endl;
+    }
+};
+
+int main() {
+    QueueTwoStacks q;
+    int n, x;
+    cout << "How many values to enqueue? ";
+    cin >> n;
+    cout << "Enter " << n << " values: ";
+    for (int i = 0; i < n; i++) { cin >> x; q.enqueue(x); }
+    q.display();
+    q.dequeue();
+    q.dequeue();
+    cout << "Enter one more value: ";
+    cin >> x;
+    q.enqueue(x);
+    q.display();
+    return 0;
+}
+```
+```stdin
+4
+10 20 30 40
+50
 ```
 
 ### Videos
