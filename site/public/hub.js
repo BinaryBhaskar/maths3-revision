@@ -236,15 +236,15 @@ async function render() {
   if (!s) { document.title = 'Sem 3 Sprint'; await renderHome(v) }
   else {
     const C = await loadSubj(s.id)
-    const tab = ['viz', 'code', 'pyq', 'map', 'check', 'revise'].includes(r.a) ? r.a : 'learn'
+    const tab = !r.a ? 'dash' : ['viz', 'code', 'pyq', 'map', 'check', 'revise'].includes(r.a) ? r.a : 'learn'
     const hasCode = C.topics.some((x) => x.code.length)
     const t = C.byId[r.a]
     document.title = t ? `${t.title} · ${s.name} · Sem 3` : `${s.name} · Sem 3`
     v.innerHTML = `<div class="subj">${sideHtml(s, C, r)}<div class="pane">
       <div class="pane-top"><button class="btn sm side-btn" type="button" data-act="side">☰ Topics</button>
-        <nav class="stabs" aria-label="${esc(s.name)} sections">${[['learn', 'Learn', `#${s.id}`], ['viz', 'Visualize', `#${s.id}/viz`], ...(hasCode ? [['code', 'Code', `#${s.id}/code`]] : []), ['pyq', 'PYQs', `#${s.id}/pyq`], ['map', 'Marks map', `#${s.id}/map`], ['check', 'Checklist', `#${s.id}/check`], ['revise', 'Revise', `#${s.id}/revise`]]
+        <nav class="stabs" aria-label="${esc(s.name)} sections">${[['dash', 'Dashboard', `#${s.id}`], ['learn', 'Learn', `#${s.id}/learn`], ['viz', 'Visualize', `#${s.id}/viz`], ...(hasCode ? [['code', 'Code', `#${s.id}/code`]] : []), ['pyq', 'PYQs', `#${s.id}/pyq`], ['map', 'Marks map', `#${s.id}/map`], ['check', 'Checklist', `#${s.id}/check`], ['revise', 'Revise', `#${s.id}/revise`]]
           .map(([k, l, h]) => `<a href="${h}" ${k === tab ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav></div>
-      <div class="pane-body">${tab === 'viz' ? vizHtml(s, C, r) : tab === 'code' ? codeTabHtml(s, C, r) : tab === 'map' ? mapHtml(s, C) : tab === 'check' ? checkHtml(s, C) : tab === 'pyq' ? pyqHtml(s, C, r) : tab === 'revise' ? reviseHtml(s, C, r) : t ? topicHtml(s, C, t) : overviewHtml(s, C)}</div>
+      <div class="pane-body">${tab === 'viz' ? vizHtml(s, C, r) : tab === 'code' ? codeTabHtml(s, C, r) : tab === 'map' ? mapHtml(s, C) : tab === 'check' ? checkHtml(s, C) : tab === 'pyq' ? pyqHtml(s, C, r) : tab === 'revise' ? reviseHtml(s, C, r) : tab === 'dash' ? dashHtml(s, C) : t ? topicHtml(s, C, t) : overviewHtml(s, C)}</div>
     </div></div><div class="side-bg" data-act="side-close"></div>`
     mountSims(v); mountEditors(v)
     if (tab === 'pyq') applyPyqFilter()
@@ -391,7 +391,7 @@ function mapHtml(s, C) {
   const { w, papers } = weights(C)
   const tot = Object.values(w).reduce((a, b) => a + b, 0), got = C.topics.reduce((a, t) => a + (w[t.id] || 0) * LV_F[lv(s.id, t.id)], 0)
   const next = C.topics.map((t) => ({ t, gain: (w[t.id] || 0) * (1 - LV_F[lv(s.id, t.id)]) })).filter((x) => x.gain > 0.05).sort((a, b) => b.gain - a.gain).slice(0, 6)
-  const short = (x) => x.length > 26 ? x.replace(/\s*[(:&].*$/, '').slice(0, 26) : x
+  const short = (x) => { x = x.replace(/`/g, ''); if (x.length <= 26) return x; x = x.replace(/\s*[(:&,].*$/, ''); return x.length <= 26 ? x : x.slice(0, 26).replace(/\s+\S*$/, '') + '…' }
   return `<div class="row spread"><h1>Marks map</h1><span class="legend small muted">${LV_LONG.map((l, i) => `<span><i class="sw l${i}"></i>${l}</span>`).join(' ')}</span></div>
     <section class="card flat mm-sum"><div><div class="eyebrow">Marks you've covered</div><b class="mm-big">${f1(got)}</b><span class="muted"> of ~${f1(tot)} marks of questions a paper usually has on these topics (you choose which to answer)</span></div>
       <div class="mm-bar" role="img" aria-label="${Math.round(tot ? got / tot * 100 : 0)}% covered"><i style="width:${tot ? got / tot * 100 : 0}%"></i></div>
@@ -403,6 +403,67 @@ function mapHtml(s, C) {
         <ol class="mm-st">${u.topics.map((t) => { const l = lv(s.id, t.id); return `<li><button type="button" class="st l${l}" data-act="lv-cycle" data-t="${t.id}" title="${esc(t.title)}: ${LV_LONG[l]} (click to change)" aria-label="${esc(t.title)}: ${LV_LONG[l]}">${l === 3 ? '✓' : ''}</button><a href="#${s.id}/${t.id}">${esc(short(t.title))}</a><small>${f1(w[t.id] || 0)}</small></li>` }).join('')}</ol>
         <span class="mm-uw small">${f1(ug)} / ${f1(uw)}</span></div>`
     }).join('')}</section>`
+}
+const PAPER = 60   // end-sem papers are out of 60, with a choice of questions
+function expected(s, C) {
+  const { w, papers } = weights(C)
+  const tot = Object.values(w).reduce((a, b) => a + b, 0), got = C.topics.reduce((a, t) => a + (w[t.id] || 0) * LV_F[lv(s.id, t.id)], 0)
+  // with a choice you answer what you know: covered question-marks count up to the 60; if the tagged topics hold under 60, scale up
+  const exp = tot >= PAPER ? Math.min(PAPER, got) : tot ? PAPER * got / tot : 0
+  return { w, papers, tot, got, exp }
+}
+function dashHtml(s, C) {
+  if (!C.topics.length) return overviewHtml(s, C)
+  const { w, tot, got, exp } = expected(s, C), pct = Math.max(0.01, exp / PAPER * 100)
+  const cnt = [0, 1, 2, 3].map((k) => C.topics.filter((t) => lv(s.id, t.id) === k).length)
+  const next = C.topics.map((t) => ({ t, gain: (w[t.id] || 0) * (1 - LV_F[lv(s.id, t.id)]) })).filter((x) => x.gain > 0.05).sort((a, b) => b.gain - a.gain).slice(0, 5)
+  const keys = [...new Set(C.topics.flatMap((t) => [...(C.asked[t.id] || []).map((q) => 'q:' + q.id), ...t.code.map((_, k) => `p:${t.id}/${k}`)]))]
+  const qk = keys.filter((k) => k[0] === 'q'), pk = keys.filter((k) => k[0] === 'p'), dn = (a) => a.filter((k) => done(s.id, k)).length
+  const resume = (C.topics.find((x) => lv(s.id, x.id) < 2) || C.topics[0]).id
+  const left = until(examAt(s))
+  return `<div class="dash-hero">
+    <section class="card flat dash-exam">
+      <div class="eyebrow">${esc(s.name)} end-sem · ${fmtDate(s, { weekday: 'long', day: 'numeric', month: 'long' })} · ${EXAM_TIME}</div>
+      <div class="dash-count"><b>${left || 'Done'}</b><span class="muted">${left ? 'to go' : ''}</span></div>
+      <div class="row spread small"><span>Readiness</span><b data-ready="${s.id}">${Math.round(ready(s.id, C) * 100)}%</b></div>${segbar(s.id, C)}
+      <div class="dash-lv small">${LV_LONG.map((l, k) => `<span><i class="sw l${k}"></i>${l} <b>${cnt[k]}</b></span>`).join('')}</div>
+      <div class="row"><a class="btn primary" href="#${s.id}/${resume}">Continue: ${esc(C.byId[resume].title.replace(/`/g, ''))} →</a><a class="btn" href="#${s.id}/revise">Quick revise</a></div>
+    </section>
+    <section class="card flat dash-marks">
+      <div class="eyebrow">Expected marks (from your readiness)</div>
+      <div class="gauge">
+        <svg viewBox="0 0 220 128" role="img" aria-label="Expected ${f1(exp)} of ${PAPER}">
+          <path d="M20 112 A90 90 0 0 1 200 112" fill="none" stroke="var(--rule)" stroke-width="18" stroke-linecap="round"/>
+          <path d="M20 112 A90 90 0 0 1 200 112" fill="none" stroke="var(--accent)" stroke-width="18" stroke-linecap="round" pathLength="100" stroke-dasharray="${pct} 100"/>
+          <text x="110" y="96" text-anchor="middle" font-size="40" font-family="var(--display)" font-weight="800" fill="var(--ink)">${Math.round(exp)}</text>
+          <text x="110" y="120" text-anchor="middle" font-size="13" fill="var(--muted)" font-family="var(--display)">of ${PAPER} · pass 24</text>
+        </svg>
+        <div class="small stack-s">
+          <div>Questions you could answer: <b>${f1(got)}</b> of ~${f1(tot)} marks a paper asks on these topics</div>
+          <div class="muted">A rough guess: with the choice of questions you answer what you know, up to ${PAPER}. Change a topic's level on its page, in the <a href="#${s.id}/check">Checklist</a> or on the <a href="#${s.id}/map">Marks map</a>.</div>
+        </div>
+      </div>
+      <div class="ubars">${C.units.map((u) => {
+        const uw = u.topics.reduce((a, t) => a + (w[t.id] || 0), 0), ug = u.topics.reduce((a, t) => a + (w[t.id] || 0) * LV_F[lv(s.id, t.id)], 0)
+        const v = uw ? ug / uw : u.topics.reduce((a, t) => a + LV_F[lv(s.id, t.id)], 0) / (u.topics.length || 1)
+        return `<span title="${esc(u.title)}">U${u.n}</span><div class="mm-bar"><i style="width:${v * 100}%"></i></div><span class="small muted">${Math.round(v * 100)}%</span>`
+      }).join('')}</div>
+    </section>
+  </div>
+  <div class="dash-2">
+    <section class="card flat"><h3>Do next: most marks still open</h3>
+      ${next.length ? `<div class="dash-next">${next.map(({ t, gain }) => `<div class="row spread"><div><a href="#${s.id}/${t.id}"><b>${esc(t.title.replace(/`/g, ''))}</b></a><div class="small muted">+${f1(gain)} marks · ${(C.asked[t.id] || []).length}× asked · now “${LV_LONG[lv(s.id, t.id)]}”</div></div>
+        <div class="row"><a class="btn sm" href="#${s.id}/${t.id}">Notes</a>${t.code.length ? `<a class="btn sm" href="#${s.id}/code/${t.id}">Code</a>` : ''}</div></div>`).join('')}</div>` : '<p>Every topic is exam-ready. Do a past paper under time.</p>'}
+    </section>
+    <section class="card flat"><h3>Practice</h3>
+      <div class="ubars">
+        <span>PYQs</span><div class="mm-bar"><i style="width:${qk.length ? dn(qk) / qk.length * 100 : 0}%"></i></div><span class="small muted">${dn(qk)}/${qk.length}</span>
+        ${pk.length ? `<span>Code</span><div class="mm-bar"><i style="width:${dn(pk) / pk.length * 100}%"></i></div><span class="small muted">${dn(pk)}/${pk.length}</span>` : ''}
+      </div>
+      <p class="small muted">Tick past questions and programs as you do them.</p>
+      <div class="row"><a class="btn sm" href="#${s.id}/check">Checklist</a><a class="btn sm" href="#${s.id}/pyq">Past papers</a>${pk.length ? `<a class="btn sm" href="#${s.id}/code">Code</a>` : ''}<a class="btn sm" href="#${s.id}/learn">All topics</a></div>
+    </section>
+  </div>`
 }
 function checkHtml(s, C) {
   if (!C.topics.length) return `<h1>Checklist</h1><p class="callout">Notes for ${esc(s.name)} are being written.</p>`
@@ -757,7 +818,7 @@ document.addEventListener('click', (e) => {
     case 'side': document.body.classList.add('side-open'); break
     case 'side-close': document.body.classList.remove('side-open'); break
     case 'yt': playing.add(el.dataset.id); el.outerHTML = ytEmbed(el.dataset.id, true); break
-    case 'lv': { const [sid, tid] = el.closest('[data-lvseg]').dataset.lvseg.split('/'); setLv(sid, tid, +el.dataset.l); if (r.a === 'map') render(); break }
+    case 'lv': { const [sid, tid] = el.closest('[data-lvseg]').dataset.lvseg.split('/'); setLv(sid, tid, +el.dataset.l); if (r.a === 'map' || !r.a) render(); break }
     case 'lv-cycle': setLv(r.subj, el.dataset.t, (lv(r.subj, el.dataset.t) + 1) % 4); render(); break
     case 'tick': {
       setDone(r.subj, el.dataset.k, el.checked)

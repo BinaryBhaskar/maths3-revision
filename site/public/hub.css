@@ -336,15 +336,16 @@ ol.freq { list-style: none; padding: 0; margin: 0; display: grid; gap: 3px; }
 .mm-line { display: grid; grid-template-columns: 150px minmax(0, 1fr) 80px; gap: 12px; align-items: start; padding: 14px 0; border-top: 1px dashed var(--rule); }
 .mm-u { display: flex; flex-direction: column; } .mm-u b { color: var(--accent); font-family: var(--display); }
 .mm-uw { text-align: right; font-family: var(--mono); color: var(--muted); padding-top: 6px; }
-.mm-st { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 14px 0; position: relative; }
-.mm-st li { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; width: 128px; gap: 3px; }
+.mm-st { list-style: none; margin: 0; padding: 0 0 4px; display: flex; flex-wrap: nowrap; position: relative; overflow-x: auto; scrollbar-width: thin; }
+.mm-st li { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; flex: 1 1 0; min-width: 70px; max-width: 150px; gap: 3px; }
+.mm-st li > a { max-width: 100%; overflow-wrap: break-word; hyphens: auto; }
 .mm-st li::before { content: ""; position: absolute; top: 13px; left: 0; right: 0; height: 6px; background: var(--accent); opacity: .85; z-index: 0; }
 .mm-st li:first-child::before { left: 50%; } .mm-st li:last-child::before { right: 50%; }
 .mm-st .st { position: relative; z-index: 1; width: 32px; height: 32px; border-radius: 50%; border: 5px solid var(--accent); background: var(--card); color: #fff; font-weight: 800; cursor: pointer; display: grid; place-items: center; font-size: .8rem; padding: 0; }
 .mm-st .st.l1 { background: var(--l1); } .mm-st .st.l2 { background: var(--l2); } .mm-st .st.l3 { background: var(--l3); }
 .mm-st a { font-family: var(--display); font-weight: 700; font-size: .8rem; line-height: 1.2; color: var(--ink); text-decoration: none; padding: 0 4px; }
 .mm-st small { font-family: var(--mono); font-size: .7rem; color: var(--muted); }
-@media (max-width: 700px) { .mm-line { grid-template-columns: 1fr; } .mm-uw { text-align: left; padding: 0; } .mm-st li { width: 104px; } }
+@media (max-width: 700px) { .mm-line { grid-template-columns: 1fr; } .mm-uw { text-align: left; padding: 0; } }
 
 /* checklist */
 .ck-u { font-family: var(--display); font-size: 1.2rem; margin: 1.4rem 0 .6rem; display: flex; align-items: center; gap: .5rem; }
@@ -359,3 +360,19 @@ ol.freq { list-style: none; padding: 0; margin: 0; display: grid; gap: 3px; }
 .ck-list code { display: block; font-size: .75rem; color: var(--accent); }
 .ck-list li.done span { text-decoration: line-through; color: var(--muted); }
 @media (max-width: 400px) { .ck-grid { grid-template-columns: 1fr; } }
+
+/* subject dashboard */
+.dash-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 14px; }
+.dash-2 { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 14px; margin-top: 14px; }
+.dash-exam { border-top: 5px solid var(--accent); display: flex; flex-direction: column; gap: .5rem; }
+.dash-count { display: flex; align-items: baseline; gap: .5rem; } .dash-count b { font-family: var(--display); font-size: 2.6rem; color: var(--accent); line-height: 1.1; }
+.dash-lv { display: flex; flex-wrap: wrap; gap: .3rem 1rem; } .dash-lv span { display: inline-flex; align-items: center; gap: .35rem; }
+.dash-marks .gauge { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin: .4rem 0 .6rem; }
+.dash-marks .gauge svg { width: 220px; max-width: 100%; }
+.stack-s { flex: 1; min-width: 170px; display: grid; gap: .5rem; }
+.ubars { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .45rem .7rem; align-items: center; margin: .4rem 0 .6rem; }
+.ubars > span:first-child, .ubars > span:nth-child(3n+1) { font-family: var(--display); font-weight: 700; color: var(--accent); }
+.ubars .mm-bar { height: 9px; }
+.dash-next { display: grid; gap: .2rem; } .dash-next > .row { padding: .55rem 0; border-top: 1px dashed var(--rule); gap: .6rem; } .dash-next > .row:first-child { border-top: 0; }
+@media (max-width: 900px) { .dash-hero, .dash-2 { grid-template-columns: 1fr; } }
+.dash-exam .btn.primary { white-space: normal; text-align: left; }
