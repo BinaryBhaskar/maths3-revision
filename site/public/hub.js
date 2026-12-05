@@ -136,12 +136,12 @@ function parseNotes(txt) {
       if ((m = line.match(/^# Unit\s*(\d+)\s*[|:–—-]\s*(.+)$/i))) { u = { n: +m[1], title: m[2].trim(), topics: [] }; units.push(u); t = null; continue }
       if ((m = line.match(/^## (t-[\w-]+)\s*\|\s*([^|]+?)\s*(?:\|\s*sims:\s*(.*))?$/))) {
         if (!u) { u = { n: 0, title: 'Topics', topics: [] }; units.push(u) }
-        t = { id: m[1], title: m[2].trim(), sims: (m[3] || '').split(';').map(parseRef).filter(Boolean), body: '', hinglish: '', exam: '', code: [], unit: u }
+        t = { id: m[1], title: m[2].trim(), sims: (m[3] || '').split(';').map(parseRef).filter(Boolean), body: '', hinglish: '', exam: '', code: [], videos: '', unit: u }
         u.topics.push(t); topics.push(t); sec = 'body'; continue
       }
-      if (t && (m = line.match(/^### (Hinglish|Exam answer|Code)\b\s*(?:\|\s*(.*))?$/i))) {
+      if (t && (m = line.match(/^### (Hinglish|Exam answer|Code|Videos)\b\s*(?:\|\s*(.*))?$/i))) {
         const k = m[1].toLowerCase()
-        if (k === 'code') { t.code.push({ title: (m[2] || 'Program').trim(), raw: '' }); sec = 'code' } else sec = k === 'hinglish' ? 'hinglish' : 'exam'
+        if (k === 'code') { t.code.push({ title: (m[2] || 'Program').trim(), raw: '' }); sec = 'code' } else sec = k === 'hinglish' ? 'hinglish' : k === 'videos' ? 'videos' : 'exam'
         continue
       }
     }
@@ -149,7 +149,10 @@ function parseNotes(txt) {
     if (!t) { if (!u) intro += line + '\n'; continue }
     if (sec === 'code') t.code.at(-1).raw += line + '\n'; else t[sec] += line + '\n'
   }
-  for (const x of topics) x.code = x.code.map((c) => ({ title: c.title, ...splitCode(c.raw) })).filter((c) => c.src)
+  for (const x of topics) {
+    x.code = x.code.map((c) => ({ title: c.title, ...splitCode(c.raw) })).filter((c) => c.src)
+    x.videos = x.videos.split('\n').map((l) => l.match(/^\s*-\s*([\w-]{11})\s*\|\s*([^|]+?)\s*(?:\|\s*(.+?))?\s*$/)).filter(Boolean).map((m) => ({ id: m[1], title: m[2], ch: m[3] || '' }))
+  }
   return { intro: intro.replace(/^#[^\n]*\n/, '').trim(), units: units.filter((x) => x.topics.length), topics, byId: Object.fromEntries(topics.map((x) => [x.id, x])) }
 }
 function parsePyqs(txt) {
@@ -333,6 +336,11 @@ function overviewHtml(s, C) {
       <ul>${u.topics.map((t) => `<li><a href="#${s.id}/${t.id}"><i class="dot l${lv(s.id, t.id)}" data-dot="${s.id}/${t.id}" title="${esc(t.title)}: ${LV_LONG[lv(s.id, t.id)]}"></i>${esc(t.title)}</a>
         ${t.sims.length ? '<span class="chip" title="Has a step-by-step visualiser">▶ sim</span>' : ''}${C.asked[t.id] ? `<span class="chip">${C.asked[t.id].length}× asked</span>` : ''}</li>`).join('')}</ul></section>`).join('')}</div>`
 }
+const playing = new Set()
+const ytEmbed = (id, autoplay) => `<iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0${autoplay ? '&autoplay=1' : ''}" title="YouTube video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`
+const ytCard = (v) => `<figure class="yt-card"><div class="yt-frame">${playing.has(v.id) ? ytEmbed(v.id, false)
+  : `<button type="button" data-act="yt" data-id="${esc(v.id)}" style="background-image:url(https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg)" aria-label="Play video: ${esc(v.title)}"></button>`}</div>
+  <figcaption><span>${esc(v.title)}${v.ch ? ` <span class="muted">· ${esc(v.ch)}</span>` : ''}</span><a href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener">YouTube ↗</a></figcaption></figure>`
 function topicHtml(s, C, t) {
   const i = C.topics.indexOf(t), prev = C.topics[i - 1], next = C.topics[i + 1]
   const asked = C.asked[t.id] || []
@@ -347,6 +355,7 @@ function topicHtml(s, C, t) {
     ${t.exam.trim() ? `<section class="exam-ans"><h2>Exam answer</h2><div class="callout exam md">${mdc(t.exam)}</div></section>` : ''}
     ${t.hinglish.trim() ? `<details class="hinglish"><summary>Hinglish tip</summary><div class="md">${mdc(t.hinglish)}</div></details>` : ''}
     ${t.code.length ? `<section class="t-code"><h2>Programs</h2>${t.code.map((c, k) => codeHtml(`${s.id}/${t.id}/${k}`, c)).join('')}</section>` : ''}
+    ${t.videos.length ? `<section class="t-videos"><h2>Watch</h2><div class="yt-grid">${t.videos.map(ytCard).join('')}</div></section>` : ''}
     ${asked.length ? `<section class="t-pyq"><h2>Asked in past papers</h2><ul>${asked.map((q) => `<li><a href="#${s.id}/pyq/${q.id}">${esc(q.paper)}${q.marks ? ` · ${esc(q.marks)} marks` : ''}</a> — ${esc(plain(q.Q).slice(0, 140))}${plain(q.Q).length > 140 ? '…' : ''}</li>`).join('')}</ul></section>` : ''}
     <nav class="t-nav">${prev ? `<a class="btn" href="#${s.id}/${prev.id}">← ${esc(prev.title)}</a>` : '<span></span>'}${next ? `<a class="btn" href="#${s.id}/${next.id}">${esc(next.title)} →</a>` : `<a class="btn" href="#${s.id}/pyq">Past papers →</a>`}</nav>
   </article>`
@@ -689,6 +698,7 @@ document.addEventListener('click', (e) => {
   switch (act) {
     case 'side': document.body.classList.add('side-open'); break
     case 'side-close': document.body.classList.remove('side-open'); break
+    case 'yt': playing.add(el.dataset.id); el.outerHTML = ytEmbed(el.dataset.id, true); break
     case 'lv': { const [sid, tid] = el.closest('[data-lvseg]').dataset.lvseg.split('/'); setLv(sid, tid, +el.dataset.l); break }
     case 'ask-topic': ask('Explain this topic simply, then tell me exactly what to write for an 8-mark answer.'); break
     case 'sim-first': simStep(sim.id, 0); break

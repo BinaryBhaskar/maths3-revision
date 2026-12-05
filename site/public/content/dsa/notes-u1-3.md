@@ -77,6 +77,11 @@ A data structure is a systematic way of organizing, storing, and accessing data 
 **5. Time Complexity & Big-O:**
 Time complexity $T(n)$ counts key operations for input size $n$. Big-O notation $O(g(n))$ gives the **upper bound** on growth rate as $n \to \infty$ (e.g., linear search is $O(n)$, binary search is $O(\log n)$).
 
+### Videos
+- 7dz8Iaf_weM | L-1.3: Asymptotic Notations · Big O · Big Omega · Theta Notations · Most Imp Topic Of Algorithm | Gate Smashers
+- 9TlHvipP5yA | 1.5.1 Time Complexity #1 | Abdul Bari
+- vgSKOMsjLbc | Time Complexity and Big O Notation (with notes) | CodeWithHarry
+
 ## t-arrays-address | Arrays & Memory Address Calculation | sims: address?M=25&N=4&base=220&w=4&J=4&K=2 ; address?M=26&N=4&base=100&w=4&J=11&K=4
 
 An **array** is a linear, homogeneous data structure storing a finite collection of elements of the same data type in **contiguous memory locations**. Random access takes $O(1)$ time using an index.
@@ -240,6 +245,11 @@ int main() {
 2
 ```
 
+### Videos
+- BNA6Sb1wM8E | Lec-6: 2D Arrays · Addressing in 2D Arrays · Row Major Order | Gate Smashers
+- lBL8327gq8I | 2D Arrays in C++ · Part 1 · DSA Series by Shradha Ma'am | Apna College
+- GJ6w1EP-jgI | 2D Arrays · Addressing in 2D (Two Dimensional) Array · C++ Course #lec48 | Jenny's Lectures CS IT
+
 ## t-searching | Searching: Linear & Binary Search | sims: search?algo=linear&data=10,25,30,45,50&item=30 ; search?algo=binary&data=11,22,30,33,40,44,55,60,66,77,80,88,99&item=85
 
 **Searching** finds whether a target `ITEM` exists in a collection and returns its index (`LOC`).
@@ -376,6 +386,11 @@ int main() {
 11 22 30 33 40 44 55 60 66 77 80 88 99
 85
 ```
+
+### Videos
+- C46QfTjVCNU | 7.1 Linear Search Algorithm · Linear Search in C · Data Structures Tutorials | Jenny's Lectures CS IT
+- ZHCP9vFOJiU | Linear Vs Binary Search + Code in C Language (With Notes) | CodeWithHarry
+- TbbSJrY5GqQ | Binary Search Algorithm - Iterative and Recursive Method · [Theory + Code] with Example | Apna College
 
 ## t-simple-sorts | Elementary Sorts: Bubble, Selection & Insertion Sort | sims: sort?algo=bubble&data=67,44,82,17,20 ; sort?algo=selection&data=67,44,82,17,20 ; sort?algo=insertion&data=67,44,82,17,20
 
@@ -546,6 +561,11 @@ int main() {
 5
 67 44 82 17 20
 ```
+
+### Videos
+- o4bAoo_gFBU | 7.3 Bubble Sort Algorithm· Data Structures Tutorials | Jenny's Lectures CS IT
+- 1jCFUv-Xlqo | Sorting Algorithms · Bubble Sort, Selection Sort & Insertion Sort · DSA Series by Shradha Ma'am | Apna College
+- HGk_ypEuS24 | Sorting - Part 1 · Selection Sort, Bubble Sort, Insertion Sort · Strivers A2Z DSA Course | take U forward
 
 ## t-divide-conquer-sorts | Divide & Conquer Sorts: Quick Sort & Merge Sort | sims: sort?algo=quick&data=44,33,11,55,77,90,40,80,70 ; sort?algo=quick&data=25,10,35,15,5,45,75,20 ; sort?algo=merge&data=11,6,21,16,31,26,41,36
 
@@ -718,6 +738,11 @@ int main() {
 8
 11 6 21 16 31 26 41 36
 ```
+
+### Videos
+- 7h1s2SojIRw | 2.8.1  QuickSort Algorithm | Abdul Bari
+- tWCaFVJMUi8 | L-3.1: How Quick Sort Works · Performance of Quick Sort with Example · Divide and Conquer | Gate Smashers
+- QN9hnmAgmOc | 7.6 Quick Sort in Data Structure · Sorting Algorithm · DSA Full Course | Jenny's Lectures CS IT
 
 # Unit 2 | Linked Lists
 
@@ -913,6 +938,11 @@ int main() {
 10 20 30 40 50
 30 25
 ```
+
+### Videos
+- R9PTBwOzceo | Introduction to Linked List | Neso Academy
+- TWMCMvfEAv4 | Introduction to Linked List in Data Structures (With Notes) | CodeWithHarry
+- LyuuqCVkP5I | Introduction to Linked List · Data Structures & Algorithms | Shradha Khapra
 
 ## t-sll-insert-delete | Singly Linked List: Insertion & Deletion | sims: list?kind=singly&init=10,20,30&ops=insbeg:5,insend:40,inspos:25@3,delbeg,delend,del:20
 
@@ -1141,6 +1171,11 @@ int main() {
 30
 ```
 
+### Videos
+- dq3F3e9o2DM | 2.5 Insertion of a Node in Linked List(at Beginning,End,Specified Position)with Code · DSA Tutorials | Jenny's Lectures CS IT
+- LyuuqCVkP5I | Introduction to Linked List · Data Structures & Algorithms | Shradha Khapra
+- ewCc7O2K5SM | Insertion of a Node in a Linked List Data Structure | CodeWithHarry
+
 ## t-dll-cll-header | Doubly, Circular, Header Linked Lists & Array vs Linked List | sims: list?kind=doubly&init=10,20,30&ops=insbeg:5,insend:40,del:20 ; list?kind=circular&init=10,20,30&ops=insbeg:5,insend:40,delbeg
 
 #### 1. Doubly Linked List (DLL)
@@ -1352,6 +1387,11 @@ int main() {
 10 20 30 40
 ```
 
+### Videos
+- DWpVGpNfDmM | 2.2 Types of Linked List in Data Structures · DSA Full Course | Jenny's Lectures CS IT
+- 41lXYJID3OQ | Circular Linked List and Operations in Data Structures (With Notes) | CodeWithHarry
+- bO5DasTsaRQ | Doubly Linked List Tutorial | Shradha Khapra
+
 # Unit 3 | Stacks & Queues
 
 ## t-stack-basics | Stack: Array & Linked Implementation, PUSH & POP | sims: stack?size=5&ops=push:10,push:20,push:30,pop,push:40
@@ -1527,6 +1567,11 @@ int main() {
 15 25 35
 ```
 
+### Videos
+- VmsTAVpz0xo | 3.2 Implementation of Stack using Array · Data Structure and Algorithm Tutorials | Jenny's Lectures CS IT
+- 7m1DMYAbdiY | Stack Data Structure in One Video · Java Placement Course | Apna College
+- 0X-fV-1ir9c | Introduction to STACKS · Data Structures & Algorithms · Lecture 66 | Shradha Khapra
+
 ## t-infix-postfix-prefix | Infix to Postfix & Prefix Conversion | sims: expr?mode=postfix&e=A%2BB*(Z/D)/E-F*(G-S) ; expr?mode=prefix&e=M/N-O%2BP*Q-M*O
 
 #### Expression Notations
@@ -1683,6 +1728,11 @@ int main() {
 A+B*(Z/D)/E-F*(G-S)
 ```
 
+### Videos
+- PAceaOSnxQs | 3.6 Infix to Postfix using Stack · Data Structure and Algorithm | Jenny's Lectures CS IT
+- 422Q_yx2yA8 | Infix, Prefix and Postfix Expressions | CodeWithHarry
+- N1Sr-j-cf4c | Lec-40: Infix to postfix Conversion using Stack · Infix➡️Postfix Conversion with examples | Gate Smashers
+
 ## t-postfix-eval-recursion | Postfix Evaluation & Recursion Basics | sims: expr?mode=eval&e=562%2B*84/-
 
 #### Evaluating a Postfix Expression
@@ -1807,6 +1857,11 @@ int main() {
 ```stdin
 6
 ```
+
+### Videos
+- MeRb_1bddWg | Evaluation of Prefix and Postfix expressions using stack | mycodeschool
+- u3paQa8KXu0 | 3.10 Postfix Expression Evaluation using Stack · Data Structures and Algorithms | Jenny's Lectures CS IT
+- dc4bfoxIbu8 | Lec-42: Postfix Expression Evaluation · Stack Application · Data Structure | Gate Smashers
 
 ## t-queue-linear | Queue: Array & Linked Implementation, Enqueue & Dequeue | sims: queue?kind=linear&size=5&ops=enq:10,enq:20,enq:30,deq,enq:40
 
@@ -1982,6 +2037,11 @@ int main() {
 ```stdin
 10 20 30
 ```
+
+### Videos
+- YqrFeU90Coo | 4.2 Implementation of Queue using Arrays · Data Structures & Algorithm Tutorials | Jenny's Lectures CS IT
+- okr-XE8yTO8 | Data structures: Array implementation of Queue | mycodeschool
+- va_6RmSrKCg | Complete Queue Data Structure · in One Shot · Java Placement Course | Apna College
 
 ## t-queue-variants | Circular Queue, Deque & Priority Queue | sims: queue?kind=circular&size=5&ops=enq:10,enq:20,enq:30,enq:40,deq,deq,enq:50,enq:60 ; queue?kind=deque&size=5&ops=insr:10,insr:20,insf:5,delf,delr
 
@@ -2172,3 +2232,8 @@ int main() {
 ```stdin
 10 20 5
 ```
+
+### Videos
+- pqg0SOPRlJ4 | 4.7 DEQUE in Data Structure · Introduction to DEQue - Double Ended Queue | Jenny's Lectures CS IT
+- KqTJ5MAUj80 | Introduction to Circular Queue in Data Structures | CodeWithHarry
+- m9SVfOYTaBQ | Priority Queue Explained in Hindi l Data Structure | 5 Minutes Engineering

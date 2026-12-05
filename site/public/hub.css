@@ -304,3 +304,5 @@ table.sv-mat { border-collapse: collapse; font-family: var(--mono); font-size: .
   .sv-arr .cell { min-width: 26px; height: 120px; }
   .sv-arr { gap: 2px; }
 }
+.t-videos .yt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; }
+.t-videos figcaption > span { min-width: 0; }

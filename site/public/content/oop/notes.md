@@ -82,6 +82,11 @@ int main() {
 5000
 ```
 
+### Videos
+- bL-o2xBENY0 | Introduction to C++ · Lecture 1 · C++ and DSA Foundation Course | College Wallah
+- nGJTWaaFdjc | Object Oriented Programming in C++ · C++ Tutorials for Beginners #20 | CodeWithHarry
+- zCja0Jd52KU | Lec-41: OOPS Concepts in C++ Explained Simply · Beginners Guide | Gate Smashers
+
 ## t-udt | User-Defined Data Types (Enums & Anonymous Unions) | sims:
 Besides `struct` and `class`, C++ provides **enumerations (`enum`)** and **unions** (including **anonymous unions**) as user-defined data types inherited and tightened from C.
 
@@ -166,6 +171,43 @@ int main() {
 42
 ```
 
+### Code | Practice: Enum and anonymous union packet
+The Network Packet Router
+
+```cpp
+#include <iostream>
+#include <cstring>
+
+enum PacketType { PING, TEXT, MEDIA };
+
+struct Packet {
+    PacketType type;
+
+    union {
+        int pingID;
+        char message[4];
+    };
+};
+
+int main() {
+    Packet p1;
+
+    p1.type = TEXT;
+
+    strcpy(p1.message, "SOS");
+
+    std::cout << "type = " << p1.type << " (TEXT), message = " << p1.message << std::endl;
+    std::cout << "pingID shares the same bytes: " << p1.pingID << std::endl;
+    std::cout << "sizeof(Packet) = " << sizeof(Packet) << std::endl;
+    return 0;
+}
+```
+
+### Videos
+- jCfR7CFlzts | Structures, Unions & Enums in C++ · C++ Tutorials for Beginners #14 | CodeWithHarry
+- x55jfOd5PEE | ENUMS in C++ | The Cherno
+- Fqn4pSRH6Ec | ENUMS in C++ explained easy 📅 | Bro Code
+
 ## t-classes | Classes, Objects, Inline Functions & Scope Resolution | sims:
 A **class** binds data members and member functions into a single user-defined type, enforcing encapsulation via access specifiers.
 
@@ -244,6 +286,62 @@ int main() {
 ```stdin
 8 5
 ```
+
+### Code | Lab: Bank account class
+Define a class to represent a bank account.
+
+```cpp
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+class BankAccount {
+    string name;
+    int accNum;
+    double balance;
+
+public:
+    void init(string n, int a, double b) {
+        name = n;
+        accNum = a;
+        balance = b;
+    }
+
+    void deposit(double amount) {
+        cout << "Depositing: " << amount << endl;
+        balance += amount;
+    }
+
+    void withdraw(double amount) {
+        cout << "Withdrawing: " << amount << endl;
+        if (amount > balance) {
+            cout << "Insufficient balance\n";
+        } else {
+            balance -= amount;
+        }
+    }
+
+    void display() {
+        cout << "Name: " << name << "\nBalance: " << balance << "\n";
+    }
+};
+
+int main() {
+    BankAccount acc;
+    acc.init("Asha", 101, 5000);
+    acc.deposit(1500);
+    acc.display();
+    acc.withdraw(2000);
+    acc.display();
+    return 0;
+}
+```
+
+### Videos
+- oVvvwEx-gBw | Inline Functions, Default Arguments & Constant Arguments in C++ · C++ Tutorials for Beginners #17 | CodeWithHarry
+- TOG6xCEJU3M | Lec-42: Introduction to Classes & Objects in C++ Programming · OOPS Concept in Easiest Way | Gate Smashers
+- YInf0tMDZI8 | Inline Functions in C++ · C++ Programming Course · Lecture 73 | Jenny's Lectures CS IT
 
 ## t-static | Static Class Members | sims:
 Normally, every object keeps its own separate copy of data members. Marking a member **`static`** makes it belong to the **class as a whole**, shared across all objects.
@@ -324,6 +422,213 @@ int main() {
 3
 ```
 
+### Code | Lab: Static members counting live students
+Write a C++ program to demonstrate the use of static data members and static member functions to track the number of current students.
+
+```cpp
+#include <iostream>
+#include <string>
+using namespace std;
+
+class Student {
+    int rollNo;
+    string name;
+    static int count;
+
+public:
+    Student(int r, string n) : rollNo(r), name(n) {
+        count++;
+    }
+
+    ~Student() {
+        count--;
+    }
+
+    void display() {
+        cout << "Roll no." << rollNo << " : " << name << endl;
+    }
+
+    static int getCount() {
+        return count;
+    }
+};
+
+int Student::count = 0;
+
+int main() {
+    Student s1(1, "Ravi");
+    Student s2(2, "Meera");
+
+    s1.display();
+    s2.display();
+    cout << "Students: " << Student::getCount() << endl;
+
+    {
+        Student s3(3, "Kabir");
+        s3.display();
+        cout << "Students: " << Student::getCount() << endl;
+    }
+
+    cout << "Left the Kabir block." << endl;
+
+    cout << "Students: " << Student::getCount() << endl;
+    return 0;
+}
+```
+
+### Code | Lab: Shopping cart with static total and switch menu
+Write a C++ program to implement a Shopping Cart system using classes, static variables, and switch cases.
+
+```cpp
+#include <iostream>
+#include <string>
+using namespace std;
+
+class Item {
+    int itemCode;
+    string name;
+    float price;
+    int cartQty;
+
+public:
+    static float totalPrice;
+
+    void addItem() {
+        cout << "Enter item code, name, and price: ";
+        cin >> itemCode >> name >> price;
+        cartQty = 0;
+    }
+
+    void addToCart(int qty) {
+        cartQty += qty;
+        totalPrice += price * qty;
+    }
+
+    void removeFromCart(int qty) {
+        if (qty > cartQty) qty = cartQty;
+        totalPrice -= price * qty;
+        cartQty -= qty;
+    }
+
+    void showItem() {
+        if (cartQty > 0) {
+            cout << itemCode << "\t" << name << "\t" << price << "\t" << cartQty << "\t" << price * cartQty << "\n";
+        }
+    }
+
+    void clear() {
+        totalPrice -= price * cartQty;
+        cartQty = 0;
+    }
+
+    int getCode() {
+        return itemCode;
+    }
+
+    static void showBill() {
+        cout << "Total Bill: " << totalPrice << "\n";
+    }
+
+    static void clearBill() {
+        totalPrice = 0;
+    }
+};
+
+float Item::totalPrice = 0;
+
+int main() {
+    Item items[50];
+    int count = 0;
+    int choice;
+
+    do {
+        cout << "\n0. Initialise cart\n1. Add Item\n2. Remove Item\n3. Show Bill\n4. Clear Cart\n5. Exit\nEnter choice: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 0:
+                for (int i = 0; i < count; i++) {
+                    items[i].clear();
+                }
+                Item::clearBill();
+                count = 0;
+                cout << "Cart initialised.\n";
+                break;
+
+            case 1: {
+                int qty;
+                items[count].addItem();
+                cout << "Enter quantity: ";
+                cin >> qty;
+                items[count].addToCart(qty);
+                count++;
+                break;
+            }
+
+            case 2: {
+                int code, qty;
+                cout << "Enter item code to remove: ";
+                cin >> code;
+                bool found = false;
+                for (int i = 0; i < count; i++) {
+                    if (items[i].getCode() == code) {
+                        cout << "Enter quantity to remove: ";
+                        cin >> qty;
+                        items[i].removeFromCart(qty);
+                        found = true;
+                        break;
+                    }
+                }
+                if (!found) cout << "Item not found in cart.\n";
+                break;
+            }
+
+            case 3:
+                cout << "Code\tName\tPrice\tQty\tTotal\n";
+                for (int i = 0; i < count; i++) {
+                    items[i].showItem();
+                }
+                Item::showBill();
+                break;
+
+            case 4:
+                for (int i = 0; i < count; i++) {
+                    items[i].clear();
+                }
+                Item::clearBill();
+                count = 0;
+                cout << "Cart cleared.\n";
+                break;
+
+            case 5:
+                break;
+
+            default:
+                cout << "Invalid choice.\n";
+        }
+    } while (choice != 5);
+
+    return 0;
+}
+```
+```stdin
+1
+11 Pen 10 3
+1
+12 Book 50 2
+3
+2
+11
+1
+3
+5
+```
+
+### Videos
+- QcLI2zGVYFo | Static Data Members & Methods in C++ OOPS · C++ Tutorials for Beginners #24 | CodeWithHarry
+- 1QTZeeDL0bc | Static Data Members in C++ & Static Member Functions in C++·C++ programming tutorials for Beginners | Simple Snippets
+- qXmy-z4_1gg | Static Members & Static Functions · C++ Programming | Gate Smashers
+
 ## t-objects-passing | Passing, Returning & Assigning Objects | sims:
 Objects in C++ behave like first-class variables: you can pass them to functions, return them from functions, assign one object to another, and link objects together via pointers.
 
@@ -400,6 +705,64 @@ int main() {
 3.5 2.0
 1.5 4.5
 ```
+
+### Code | Lab: Add two Time objects (pass and return objects)
+Create a class Time to store time in hours and minutes and a function to add two Time objects.
+
+```cpp
+#include <iostream>
+using namespace std;
+
+class Time {
+    int hours, minutes;
+
+public:
+    Time(int h = 0, int m = 0) : hours(h), minutes(m) {}
+
+    void getTime() {
+        cout << "Enter hours and minutes: ";
+        cin >> hours >> minutes;
+    }
+
+    Time sum(Time t2) {
+        Time t;
+        t.minutes = minutes + t2.minutes;
+        t.hours = hours + t2.hours + t.minutes / 60;
+        t.minutes %= 60;
+        return t;
+    }
+
+    void display() {
+        cout << hours << " hrs " << minutes << " mins\n";
+    }
+};
+
+int main() {
+    Time t1, t2, t3;
+    t1.getTime();
+    t2.getTime();
+
+    t3 = t1.sum(t2);
+
+    cout << "Time 1: ";
+    t1.display();
+    cout << "Time 2: ";
+    t2.display();
+    cout << "Sum: ";
+    t3.display();
+
+    return 0;
+}
+```
+```stdin
+2 45
+1 30
+```
+
+### Videos
+- aKnc1A5NOKo | Array of Objects & Passing Objects as Function Arguments in C++ · C++ Tutorials for Beginners #25 | CodeWithHarry
+- TOG6xCEJU3M | Lec-42: Introduction to Classes & Objects in C++ Programming · OOPS Concept in Easiest Way | Gate Smashers
+- p8X6XuS3QoM | C++ Passing and Returning Objects from Functions in Hindi | Easy Engineering Classes
 
 ## t-friend | Friend Functions & Friend Classes | sims:
 Normally, non-member functions cannot access `private` or `protected` data of a class. A **`friend`** declaration grants a specific external function or another entire class privileged access to private/protected members.
@@ -490,6 +853,66 @@ int main() {
 ```stdin
 15 25
 ```
+
+### Code | Lab: USD vs INR with a friend function
+Write a C++ program with USD and INR classes to find the greater currency value using a friend function (1 USD = 95 INR).
+
+```cpp
+#include <iostream>
+using namespace std;
+
+class INR;
+
+class USD {
+    float amount;
+
+public:
+    USD(float a = 0) : amount(a) {}
+
+    void display() {
+        cout << "$" << amount << endl;
+    }
+
+    friend void findMax(USD, INR);
+};
+
+class INR {
+    float amount;
+
+public:
+    INR(float a = 0) : amount(a) {}
+
+    void display() {
+        cout << "Rs. " << amount << endl;
+    }
+
+    friend void findMax(USD, INR);
+};
+
+void findMax(USD u, INR i) {
+    float usdInInr = u.amount * 95;
+    if (usdInInr > i.amount) {
+        cout << "$" << u.amount << " is greater than Rs. " << i.amount << endl;
+    } else if (i.amount > usdInInr) {
+        cout << "Rs. " << i.amount << " is greater than $" << u.amount << endl;
+    } else {
+        cout << "Both amounts are equal" << endl;
+    }
+}
+
+int main() {
+    USD u(50);
+    INR i(4500);
+
+    findMax(u, i);
+    return 0;
+}
+```
+
+### Videos
+- HK6gnkQIgqI | Friend Functions in C++ · C++ Tutorials for Beginners #26 | CodeWithHarry
+- HqnVgvBR4pA | Friend Functions in C++ Programming · Object Oriented Programming in C++ | Simple Snippets
+- lcrZvDoYaj8 | Lec-44: Friend Function/Class in C++ Explained with Examples · OOPs Concepts | Gate Smashers
 
 # Unit 2 | Arrays, Pointers, References, Dynamic Allocation & Constructors
 
@@ -626,6 +1049,48 @@ int main() {
 40 12 35 8
 ```
 
+### Code | Lab: Older person using the this pointer
+Write a C++ program to compare two persons by age and return the older person using the 'this' pointer.
+
+```cpp
+#include <iostream>
+#include <string>
+using namespace std;
+
+class Person {
+    string name;
+    int age;
+
+public:
+    Person(string name, int age) {
+        this->name = name;
+        this->age = age;
+    }
+
+    Person& older(Person& p) {
+        if (p.age > this->age) return p;
+        return *this;
+    }
+
+    void display() {
+        cout << name << " (" << age << ")\n";
+    }
+};
+
+int main() {
+    Person p1("Alice", 21), p2("Bob", 25);
+    Person res = p1.older(p2);
+    cout << "Older: ";
+    res.display();
+    return 0;
+}
+```
+
+### Videos
+- qYEjR6M0wSk | Pointers in C++ · In Detail · DSA Series by Shradha Ma'am | Apna College
+- aKnc1A5NOKo | Array of Objects & Passing Objects as Function Arguments in C++ · C++ Tutorials for Beginners #25 | CodeWithHarry
+- ecePzBvAMKg | Lec-31: Understanding Pointers in C++ Programming · Step-by-Step Guide with Examples | Gate Smashers
+
 ## t-references | References (Parameters, Return & Independent) | sims:
 A **reference variable** is an **alias** (alternate name) for an already existing variable. Declared using `&` in a declaration (`int& ref = x;`), it shares the exact same memory address as `x`.
 
@@ -691,6 +1156,83 @@ int main() {
 ```stdin
 12 30
 ```
+
+### Code | Practice: Independent reference, call and return by reference
+```cpp
+#include <iostream>
+
+class BaseClass {
+public:
+    virtual void displayType() { std::cout << "This is the Base Class layout." << std::endl; }
+};
+
+class DerivedClass : public BaseClass {
+public:
+    void displayType() override { std::cout << "This is the Derived Class layout." << std::endl; }
+};
+
+class Counter {
+public:
+    int count = 0;
+};
+
+// 1. Reference Parameter / Call by Reference
+// Avoids copying overhead; manipulates the target original data element directly.
+void incrementValue(int& valueRef) {
+    valueRef++;
+}
+
+// 2. Passing References to Objects
+void resetCounter(Counter& cRef) {
+    cRef.count = 0; // Updates the target object variable directly
+}
+
+// 3. Return by Reference
+// Returns an actual alias back. Allows the function call expression to exist on the LEFT side of "="!
+int& globalArrayLookup(int index, int* sourceArray) {
+    return sourceArray[index]; 
+}
+
+int main() {
+    std::cout << "=== TOPIC: REFERENCES & POINTERS ===" << std::endl;
+
+    // 4. Independent Reference
+    // Must be bound directly to an existing variable upon declaration. Cannot be NULL or re-assigned.
+    int primaryData = 10;
+    int& independentRef = primaryData; 
+    independentRef = 50; // Alters primaryData directly
+    std::cout << "Independent Reference Value Update: " << primaryData << std::endl;
+
+    // Call by Reference Check
+    int targetNum = 5;
+    incrementValue(targetNum);
+    std::cout << "Value post call-by-reference function: " << targetNum << std::endl;
+
+    // Return by Reference Assignment Check
+    int grades[3] = {70, 80, 90};
+    globalArrayLookup(1, grades) = 99; // Overwrites the element at index 1 directly!
+    std::cout << "Modified array element via Return-by-Reference: " << grades[1] << std::endl;
+
+    // 5. Type Checking C++ Pointers
+    int numericalVal = 100;
+    int* pInt = &numericalVal;
+    // double* pDouble = pInt; // COMPILER ERROR: C++ enforces strict static data type pointer rules.
+
+    // 6. Pointer to Derived Types
+    std::cout << "\n--- Polymorphic Base Pointer Execution ---" << std::endl;
+    BaseClass* polymorphismPtr;
+    DerivedClass derivedObj;
+    polymorphismPtr = &derivedObj; // Completely valid context rule: Base pointer targets Derived object
+    polymorphismPtr->displayType(); // Executes derived method implementation due to virtual keyword behavior
+
+    return 0;
+}
+```
+
+### Videos
+- a7Wim2t053E | C++ Reference Variables & Typecasting · C++ Tutorials for Beginners #7 | CodeWithHarry
+- IzoFn3dfsPA | REFERENCES in C++ | The Cherno
+- gjfCkm5sjkE | Lec-32: Call by Value & Call by Reference · C++ programming for beginners | Gate Smashers
 
 ## t-dynamic-mem | Dynamic Memory Allocation (`new`, `delete` & Smart Pointers) | sims:
 Dynamic Memory Allocation (DMA) allocates memory at **runtime** on the **heap** (free store), rather than fixed compile-time stack/static sizes.
@@ -776,6 +1318,59 @@ int main() {
 4
 10 20 30 40
 ```
+
+### Code | Lab: new[] and delete[] for an array of Complex objects
+Write a C++ program to demonstrate dynamic memory allocation using 'new' and 'delete' operators for an array of complex numbers.
+
+```cpp
+#include <iostream>
+using namespace std;
+
+class Complex {
+    float real, imag;
+
+public:
+    void get() {
+        cin >> real >> imag;
+    }
+
+    void display() {
+        cout << real << " + " << imag << "i\n";
+    }
+};
+
+int main() {
+    int n;
+    cout << "Enter number of elements: ";
+    cin >> n;
+
+    Complex* arr = new Complex[n];
+
+    for (int i = 0; i < n; i++) {
+        cout << "Enter real and imag for number " << i + 1 << ": ";
+        arr[i].get();
+    }
+
+    cout << "\nComplex Numbers:\n";
+    for (int i = 0; i < n; i++) {
+        arr[i].display();
+    }
+
+    delete[] arr;
+    return 0;
+}
+```
+```stdin
+3
+1 2
+3 4
+5 6
+```
+
+### Videos
+- 2Y0b9nFA9s8 | Revisiting Pointers: new and delete Keywords in CPP · C++ Tutorials for Beginners #50 | CodeWithHarry
+- q6_lN-CQN2s | Lec-36: Static vs Dynamic Memory Allocation in C++ · Memory Management | Gate Smashers
+- gVGnOsB1n_o | New and Delete Operators in C++ · Dynamic Memory Allocation · CPP Programming Video Tutorial | LearningLad
 
 ## t-constructors | Constructors (Default, Parameterized, Overloaded & Copy) | sims:
 A **constructor** is a special member function with the **same name as the class** and **no return type** (not even `void`). It runs automatically whenever an object is instantiated to initialize its data members.
@@ -864,6 +1459,42 @@ int main() {
 5 8 4
 ```
 
+### Code | Lab: Default, parameterized and copy constructors
+Write a C++ program to create a Complex class representing complex numbers. Demonstrate the use of default constructor, parameterized constructor and copy constructor
+
+```cpp
+#include <iostream>
+using namespace std;
+
+class Complex {
+    float real, imag;
+public:
+    Complex() : real(0), imag(0) {
+        cout << real << " + " << imag << "i : created by Default constructor\n";
+    }
+
+    Complex(float r, float i) : real(r), imag(i) {
+        cout << real << " + " << imag << "i : created by Parameterized constructor\n";
+    }
+
+    Complex(const Complex& c) : real(c.real), imag(c.imag) {
+        cout << real << " + " << imag << "i : created by Copy constructor\n";
+    }
+};
+
+int main() {
+    Complex c1;
+    Complex c2(3, 4);
+    Complex c3 = c2;
+    return 0;
+}
+```
+
+### Videos
+- EEJUPXFKe8Q | Constructors In C++ · C++ Tutorials for Beginners #29 | CodeWithHarry
+- aD6uxHWec-E | Lec-45: Constructors in OOPs 🙊 C++ with Examples· C++ programming for Beginners | Gate Smashers
+- 6R-CFloUX0U | Constructor, destructor and Copy Constructor in C++ | Chai aur Code
+
 ## t-destructors | Destructors & Order of Constructor/Destructor Calls | sims:
 A **destructor** is a special member function prefixed with a tilde (`~ClassName()`) that executes automatically when an object's lifetime ends, releasing resources such as dynamic memory (`delete[]`) or open file handles.
 
@@ -938,6 +1569,90 @@ int main() {
 1
 ```
 
+### Code | Practice: Deep-copy constructor and destructor freeing memory
+```cpp
+#include <iostream>
+#include <string>
+
+class Student {
+private:
+    std::string name;
+    int* grades; // Pointer for dynamic memory tracking inside the class
+
+public:
+    // 1. Introduction & Default Constructor
+    // Access Specifier Note: Placed in 'public' so instantiation is permitted outside the class.
+    Student() {
+        name = "Unknown";
+        grades = new int[3]{0, 0, 0}; // Initializing allocated memory
+        std::cout << "[Default Constructor] Object created with no explicit values." << std::endl;
+    }
+
+    // 2. Parameterized Constructor
+    Student(std::string studentName) {
+        name = studentName;
+        grades = new int[3]{90, 85, 95};
+        std::cout << "[Parameterized Constructor] Object created for: " << name << std::endl;
+    }
+
+    // 3. Multiple Constructors / Constructor with Default Arguments
+    // This handles both (int) and (int, string) signatures due to the default argument value.
+    Student(int performanceScore, std::string category = "General") {
+        name = "Assigned (" + category + ")";
+        grades = new int[3]{performanceScore, performanceScore, performanceScore};
+        std::cout << "[Default Arg Constructor] Category initialized to: " << category << std::endl;
+    }
+
+    // 4. Copy Constructor (CRITICAL EXAM TOPIC)
+    // Must pass source by reference (const Student& source) to avoid infinite layout recursion!
+    Student(const Student& source) {
+        this->name = source.name + " (Copied Instance)";
+        
+        // DEEP COPY MECHANISM:
+        // Allocating completely unique memory space instead of copying the raw address pointer.
+        this->grades = new int[3];
+        for (int i = 0; i < 3; i++) {
+            this->grades[i] = source.grades[i]; // Copying actual values over
+        }
+        std::cout << "[Copy Constructor] Deep copy completed successfully." << std::endl;
+    }
+
+    // 5. Destructor
+    // Automatically invoked when object leaves its scope block or 'delete' is called.
+    ~Student() {
+        delete[] grades; // Clean up the allocated heap array inside the object to avoid memory leaks
+        std::cout << "[Destructor] Memory cleared out for " << name << "." << std::endl;
+    }
+
+    void showData() {
+        std::cout << "Student Profile: " << name << " -> Grade 1: " << grades[0] << std::endl;
+    }
+};
+
+int main() {
+    std::cout << "=== TOPIC: CONSTRUCTORS & DESTRUCTORS ===" << std::endl;
+
+    // Instantiation variations
+    Student s1;                  // Default
+    Student s2("Riya");         // Parameterized
+    Student s3(92);              // Using default parameter rule ("General")
+    
+    std::cout << "\n--- Triggering Copy Constructor ---" << std::endl;
+    Student s4 = s2;             // Invokes Copy Constructor
+    
+    s2.showData();
+    s4.showData();
+
+    std::cout << "\n--- Stack Cleanup Approaching ---" << std::endl;
+    return 0;
+}
+```
+
+### Videos
+- rm4tGxWBkqs | Destructor in C++ in Hindi · C++ Tutorials for Beginners #35 | CodeWithHarry
+- hAA8FBq2bA4 | Constructors & Destructors in C++ Programming · Object Oriented Programming Concepts | Simple Snippets
+- D8cWquReFqw | Destructors in C++ | The Cherno
+
 # Unit 3 | Overloading & Type Conversion
 
 ## t-func-overload | Function Overloading & Overload Resolution | sims:
@@ -1005,6 +1720,53 @@ int main() {
 ```stdin
 4 6 3 2.0
 ```
+
+### Code | Lab: Volume of cube, cylinder and cuboid
+Write a C++ program to calculate the volume of different geometric shapes (Cube, Cylinder, and Cuboid) using function overloading.
+
+```cpp
+#include <iostream>
+using namespace std;
+
+float volume(float s) {
+    return s * s * s;
+}
+
+float volume(float r, float h) {
+    return 3.14 * r * r * h;
+}
+
+float volume(float l, float b, float h) {
+    return l * b * h;
+}
+
+int main() {
+    float s, r, h, l, b;
+    cout << "Enter side of cube: ";
+    cin >> s;
+    cout << "Volume of cube: " << volume(s) << endl;
+
+    cout << "Enter radius and height of cylinder: ";
+    cin >> r >> h;
+    cout << "Volume of cylinder: " << volume(r, h) << endl;
+
+    cout << "Enter length, breadth and height of cuboid: ";
+    cin >> l >> b >> h;
+    cout << "Volume of cuboid: " << volume(l, b, h) << endl;
+
+    return 0;
+}
+```
+```stdin
+3
+2 5
+2 3 4
+```
+
+### Videos
+- 8qZb09suSHY | Function Overloading with Examples in C++ · C++ Tutorials for Beginners #19 | CodeWithHarry
+- dh0mKAPFzlQ | Function Overloading in C++ Programming | Simple Snippets
+- 7mqEAihxJks | Lec-55: Function overloading in C++ Programming · C++ programming for beginners · C++ by Varun sir | Gate Smashers
 
 ## t-op-unary-binary | Operator Overloading: Member Functions (Unary, Binary & Shorthand) | sims:
 **Operator overloading** lets C++ operators (`+`, `++`, `==`, `+=`, etc.) work on user-defined classes by defining `operator@` functions. It gives syntactic convenience without inventing new operator symbols or changing precedence/arity.
@@ -1105,6 +1867,128 @@ int main() {
 ```stdin
 1 45 2 30
 ```
+
+### Code | Lab: Unary minus, binary + and - for Complex
+Write a C++ program to demonstrate operator overloading by overloading unary minus (-), binary addition (+), and binary subtraction (-) for a Complex class.
+
+```cpp
+#include <iostream>
+using namespace std;
+
+class Complex {
+    float real, imag;
+
+public:
+    Complex(float r = 0, float i = 0) : real(r), imag(i) {}
+
+    Complex operator-() {
+        return Complex(-real, -imag);
+    }
+
+    Complex operator+(Complex c) {
+        return Complex(real + c.real, imag + c.imag);
+    }
+
+    Complex operator-(Complex c) {
+        return Complex(real - c.real, imag - c.imag);
+    }
+
+    void display() {
+        cout << real << " + " << imag << "i\n";
+    }
+};
+
+int main() {
+    Complex c1(5, 3), c2(2, 4);
+
+    cout << "c1: ";
+    c1.display();
+    cout << "c2: ";
+    c2.display();
+
+    Complex sum = c1 + c2;
+    cout << "c1 + c2: ";
+    sum.display();
+
+    Complex diff = c1 - c2;
+    cout << "c1 - c2: ";
+    diff.display();
+
+    Complex neg = -c1;
+    cout << "-c1: ";
+    neg.display();
+
+    return 0;
+}
+```
+
+### Code | Lab: Prefix and postfix ++ / -- for Page
+Write a C++ program to overload unary increment (++) and decrement (--) operators in both prefix and postfix forms for a Page class.
+
+```cpp
+#include <iostream>
+using namespace std;
+
+class Page {
+    int pageNo;
+
+public:
+    Page(int p = 1) : pageNo(p) {}
+
+    Page& operator++() {
+        ++pageNo;
+        return *this;
+    }
+
+    Page operator++(int) {
+        Page temp = *this;
+        pageNo++;
+        return temp;
+    }
+
+    Page& operator--() {
+        --pageNo;
+        return *this;
+    }
+
+    Page operator--(int) {
+        Page temp = *this;
+        pageNo--;
+        return temp;
+    }
+
+    void display() {
+        cout << "Page: " << pageNo << endl;
+    }
+};
+
+int main() {
+    Page p(10);
+
+    ++p;
+    cout << "Prefix ++: ";
+    p.display();
+
+    p++;
+    cout << "Postfix ++: ";
+    p.display();
+
+    --p;
+    cout << "Prefix --: ";
+    p.display();
+
+    p--;
+    cout << "Postfix --: ";
+    p.display();
+
+    return 0;
+}
+```
+
+### Videos
+- BO2KagRMS3M | Operator Overloading in C++ Programming · C++ Programming for Beginners | Simple Snippets
+- _SrCMbCsn2w | Lec-58: Operator overloading in C++ Programming · C++ programming for beginners · C++ by Varun sir | Gate Smashers
+- cPfcLaP_DqA | Operator overloading in c++ · What is overloading in OOP · types of operator overloading in C++ | Learn Coding
 
 ## t-op-friend-special | Friend Operator Overloading, Special Operators & Type Conversion | sims:
 Some operators **cannot** be written as member functions of your class because the left-hand operand is not an object of your class—for example, `cout << obj`, `cin >> obj`, or `5 + obj`.
@@ -1263,6 +2147,164 @@ int main() {
 135
 ```
 
+### Code | Lab: Overloading << and >> for Time
+Write a C++ program to overload stream insertion (<<) and stream extraction (>>) operators to read and display user-defined Time objects.
+
+```cpp
+#include <iostream>
+using namespace std;
+
+class Time {
+    int hours, minutes, seconds;
+
+public:
+    Time(int h = 0, int m = 0, int s = 0) : hours(h), minutes(m), seconds(s) {}
+
+    friend istream& operator>>(istream& in, Time& t) {
+        cout << "Enter hours, minutes, and seconds: ";
+        in >> t.hours >> t.minutes >> t.seconds;
+        return in;
+    }
+
+    friend ostream& operator<<(ostream& out, const Time& t) {
+        out << t.hours << "h " << t.minutes << "m " << t.seconds << "s";
+        return out;
+    }
+};
+
+int main() {
+    Time t;
+    cin >> t;
+    cout << "Time: " << t << endl;
+    return 0;
+}
+```
+```stdin
+1 20 45
+```
+
+### Code | Lab: All three type conversions (Minutes and HoursMinutes)
+Write a C++ program to demonstrate type conversions
+
+```cpp
+#include <iostream>
+using namespace std;
+
+class Minutes {
+    int totalMins;
+
+public:
+    // Predefined to User-defined (via constructor)
+    Minutes(int m = 0) : totalMins(m) {}
+
+    // User-defined to Predefined (via operator overloading)
+    operator int() { 
+        return totalMins;
+    }
+
+    int getMins() {
+        return totalMins;
+    }
+
+    void display() {
+        cout << totalMins << " mins\n";
+    }
+};
+
+class HoursMinutes {
+    int hr, min;
+
+public:
+    HoursMinutes(int h = 0, int m = 0) : hr(h), min(m) {}
+
+    // User-defined to User-defined (via constructor)
+    HoursMinutes(Minutes m) {
+        hr = m.getMins() / 60;
+        min = m.getMins() % 60;
+    }
+
+    // User-defined to User-defined (via operator overloading)
+    operator Minutes() {
+        return Minutes(hr * 60 + min);
+    }
+
+    void display() {
+        cout << hr << " hrs " << min << " mins\n";
+    }
+};
+
+int main() {
+    Minutes m1 = 135;
+    cout << "Predefined to User-defined (Constructor): ";
+    m1.display();
+
+    int rawMins = m1;
+    cout << "User-defined to Predefined (Operator): " << rawMins << endl;
+
+    HoursMinutes hm1 = m1;
+    cout << "User-defined to User-defined (Constructor): ";
+    hm1.display();
+
+    HoursMinutes hm2(2, 30);
+    Minutes m2 = hm2;
+    cout << "User-defined to User-defined (Operator): ";
+    m2.display();
+
+    return 0;
+}
+```
+
+### Code | Lab: Subscript, function call and comma operators
+Write a C++ program to overload the subscript, function call and comma operators
+
+```cpp
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+class Results {
+    string name;
+    int math, oops, dsa;
+public:
+    Results(
+        string n = "",
+        int m = 0,
+        int o = 0,
+        int d = 0
+    ): name(n), math(m), oops(o), dsa(d) {}
+
+    void operator()() {
+        cout << name << " says hello!" << endl;
+    }
+
+    int operator[](int index) {
+        switch (index) {
+            case 0: return math;
+            case 1: return oops;
+            case 2: return dsa;
+            default: return -1;
+        }
+    }
+
+    int operator,(int index) {
+        return (*this)[index];
+    }
+};
+
+int main() {
+    Results kabir("Kabir", 12, 13, 14);
+    kabir();
+    cout << "Kabir's marks in Math: " << kabir[0] << endl;
+    cout << "Kabir's marks in OOPs: " << (kabir, 2) << endl;
+}
+```
+
+### Videos
+- BO2KagRMS3M | Operator Overloading in C++ Programming · C++ Programming for Beginners | Simple Snippets
+- _SrCMbCsn2w | Lec-58: Operator overloading in C++ Programming · C++ programming for beginners · C++ by Varun sir | Gate Smashers
+- N3qBlxMof94 | Binary Operator Overloading In C++ using Member Function and Friend Function | Sudhakar Atchala
+
 # Unit 4 | Inheritance, Virtual Base Classes & Polymorphism
 
 ## t-inheritance-forms | Inheritance, Access Control & Forms of Inheritance | sims:
@@ -1404,6 +2446,88 @@ int main() {
 7 78 10
 ```
 
+### Code | Lab: Protected inheritance, granting access, multiple inheritance and virtual base
+Write a C++ program to demonstrate base class access control, protected members, protected inheritance, granting access, multiple inheritance, virtual base classes, and constructor/destructor execution order with parameter passing.
+
+```cpp
+#include <iostream>
+#include <string>
+using namespace std;
+
+class Base {
+protected:
+    int prot = 20;
+public:
+    int pub = 30;
+};
+
+class ProtectedDerived : protected Base {
+public:
+    void show() {
+        cout << "Protected Inheritance -> prot: " << prot << ", pub: " << pub << endl;
+    }
+};
+
+class GrantDerived : private Base {
+public:
+    using Base::pub; // Granting access to inherited public member
+};
+
+class Person {
+protected:
+    string name;
+public:
+    Person(string n) : name(n) { cout << "Person constructor: " << name << endl; }
+    ~Person() { cout << "Person destructor\n"; }
+};
+
+class Student : virtual public Person {
+protected:
+    int roll;
+public:
+    Student(string n, int r) : Person(n), roll(r) { cout << "Student constructor\n"; }
+    ~Student() { cout << "Student destructor\n"; }
+};
+
+class Employee : virtual public Person {
+protected:
+    int empId;
+public:
+    Employee(string n, int id) : Person(n), empId(id) { cout << "Employee constructor\n"; }
+    ~Employee() { cout << "Employee destructor\n"; }
+};
+
+class Intern : public Student, public Employee {
+public:
+    Intern(string n, int r, int id) : Person(n), Student(n, r), Employee(n, id) {
+        cout << "Intern constructor\n";
+    }
+    void display() {
+        cout << "Intern -> Name: " << name << ", Roll: " << roll << ", ID: " << empId << endl;
+    }
+    ~Intern() { cout << "Intern destructor\n"; }
+};
+
+int main() {
+    ProtectedDerived d1;
+    d1.show();
+
+    GrantDerived d2;
+    cout << "Granted Access -> pub: " << d2.pub << endl;
+
+    cout << "\n--- Multiple Inheritance & Virtual Base Class ---\n";
+    Intern intern("Arjun", 101, 501);
+    intern.display();
+
+    return 0;
+}
+```
+
+### Videos
+- RO1ZYW9NAzg | Inheritance & Its Different Types with Examples in C++ · C++ Tutorials for Beginners #36 | CodeWithHarry
+- 7ZfEp71tIec | Inheritance in OOP's · C++ Placement Course · Lecture 21.3 | Apna College
+- ipd4SQY0Ehg | Lec-49: Inheritance in OOP Explained with Real-Life Examples · Must Watch for Beginners! | Gate Smashers
+
 ## t-inherit-order-vbc | Constructor/Destructor Order in Inheritance & Virtual Base Classes | sims:
 When creating a derived object, base subobjects must be initialized before the derived part can safely use them.
 
@@ -1539,6 +2663,85 @@ int main() {
 12 85 15
 ```
 
+### Code | Practice: Constructor/destructor order and the diamond problem
+```cpp
+#include <iostream>
+
+// ============================================================================
+// CONSTRUCTOR / DESTRUCTOR ORDER & PARAMETER PASSING
+// ============================================================================
+class Mother {
+protected:
+    int houseNumber;
+public:
+    // Parameterized constructor
+    Mother(int hn) : houseNumber(hn) {
+        std::cout << "[Mother Constructor] Running." << std::endl;
+    }
+    ~Mother() {
+        std::cout << "[Mother Destructor] Running." << std::endl;
+    }
+};
+
+class Child : public Mother {
+private:
+    int age;
+public:
+    // Passing Parameters to Base Class Constructors using Member Initializer List
+    Child(int hn, int a) : Mother(hn), age(a) {
+        std::cout << "[Child Constructor] Running. Passed house number: " << this->houseNumber << std::endl;
+    }
+    ~Child() {
+        std::cout << "[Child Destructor] Running." << std::endl;
+    }
+};
+
+// ============================================================================
+// VIRTUAL BASE CLASSES (THE DIAMOND PROBLEM)
+// ============================================================================
+class Grandparent {
+public:
+    int goldAmount = 500;
+};
+
+// CRITICAL EXAM SYNTAX: Use 'virtual public' to ensure only ONE copy of Grandparent is inherited.
+class ParentA : virtual public Grandparent {};
+class ParentB : virtual public Grandparent {};
+
+class Grandchild : public ParentA, public ParentB {
+public:
+    void showGold() {
+        // Without 'virtual', this line throws an AMBIGUITY COMPILER ERROR because
+        // Grandchild would have two distinct copies of 'goldAmount' (one from ParentA, one from ParentB).
+        std::cout << "Grandchild inherited " << goldAmount << " gold bars securely!" << std::endl;
+    }
+};
+
+
+int main() {
+    std::cout << "=== TOPIC: LIFECYCLES & VIRTUAL BASE CLASSES ===" << std::endl;
+
+    std::cout << "\n--- Instantiating Child ---" << std::endl;
+    {
+        Child c(123, 15);
+        // CRITICAL EXAM RULE: 
+        // Constructors execute TOP-DOWN (Base first, then Derived).
+        // Destructors execute BOTTOM-UP (Derived first, then Base).
+    } // 'c' goes out of scope here, firing destructors
+
+    std::cout << "\n--- Testing Diamond Problem Solution ---" << std::endl;
+    Grandchild gc;
+    gc.showGold(); 
+
+    return 0;
+}
+```
+
+### Videos
+- kzMQpPX7TUY | Virtual Base Class in C++ · C++ Tutorials for Beginners #44 | CodeWithHarry
+- fdSO5rsi_2k | Virtual Base Class in C++ | Neso Academy
+- ejTzn_sxv-0 | Virtual Base Class In C++ ·· Multipath Inheritance In C++ | Sudhakar Atchala
+
 ## t-virtual-poly | Virtual Functions, Pure Virtual Functions & Binding | sims:
 **Polymorphism** lets a single base-class pointer or reference (`Base* ptr`) invoke different derived-class implementations at runtime.
 
@@ -1626,6 +2829,62 @@ int main() {
 ```stdin
 5 4 3
 ```
+
+### Code | Lab: Virtual and pure virtual functions, early vs late binding
+Write a C++ program to demonstrate virtual base classes (diamond problem), virtual functions, pure virtual functions (abstract class), and early vs. late binding.
+
+```cpp
+#include <iostream>
+#include <string>
+using namespace std;
+
+class Shape {
+public:
+    string category = "2D Geometry";
+    void identify() {
+        cout << "Shape::identify() -> Early Binding\n";
+    }
+    virtual void describe() {
+        cout << "Shape::describe()\n";
+    }
+    virtual double area() = 0; // Pure virtual function
+};
+
+class TwoDShape : virtual public Shape {};
+class ColoredShape : virtual public Shape {};
+
+class Circle : public TwoDShape, public ColoredShape {
+    double radius;
+public:
+    Circle(double r) : radius(r) {}
+    void identify() {
+        cout << "Circle::identify()\n";
+    }
+    void describe() override {
+        cout << "Circle::describe() -> Late Binding\n";
+    }
+    double area() override {
+        return 3.14 * radius * radius;
+    }
+};
+
+int main() {
+    Circle c(5);
+    cout << "Diamond resolved -> Category: " << c.category << endl;
+
+    Shape* ptr = &c;
+    ptr->identify();
+    ptr->describe();
+    cout << "Area of Circle: " << ptr->area() << endl;
+
+    return 0;
+}
+```
+
+### Videos
+- fB3JHNnlRfI | Virtual Functions in C++ · C++ Tutorials for Beginners #56 | CodeWithHarry
+- RZDVDmbhXXY | Lec-57: C++ Virtual Function & Method Overriding · Run-Time Polymorphism with Real life examples | Gate Smashers
+- cUCy2ENJjW8 | Lecture 18 Virtual Function in C++ Part 1 Hindi | C++ by Saurabh Shukla Sir
 
 # Unit 5 | File Handling, Templates & Exception Handling
 
@@ -1752,6 +3011,49 @@ int main() {
 ```stdin
 
 ```
+
+### Code | Lab: Binary write/read of records and EOF detection
+Write a C++ program to demonstrate file and stream operations including opening and closing files, binary read() and write() functions, and detecting end of file.
+
+```cpp
+#include <iostream>
+#include <fstream>
+using namespace std;
+
+struct Student {
+    int roll;
+    char name[20];
+    float marks;
+};
+
+int main() {
+    Student s1[2] = {{101, "Arjun", 94.5f}, {102, "Ravi", 88.0f}};
+
+    ofstream out;
+    out.open("students.dat", ios::out | ios::binary);
+    out.write((char*)s1, sizeof(s1));
+    out.close();
+    cout << "Records written to file.\n";
+
+    ifstream in;
+    in.open("students.dat", ios::in | ios::binary);
+    Student s2;
+    while (in.read((char*)&s2, sizeof(s2))) {
+        cout << "Roll: " << s2.roll << ", Name: " << s2.name << ", Marks: " << s2.marks << endl;
+    }
+    if (in.eof()) {
+        cout << "End of file reached.\n";
+    }
+    in.close();
+
+    return 0;
+}
+```
+
+### Videos
+- LS1zjr1wog4 | File I/O in C++: Reading and Writing Files · C++ Tutorials for Beginners #60 | CodeWithHarry
+- TF2-F2duY6c | File Handling in C++ Programming | Simple Snippets
+- OJ8KYsaneZM | C++ File Handling · Learn Coding | Learn Coding
 
 ## t-templates | Function Templates, Class Templates & STL Vector/Array | sims:
 **Templates** enable **generic programming**—writing type-independent functions and classes where data types are passed as parameters (`template <typename T>` or `template <class T>`). The compiler generates type-specific code at compile time.
@@ -1891,6 +3193,11 @@ int main() {
 5 15 25
 ```
 
+### Videos
+- I-hZkUa9mIs | Templates in C++ | The Cherno
+- kKJeekDKU30 | C++ Templates: Must for Competitive Programming · C++ Tutorials for Beginners #63 | CodeWithHarry
+- CWj7lLY2GLA | Class Templates in C++ with Program Example · C++ Programmming | Simple Snippets
+
 ## t-exceptions | Exception Handling (`try`, `throw`, `catch`) | sims:
 **Exception handling** separates normal program logic from runtime error-handling code (such as division by zero, invalid input, or out-of-range access) using **`try`**, **`throw`**, and **`catch`**.
 
@@ -1961,3 +3268,56 @@ int main() {
 ```stdin
 10 0
 ```
+
+### Code | Lab: Class template plus multiple and catch-all handlers
+Write a C++ program to demonstrate templates and exception handling (try, throw, catch, multiple catch blocks, uncaught exceptions, and catch-all handler).
+
+```cpp
+#include <iostream>
+#include <string>
+using namespace std;
+
+template <class T>
+class Sample {
+    T val;
+public:
+    Sample(T v) : val(v) {}
+    void show() { cout << "Template value: " << val << endl; }
+};
+
+void check(int x) {
+    if (x == 0) throw 0;
+    if (x < 0) throw "Negative value";
+    throw 3.14;
+}
+
+int main() {
+    Sample<int> s1(42);
+    Sample<string> s2("OOP Lab");
+    s1.show();
+    s2.show();
+
+    int inputs[3] = {0, -5, 10};
+    for (int i = 0; i < 3; i++) {
+        try {
+            try {
+                check(inputs[i]);
+            } catch (int e) {
+                cout << "Caught int: " << e << endl;
+            } catch (const char* msg) {
+                cout << "Caught message: " << msg << endl;
+            }
+            // Uncaught double exception propagates to outer catch-all handler
+        } catch (...) {
+            cout << "Caught uncaught exception in catch-all (...)\n";
+        }
+    }
+
+    return 0;
+}
+```
+
+### Videos
+- EyXXLpFriMc | Exception Handling in C++ Programming | Simple Snippets
+- frdyz0SizPg | Exception Handling in C++ ·· try, throw and catch keywords in CPP | Sudhakar Atchala
+- lMhdiN7l4ig | C++ Exception Handling · Learn Coding | Learn Coding

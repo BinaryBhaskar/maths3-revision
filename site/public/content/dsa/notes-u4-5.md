@@ -75,6 +75,11 @@ Tree ko ulta ped (inverted tree) samjho: root sabse upar hota hai aur leaves nee
 5. **External Nodes:** In a general tree, leaf nodes are terminal/external; in an **extended binary tree**, special failure nodes ($\square$) attached to empty links are called external nodes.
 6. **Algebraic Expression Representation:** An expression like $(A+B)*(C-D)$ is stored with operators (`*`, `+`, `-`) at internal nodes and operands (`A`, `B`, `C`, `D`) at leaf nodes.
 
+### Videos
+- -DzowlcaUmE | Binary Tree in Data Structures · All about Binary Tree · DSA Course | Apna College
+- YAdLFsTG70w | 5.1 Tree in Data Structure · Introduction to Trees · Data Structures Tutorials | Jenny's Lectures CS IT
+- I_JuQ5ayPmc | L-3.12: Introduction to Trees (Binary Tree, Almost Complete Binary Tree, Full BT, Complete BT, BST) | Gate Smashers
+
 ## t-binary-tree | Binary tree types & extended binary trees | sims: traverse?level=1,2,3,4,5,6,7 ; traverse?level=1,2,3,4,5
 
 A **binary tree** is a finite set of nodes that is either empty, or consists of a root and two disjoint binary trees called the **left subtree** and the **right subtree**. Every node has degree at most $2$, and the order of children matters (a left child differs from a right child).
@@ -156,6 +161,11 @@ Full vs Complete mein sabse zyada confusion hota hai, toh simple rule yaad rakho
 | Nodes at height $h$ | Min $2h - 1$, Max $2^h - 1$ | Between $2^{h-1}$ and $2^h - 1$ |
 
 **Extended Binary Tree:** Obtained by adding external failure nodes ($\square$) at every null link of a binary tree so every internal node ($\bigcirc$) has degree $2$. For $n$ internal nodes, external nodes $= n + 1$ and $E = I + 2n$.
+
+### Videos
+- -DzowlcaUmE | Binary Tree in Data Structures · All about Binary Tree · DSA Course | Apna College
+- I_JuQ5ayPmc | L-3.12: Introduction to Trees (Binary Tree, Almost Complete Binary Tree, Full BT, Complete BT, BST) | Gate Smashers
+- vvey2QCs98o | 5.2 Binary Tree in Data Structure· Types of Binary Tree· Data Structures Tutorials | Jenny's Lectures CS IT
 
 ## t-tree-repr | Array and linked representation of binary trees | sims: traverse?level=10,20,30,null,40,50
 
@@ -271,6 +281,11 @@ int main() {
 6
 10 20 30 -1 40 50
 ```
+
+### Videos
+- zDlTxrEwxvg | 5.4 Binary Tree Representation ·Array representation of Binary Tree · Data Structure | Jenny's Lectures CS IT
+- Albe808b8FE | Representation of a Binary Tree | CodeWithHarry
+- m2A6YmTL-wg | Binary Tree & Tree Traversal (pre, post, in-order) · Explanation + Questions · ISC Computer Class 12 | Amplify Learning - with Alok
 
 ## t-tree-traversal | Binary tree traversals & tree reconstruction | sims: traverse?level=1,2,3,4,5,6,7,8,9,10,null,null,11,null,12
 
@@ -460,6 +475,11 @@ int main() {
 1 2 3 4 5 6 7 8 9 10 -1 -1 11 -1 12
 ```
 
+### Videos
+- XRcC7bAtL3c | Lec-56: Preorder, Inorder and Postorder in 5 minute · Tree Traversal · Easiest and Shortest Trick | Gate Smashers
+- -b2lciNd2L4 | 5.5 Binary Tree Traversals (Inorder, Preorder and Postorder) · Data structures and algorithms | Jenny's Lectures CS IT
+- 8kM_6rLdKDU | construct binary tree from inorder and preorder traversal examples | Sudhakar Atchala
+
 ## t-threaded-tree | Threaded binary trees | sims: traverse?level=20,10,30,5,15,25,35
 
 In a standard linked binary tree with $n$ nodes, there are $2n$ pointer fields, of which **$n + 1$ pointers are `nullptr`** (more than $50\%$ wasted space). A **Threaded Binary Tree** replaces these `nullptr` pointers with special pointers called **threads** that point to the node's **inorder predecessor** or **inorder successor**, allowing fast traversal **without recursion or a stack**.
@@ -611,6 +631,11 @@ int main() {
 6
 20 10 30 5 15 25
 ```
+
+### Videos
+- ffgg_zmbaxw | Threaded Binary Tree (TBT) IN Data Structure Explaination | Vivekanand Khyade - Algorithm Every Day
+- 1XALN-Ay9X8 | Threaded Binary Tree in Data Structure Lec-38· Hindi | Zeenat Hasan Academy
+- tkq3AKb4Jkg | THREADED BINARY TREE -Data Structures - SINGLE & DOUBLE THREADED BINARY TREE - HINDI -TRICK TEACHER | Trick Teacher
 
 ## t-bst | Binary search trees (search, insert, delete) | sims: bst?data=64,2,44,99,108,77,55,26,13,110,98,84 ; bst?data=10,5,20,15,30,25,40,35 ; bst?data=21,16,18,29,14,20,15,27,53,59,41 ; bst?data=10,5,15,30,17,20,50,25&del=15,30
 
@@ -797,6 +822,11 @@ int main() {
 20
 ```
 
+### Videos
+- cySVml6e_Fc | 5.10 Binary Search Trees (BST) - Insertion and Deletion · DSA Full Course | Jenny's Lectures CS IT
+- sXABdGalFNg | Lec-53: Binary Search Tree in Data Structure · Insertion and Traversal in BST | Gate Smashers
+- qAeitQWjNNg | Binary Search Trees · BST in One Video · Java Placement Course · Data Structures & Algorithms | Apna College
+
 ## t-avl | AVL trees and rotations | sims: avl?data=64,1,44,26,13,110,98,85
 
 An **AVL Tree** (Adelson-Velsky and Landis, 1962) is a **self-balancing Binary Search Tree** in which the heights of the two child subtrees of any node differ by **at most $1$**. Because height stays $O(\log n)$, search, insertion, and deletion are **guaranteed $O(\log n)$** even in the worst case.
@@ -961,6 +991,11 @@ int main() {
 64 1 44 26 13 110 98 85
 ```
 
+### Videos
+- YWqla0UX-38 | 5.13 AVL Tree - Insertion, Rotations(LL, RR, LR, RL) with Example · Data Structure Tutorials | Jenny's Lectures CS IT
+- vEZ3-bdPdUQ | Lec-59: How to Create AVL tree · LL, RR, LR, RL Rotation in AVL · Data Structure | Gate Smashers
+- jDM6_TnYIqE | 10.1 AVL Tree - Insertion and Rotations | Abdul Bari
+
 ## t-heap-sort | Heaps and heap sort | sims: heap?kind=max&data=40,20,60,10,50,30 ; heap?kind=min&data=40,20,60,10,50,30
 
 A **Binary Heap** is a **Complete Binary Tree** that satisfies the **heap-order property**. Because it is complete, it is stored compactly in an array (0-based: left $= 2i+1$, right $= 2i+2$, parent $= \lfloor(i-1)/2\rfloor$).
@@ -1078,6 +1113,11 @@ int main() {
 40 20 60 10 50 30
 ```
 
+### Videos
+- HqPJF2L5h9U | 2.6.3 Heap - Heap Sort - Heapify - Priority Queues | Abdul Bari
+- nJ6FdAIr_6g | L-3.18: Heap sort with Example · Heapify Method | Gate Smashers
+- Q_eia3jC9Ts | 7.9 Heap Sort · Heapify Method · Build Max Heap Algorithm · Sorting Algorithms | Jenny's Lectures CS IT
+
 # Unit 5 | Graphs
 
 ## t-graph-terms | Graph terminology & types | sims: graph?algo=repr&edges=1-2,1-3,2-4,2-5,3-4
@@ -1139,6 +1179,11 @@ Tree graph ka hi disciplined version hai — graph mein koi root nahi hota aur c
 | Symmetry | Edge $u \to v$ does not imply $v \to u$ | Edge $(u,v)$ works both ways |
 | Degree | Separate in-degree & out-degree | Single degree per vertex |
 | Example | Twitter follow graph, one-way roads | Facebook friends, two-way cables |
+
+### Videos
+- N2P7w22tN9c | L-4.15: BFS & DFS · Breadth First Search · Depth First Search · Graph Traversing · DAA | Gate Smashers
+- 5hPfm_uqXmw | 6.1 Graph Representation in Data Structure(Graph Theory)·Adjacency Matrix and Adjacency List | Jenny's Lectures CS IT
+- TwdjOQMTaQ4 | Introduction to Graphs · Graph Data Structure | CodeWithHarry
 
 ## t-graph-repr | Graph representations & path matrix | sims: graph?algo=repr&edges=A-B,A-C,B-D,C-D,D-E ; graph?algo=repr&edges=1-2,2-3,3-1,1-4&directed=1
 
@@ -1248,6 +1293,11 @@ int main() {
 2 3
 ```
 
+### Videos
+- 5hPfm_uqXmw | 6.1 Graph Representation in Data Structure(Graph Theory)·Adjacency Matrix and Adjacency List | Jenny's Lectures CS IT
+- 3oI-34aPMWM | G-2. Graph Representation in C++ · Two Ways to Represent | take U forward
+- SwUNIiV6ePg | Representation of Graphs - Adjacency List, Adjacency Matrix & Other Representations | CodeWithHarry
+
 ## t-warshall | Warshall's algorithm (Path matrix & shortest path) | sims: graph?algo=warshall&edges=1-2,2-3,3-4,4-1,2-4&directed=1
 
 **Warshall's Algorithm** computes the **Path Matrix (Transitive Closure)** $P$ of a directed graph in $O(V^3)$ time using dynamic programming. Instead of computing matrix powers $A, A^2, \dots, A^n$, it iteratively tests whether vertex $k$ can act as an intermediate stop between $i$ and $j$.
@@ -1337,6 +1387,11 @@ int main() {
 4 1
 2 4
 ```
+
+### Videos
+- pgNE06YbDZ8 | L-5.8: Floyd Warshall Working with example · All Pair Shortest Path Algorithm | Gate Smashers
+- _-p8zhizock | Warshall's Algorithm (Finding the Transitive Closure) | Neso Academy
+- Hu4pEt-TGJo | 2.9  Transitive Closure using WARSHALL Algorithm in HINDI Warshall algorithm transitive closure | KnowledgeGATE by Sanchit Sir
 
 ## t-bfs-dfs | Graph traversals: BFS and DFS | sims: graph?algo=bfs&edges=1-2,1-3,2-4,2-5,3-6,3-7,4-8,5-8,6-8,7-8&start=1 ; graph?algo=dfs&edges=1-2,1-3,2-4,2-5,3-6,3-7,4-8,5-8,6-8,7-8&start=1
 
@@ -1477,6 +1532,11 @@ int main() {
 7 8
 1
 ```
+
+### Videos
+- pcKY4hjDrxk | 5.1 Graph Traversals - BFS & DFS -Breadth First Search and Depth First Search | Abdul Bari
+- vf-cxgUXcMk | 6.2 BFS and DFS Graph Traversals· Breadth First Search and Depth First Search · Data structures | Jenny's Lectures CS IT
+- N2P7w22tN9c | L-4.15: BFS & DFS · Breadth First Search · Depth First Search · Graph Traversing · DAA | Gate Smashers
 
 ## t-spanning-mst | Spanning trees, Prim's and Kruskal's algorithms | sims: graph?algo=bfs&edges=1-2,1-3,2-4,2-5,3-6,3-7,4-8,5-8,6-8,7-8&start=1 ; graph?algo=prim&edges=A-B:4,A-C:2,B-C:1,B-D:5,C-D:8,C-E:10,D-E:2,D-F:6,E-F:3&start=A ; graph?algo=kruskal&edges=A-B:4,A-C:2,B-C:1,B-D:5,C-D:8,C-E:10,D-E:2,D-F:6,E-F:3
 
@@ -1693,6 +1753,11 @@ int main() {
 4 5 3
 ```
 
+### Videos
+- 4ZlRH0eK-qQ | 3.5 Prims and Kruskals Algorithms - Greedy Method | Abdul Bari
+- huQojf2tevI | L-4.8: Kruskal Algorithm for Minimum Spanning Tree in Hindi · Algorithm | Gate Smashers
+- ZtZaR7EcI5Y | 6.5 Prim's Algorithm for Minimum Spanning Tree · Data Structures Tutorials | Jenny's Lectures CS IT
+
 ## t-dijkstra | Dijkstra's shortest path algorithm | sims: graph?algo=dijkstra&edges=A-B:4,A-C:2,B-C:1,B-D:5,C-D:8,C-E:10,D-E:2,D-F:6,E-F:3&start=A
 
 **Dijkstra's Algorithm** finds the **single-source shortest path** from a source vertex `src` to every other vertex in a weighted graph with **non-negative edge weights**.
@@ -1805,3 +1870,8 @@ int main() {
 4 5 3
 0
 ```
+
+### Videos
+- XB4MIexjvY0 | 3.6 Dijkstra Algorithm - Single Source Shortest Path - Greedy Method | Abdul Bari
+- Gd92jSu_cZk | L-4.10: Dijkstra's Algorithm - Single Source Shortest Path - Greedy Method | Gate Smashers
+- smHnz2RHJBY | 6.13 Dijkstra Algorithm · Single Source Shortest Path· Greedy Method | Jenny's Lectures CS IT
