@@ -637,7 +637,7 @@ int main() {
 - 1XALN-Ay9X8 | Threaded Binary Tree in Data Structure Lec-38· Hindi | Zeenat Hasan Academy
 - tkq3AKb4Jkg | THREADED BINARY TREE -Data Structures - SINGLE & DOUBLE THREADED BINARY TREE - HINDI -TRICK TEACHER | Trick Teacher
 
-## t-bst | Binary search trees (search, insert, delete) | sims: bst?data=64,2,44,99,108,77,55,26,13,110,98,84 ; bst?data=10,5,20,15,30,25,40,35 ; bst?data=21,16,18,29,14,20,15,27,53,59,41 ; bst?data=10,5,15,30,17,20,50,25&del=15,30
+## t-bst | Binary search trees (search, insert, delete) | sims: bst?data=64,2,44,99,108,77,55,26,13,110,98,84&label=Build%20(12%20nodes) ; bst?data=10,5,20,15,30,25,40,35&label=Build%20(PYQ%2010..40) ; bst?data=21,16,18,29,14,20,15,27,53,59,41&label=Build%20(PYQ%2021..59) ; bst?data=10,5,15,30,17,20,50,25&del=15,30,99&label=Delete%20(found%20%2B%20not%20found)
 
 A **Binary Search Tree (BST)** is a binary tree that satisfies the ordering property at every node $N$:
 - All keys in `N->left` are **strictly less** than `N->data`.

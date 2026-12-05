@@ -226,6 +226,23 @@ function route() {
   return { subj: parts[0] || '', a: parts[1] || '', b: parts[2] || '', qs: qi < 0 ? '' : h.slice(qi + 1) }
 }
 let lastPath = ''
+let topicTab = lsGet('s3.topicTab', '')
+const topicHas = (C, t, k) => !k || (k === 'viz' && t.sims.length) || (k === 'code' && t.code.length) || (k === 'watch' && t.videos.length) || (k === 'pyq' && (C.asked[t.id] || []).length)
+const topicHref = (s, C, t) => { const k = topicHas(C, t, topicTab) ? topicTab : ''; return `#${s.id}/${t.id}${k ? '/' + k : ''}` }
+let sideOff = !!lsGet('s3.sideOff', 0)
+document.body.classList.toggle('side-collapsed', sideOff)
+const isDrawer = () => { const s = $('#side'); return s && getComputedStyle(s).position === 'fixed' }
+function paintSideBtn() {
+  const b = $('.side-btn'); if (!b) return
+  const open = isDrawer() ? document.body.classList.contains('side-open') : !sideOff
+  b.setAttribute('aria-expanded', String(open))
+  b.title = open ? 'Hide topics sidebar' : 'Show topics sidebar'
+}
+function toggleSide(show) {
+  if (isDrawer()) { document.body.classList.toggle('side-open', show ?? !document.body.classList.contains('side-open')) }
+  else { sideOff = show === undefined ? !sideOff : !show; document.body.classList.toggle('side-collapsed', sideOff); lsSet('s3.sideOff', sideOff ? 1 : 0) }
+  paintSideBtn()
+}
 async function render() {
   const r = route(), v = $('#view')
   stopAllSims(); paintTabs(r)
@@ -238,14 +255,15 @@ async function render() {
     const C = await loadSubj(s.id)
     const tab = !r.a || r.a === 'map' ? 'dash' : ['viz', 'code', 'pyq', 'map', 'check', 'revise'].includes(r.a) ? r.a : 'learn'
     const t = C.byId[r.a]
+    if (t && ['viz', 'code', 'watch', 'pyq'].includes(r.b)) { topicTab = r.b; lsSet('s3.topicTab', topicTab) }
     document.title = t ? `${t.title} · ${s.name} · Sem 3` : `${s.name} · Sem 3`
     v.innerHTML = `<div class="subj">${sideHtml(s, C, r)}<div class="pane">
-      <div class="pane-top"><button class="btn sm side-btn" type="button" data-act="side">☰ Topics</button>
+      <div class="pane-top"><button class="btn sm side-btn" type="button" data-act="side" aria-controls="side" aria-expanded="${!sideOff}">☰ Topics</button>
         <nav class="stabs" aria-label="${esc(s.name)} sections">${[['dash', 'Dashboard', `#${s.id}`], ['learn', 'Topics', `#${s.id}/learn`], ['check', 'Checklist', `#${s.id}/check`], ['pyq', 'PYQs', `#${s.id}/pyq`], ['revise', 'Revise', `#${s.id}/revise`], ...(r.a === 'viz' ? [['viz', 'Visualize', `#${s.id}/viz`]] : []), ...(r.a === 'code' ? [['code', 'All code', `#${s.id}/code`]] : [])]
           .map(([k, l, h]) => `<a href="${h}" ${k === tab ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav></div>
       <div class="pane-body">${tab === 'viz' ? vizHtml(s, C, r) : tab === 'code' ? codeTabHtml(s, C, r) : tab === 'map' ? mapHtml(s, C) : tab === 'check' ? checkHtml(s, C) : tab === 'pyq' ? pyqHtml(s, C, r) : tab === 'revise' ? reviseHtml(s, C, r) : tab === 'dash' ? dashHtml(s, C) : t ? topicHtml(s, C, t, r.b) : overviewHtml(s, C)}</div>
     </div></div><div class="side-bg" data-act="side-close"></div>`
-    mountSims(v); mountEditors(v)
+    mountSims(v); mountEditors(v); paintSideBtn()
     if (tab === 'pyq') applyPyqFilter()
   }
   if (path !== lastPath) {
@@ -318,9 +336,9 @@ async function renderHome(v) {
 function sideHtml(s, C, r) {
   return `<aside class="side" id="side" aria-label="${esc(s.name)} topics">
     <div class="side-h"><a href="#${s.id}"><b>${esc(s.name)}</b></a><span class="small muted">${fmtDate(s)} · ${until(examAt(s)) || 'done'}</span>
-      <button class="btn icon-btn ghost side-x" type="button" data-act="side-close" aria-label="Close topics">✕</button></div>
+      <button class="btn icon-btn ghost side-x" type="button" data-act="side-close" title="Hide topics" aria-label="Hide topics">✕</button></div>
     ${C.units.map((u) => `<div class="side-u"><div class="eyebrow">Unit ${u.n}</div><div class="side-ut">${esc(u.title)}</div>
-      ${u.topics.map((t) => `<a href="#${s.id}/${t.id}" ${r.a === t.id ? 'aria-current="page"' : ''}><i class="dot l${lv(s.id, t.id)}" data-dot="${s.id}/${t.id}" title="${esc(t.title)}: ${LV_LONG[lv(s.id, t.id)]}"></i><span>${esc(t.title)}</span>${C.asked[t.id] ? `<small title="Asked in past papers">${C.asked[t.id].length}×</small>` : ''}</a>`).join('')}</div>`).join('')
+      ${u.topics.map((t) => `<a href="${topicHref(s, C, t)}" ${r.a === t.id ? 'aria-current="page"' : ''}><i class="dot l${lv(s.id, t.id)}" data-dot="${s.id}/${t.id}" title="${esc(t.title)}: ${LV_LONG[lv(s.id, t.id)]}"></i><span>${esc(t.title)}</span>${C.asked[t.id] ? `<small title="Asked in past papers">${C.asked[t.id].length}×</small>` : ''}</a>`).join('')}</div>`).join('')
       || '<p class="small muted">Notes are being written.</p>'}
   </aside>`
 }
@@ -332,9 +350,9 @@ function overviewHtml(s, C) {
       <div class="row spread small"><span>${C.topics.length} topics in ${C.units.length} units</span><span>Ready <b data-ready="${s.id}">${Math.round(ready(s.id, C) * 100)}%</b></span></div>${segbar(s.id, C)}</header>
     ${C.intro ? `<div class="md small muted">${mdc(C.intro)}</div>` : ''}
     <div class="row ov-more">${s.sims.some((x) => SIMS[x]) || C.topics.some((t) => t.sims.length) ? `<a class="btn sm" href="#${s.id}/viz">All visualisers</a>` : ''}${C.topics.some((t) => t.code.length) ? `<a class="btn sm" href="#${s.id}/code">All ${C.topics.reduce((a, t) => a + t.code.length, 0)} programs</a>` : ''}</div>
-    ${top.length ? `<section class="card flat"><h3>Asked most in past papers</h3><ol class="most">${top.map(([id, qs]) => `<li><a href="#${s.id}/${id}">${esc(C.byId[id]?.title || id)}</a> <span class="chip">${qs.length}×</span></li>`).join('')}</ol></section>` : ''}
+    ${top.length ? `<section class="card flat"><h3>Asked most in past papers</h3><ol class="most">${top.map(([id, qs]) => `<li><a href="${C.byId[id] ? topicHref(s, C, C.byId[id]) : `#${s.id}/${id}`}">${esc(C.byId[id]?.title || id)}</a> <span class="chip">${qs.length}×</span></li>`).join('')}</ol></section>` : ''}
     <div class="units">${C.units.map((u) => `<section class="card flat unit"><div class="eyebrow">Unit ${u.n}</div><h3>${esc(u.title)}</h3>
-      <ul>${u.topics.map((t) => `<li><a href="#${s.id}/${t.id}"><i class="dot l${lv(s.id, t.id)}" data-dot="${s.id}/${t.id}" title="${esc(t.title)}: ${LV_LONG[lv(s.id, t.id)]}"></i>${esc(t.title)}</a>
+      <ul>${u.topics.map((t) => `<li><a href="${topicHref(s, C, t)}"><i class="dot l${lv(s.id, t.id)}" data-dot="${s.id}/${t.id}" title="${esc(t.title)}: ${LV_LONG[lv(s.id, t.id)]}"></i>${esc(t.title)}</a>
         ${t.sims.length ? '<span class="chip" title="Has a step-by-step visualiser">▶ sim</span>' : ''}${t.code.length ? `<span class="chip" title="Runnable programs">${t.code.length} code</span>` : ''}${C.asked[t.id] ? `<span class="chip">${C.asked[t.id].length}× asked</span>` : ''}</li>`).join('')}</ul></section>`).join('')}</div>`
 }
 const playing = new Set()
@@ -360,9 +378,9 @@ function topicHtml(s, C, t, sub) {
       <div class="row t-lv"><span class="small muted">How well do you know it?</span>
         <div class="seg lv" role="group" aria-label="How well you know this topic" data-lvseg="${s.id}/${t.id}">${LV.map((l, k) => `<button type="button" data-act="lv" data-l="${k}" aria-pressed="${lv(s.id, t.id) === k}" title="${LV_LONG[k]}">${l}</button>`).join('')}</div>
         <button class="btn sm ghost" type="button" data-act="ask-topic">Ask AI about this</button></div></header>
-    ${subs.length > 1 ? `<nav class="t-tabs" aria-label="This topic">${subs.map(([k, l, n]) => `<a href="#${s.id}/${t.id}${k ? '/' + k : ''}" ${k === cur ? 'aria-current="page"' : ''}>${l}${k && k !== 'viz' ? ` <span>${n}</span>` : ''}</a>`).join('')}</nav>` : ''}
+    ${subs.length > 1 ? `<nav class="t-tabs" aria-label="This topic">${subs.map(([k, l, n]) => `<a href="#${s.id}/${t.id}${k ? '/' + k : ''}" data-act="t-tab" data-sub="${k}" ${k === cur ? 'aria-current="page"' : ''}>${l}${k && k !== 'viz' ? ` <span>${n}</span>` : ''}</a>`).join('')}</nav>` : ''}
     ${body}
-    <nav class="t-nav">${prev ? `<a class="btn" href="#${s.id}/${prev.id}">← ${esc(prev.title)}</a>` : '<span></span>'}${next ? `<a class="btn" href="#${s.id}/${next.id}">${esc(next.title)} →</a>` : `<a class="btn" href="#${s.id}/pyq">Past papers →</a>`}</nav>
+    <nav class="t-nav">${prev ? `<a class="btn" href="${topicHref(s, C, prev)}">← ${esc(prev.title)}</a>` : '<span></span>'}${next ? `<a class="btn" href="${topicHref(s, C, next)}">${esc(next.title)} →</a>` : `<a class="btn" href="#${s.id}/pyq">Past papers →</a>`}</nav>
   </article>`
 }
 const plain = (m) => m.replace(/```[\s\S]*?```/g, ' ').replace(/[#*_`>|$\\]/g, '').replace(/\s+/g, ' ').trim()
@@ -494,7 +512,7 @@ function checkHtml(s, C) {
 const players = new Map(); let pidN = 0
 function simLabel(r) {
   const q = r.q, T = SIMS[r.name].title
-  const a = q.algo || q.mode || q.kind || q.order || q.code || q.type || q.map
+  const a = q.label || q.algo || q.mode || q.kind || q.order || q.code || q.type || q.map
     || (q.m && q.d !== undefined ? `Σm(${q.m})` : '') || q.data || q.n || q.x || (q.B ? `B = ${q.B} Hz` : '')
   return a ? `${T}: ${a}` : T
 }
@@ -511,8 +529,15 @@ function buildSim(id) {
   if (!P.out?.frames?.length) P.out = { head: [], frames: [{ v: '', say: 'Nothing to show for this input.' }] }
   P.i = 0; clearInterval(P.timer); P.timer = 0
   const n = P.out.frames.length, hasRows = P.out.frames.some((f) => f.row) && P.out.head?.length
-  const inputs = SIMS[P.name].inputs
+  const inputs = SIMS[P.name].inputs, presets = SIMS[P.name].presets || []
+  const norm = (s) => String(s ?? '').replace(/\s*,\s*/g, ',').trim()
+  const presetsHtml = presets.length ? `<div class="row sim-presets">${presets.map((pr, k) => {
+    const on = Object.entries(pr.q).every(([k2, v]) => norm(P.p[k2]) === norm(v))
+    return `<button class="btn sm" type="button" data-act="sim-preset" data-k="${k}" aria-pressed="${on}">${esc(pr.label)}</button>`
+  }).join('')}</div>` : ''
+  const hasPick = !!el.closest('.t-sims')?.querySelector('.sim-pick')
   el.innerHTML = `<div class="sim-h"><b>${esc(SIMS[P.name].title)}</b>${P.p.algo || P.p.mode || P.p.kind ? `<span class="chip">${esc(P.p.algo || P.p.mode || P.p.kind)}</span>` : ''}</div>
+    ${!hasPick ? presetsHtml : ''}
     <div class="sim-stage"></div>
     <p class="sim-say" aria-live="polite"></p>
     <div class="sim-ctl">
@@ -527,6 +552,7 @@ function buildSim(id) {
     </div>
     ${hasRows ? `<div class="sim-tab-wrap"><table class="sim-tab"><thead><tr>${P.out.head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody></tbody></table></div>` : ''}
     <details class="sim-in"><summary>Try your own input</summary>
+      ${hasPick && presetsHtml ? presetsHtml : ''}
       <form data-form="sim">${inputs.map((x) => `<label><span>${esc(x.label)}</span>${x.opts ? `<select name="${esc(x.k)}">${x.opts.map((o) => `<option ${String(P.p[x.k]) === String(o) ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`
         : `<input name="${esc(x.k)}" value="${esc(P.p[x.k])}" autocomplete="off" spellcheck="false">`}</label>`).join('')}
         <div class="row"><button class="btn primary sm" type="submit">Run</button><button class="btn sm ghost" type="button" data-act="sim-reset">Back to the example</button></div></form></details>`
@@ -824,8 +850,9 @@ document.addEventListener('click', (e) => {
   const act = el.dataset.act, sim = el.closest('[data-sim]'), r = route()
   const C = CACHE_SYNC[r.subj] || null
   switch (act) {
-    case 'side': document.body.classList.add('side-open'); break
-    case 'side-close': document.body.classList.remove('side-open'); break
+    case 'side': toggleSide(); break
+    case 'side-close': toggleSide(false); break
+    case 't-tab': topicTab = el.dataset.sub || ''; lsSet('s3.topicTab', topicTab); break
     case 'yt': playing.add(el.dataset.id); el.outerHTML = ytEmbed(el.dataset.id, true); break
     case 'lv': { const [sid, tid] = el.closest('[data-lvseg]').dataset.lvseg.split('/'); setLv(sid, tid, +el.dataset.l); if (r.a === 'map' || !r.a) render(); break }
     case 'lv-cycle': setLv(r.subj, el.dataset.t, (lv(r.subj, el.dataset.t) + 1) % 4); render(); break
@@ -841,6 +868,14 @@ document.addEventListener('click', (e) => {
     case 'sim-last': simStep(sim.id, Infinity); break
     case 'sim-play': simPlay(sim.id); break
     case 'sim-reset': { const P = players.get(sim.id); P.p = { ...P.def }; buildSim(sim.id); break }
+    case 'sim-preset': {
+      const P = players.get(sim.id), pr = SIMS[P.name].presets?.[+el.dataset.k]
+      if (pr) {
+        P.p = simParams(P.name, pr.q); buildSim(sim.id)
+        if (r.a === 'viz') history.replaceState(null, '', `#${r.subj}/viz/${refStr({ name: P.name, q: P.p })}`)
+      }
+      break
+    }
     case 'sim-pick': {
       const slot = el.closest('section').querySelector('.sim-slot'), refs = JSON.parse(slot.dataset.refs)
       stopAllSims(); slot.innerHTML = simHtml(parseRef(refs[+el.dataset.k])); mountSims(slot)
@@ -907,7 +942,7 @@ $('#prompt').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.sh
 $('#prompt').addEventListener('input', (e) => { const ta = e.target; ta.style.height = ''; ta.style.height = Math.min(200, ta.scrollHeight) + 'px' })
 document.addEventListener('keydown', (e) => {
   const tgt = e.target, typing = tgt.matches?.('input, textarea, select, [contenteditable]')
-  if (e.key === 'Escape') { if (document.body.classList.contains('side-open')) document.body.classList.remove('side-open'); else if (!$('#dock').hidden && tgt.closest?.('#dock')) toggleDock(false) }
+  if (e.key === 'Escape') { if (document.body.classList.contains('side-open')) { document.body.classList.remove('side-open'); paintSideBtn() } else if (!$('#dock').hidden && tgt.closest?.('#dock')) toggleDock(false) }
   if (typing || e.metaKey || e.ctrlKey || e.altKey) return
   if (e.key === 'C' && e.shiftKey) { e.preventDefault(); toggleDock(); return }
   const sim = tgt.closest?.('[data-sim]') || (players.size === 1 ? document.getElementById([...players.keys()][0]) : null)
@@ -934,5 +969,6 @@ await loadState()
 applyTheme()
 for (const s of SUBJ) if (!s.href) loadSubj(s.id).then((C) => { CACHE_SYNC[s.id] = C })
 await Promise.all(SUBJ.filter((s) => !s.href).map((s) => loadSubj(s.id).then((C) => { CACHE_SYNC[s.id] = C })))
+addEventListener('resize', paintSideBtn)
 render(); paintCount(); setInterval(paintCount, 30000)
 startSync()

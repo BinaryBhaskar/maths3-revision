@@ -5,7 +5,7 @@ What are the basic operations that can be performed on data structures?
 The six fundamental operations performed on any data structure are:
 
 1. **Traversing:** Accessing and processing every element in the data structure exactly once (e.g., printing all elements of an array or linked list).
-2. **Searching:** Finding the location (`LOC`) of a specific element (`ITEM`) that satisfies a given condition (e.g., Linear Search, Binary Search).
+2. **Searching:** Finding the position/location of a specific element (`ITEM`) that satisfies a given condition (e.g., Linear Search, Binary Search).
 3. **Inserting:** Adding a new element to the data structure at the beginning, end, or a specified position (requires checking for **Overflow** in fixed-size structures).
 4. **Deleting:** Removing an existing element from the data structure and updating links or shifting elements (requires checking for **Underflow** when empty).
 5. **Sorting:** Arranging elements in a specific logical order — ascending or descending (e.g., Quick Sort, Merge Sort, Insertion Sort).
@@ -28,9 +28,9 @@ In each step, $\text{MID} = \lfloor (\text{BEG} + \text{END}) / 2 \rfloor$.
 |---|---|---|---|---|---|---|
 | 1 | 1 | 10 | $\lfloor 11/2 \rfloor = 5$ | `50` | `10 < 50` | `END = MID - 1 = 4` |
 | 2 | 1 | 4 | $\lfloor 5/2 \rfloor = 2$ | `20` | `10 < 20` | `END = MID - 1 = 1` |
-| 3 | 1 | 1 | $\lfloor 2/2 \rfloor = 1$ | `10` | `10 == 10` | **Found at `LOC = 1`** |
+| 3 | 1 | 1 | $\lfloor 2/2 \rfloor = 1$ | `10` | `10 == 10` | **Found at position `1`** |
 
-$$\boxed{\text{ITEM } = 10 \text{ found at position } \text{LOC} = 1 \text{ (after 3 comparisons)}}$$
+$$\boxed{\text{ITEM } = 10 \text{ found at position } 1 \text{ (after 3 comparisons)}}$$
 
 #### B. Search for `ITEM = 100`
 
@@ -39,9 +39,9 @@ $$\boxed{\text{ITEM } = 10 \text{ found at position } \text{LOC} = 1 \text{ (aft
 | 1 | 1 | 10 | $\lfloor 11/2 \rfloor = 5$ | `50` | `100 > 50` | `BEG = MID + 1 = 6` |
 | 2 | 6 | 10 | $\lfloor 16/2 \rfloor = 8$ | `80` | `100 > 80` | `BEG = MID + 1 = 9` |
 | 3 | 9 | 10 | $\lfloor 19/2 \rfloor = 9$ | `90` | `100 > 90` | `BEG = MID + 1 = 10` |
-| 4 | 10 | 10 | $\lfloor 20/2 \rfloor = 10$ | `100` | `100 == 100` | **Found at `LOC = 10`** |
+| 4 | 10 | 10 | $\lfloor 20/2 \rfloor = 10$ | `100` | `100 == 100` | **Found at position `10`** |
 
-$$\boxed{\text{ITEM } = 100 \text{ found at position } \text{LOC} = 10 \text{ (after 4 comparisons)}}$$
+$$\boxed{\text{ITEM } = 100 \text{ found at position } 10 \text{ (after 4 comparisons)}}$$
 
 **Time Complexity:** $O(\log_2 n)$.
 
@@ -778,9 +778,9 @@ Apply Binary Search Algorithm for `ITEM = 14` if elements are –
 | Step | `BEG` | `END` | `MID` | `DATA[MID]` | Comparison with `14` | Action |
 |---|---|---|---|---|---|---|
 | 1 | 1 | 10 | $\lfloor 11/2 \rfloor = 5$ | `25` | `14 < 25` | `END = MID - 1 = 4` |
-| 2 | 1 | 4 | $\lfloor 5/2 \rfloor = 2$ | `14` | `14 == 14` | **Found at `LOC = 2`** |
+| 2 | 1 | 4 | $\lfloor 5/2 \rfloor = 2$ | `14` | `14 == 14` | **Found at position `2`** |
 
-$$\boxed{\text{In the sorted array, ITEM } = 14 \text{ is found at } \text{LOC} = 2}$$
+$$\boxed{\text{In the sorted array, ITEM } = 14 \text{ is found at position } 2}$$
 
 *(Note: If Binary Search were run directly on the unsorted input without sorting, Step 1 gives `MID = 5`, `DATA[5] = 5`; since `14 > 5`, it moves `BEG = 6`, discarding index 1 and falsely reporting `NOT FOUND` — proving why sorting is mandatory.)*
 
@@ -888,9 +888,9 @@ Let `DATA[1..13] = [11, 22, 30, 33, 40, 44, 55, 60, 66, 77, 80, 88, 99]` (1-base
 | 1 | 1 | 13 | 7 | `55` | `22 < 55` | `END = 6` |
 | 2 | 1 | 6 | 3 | `30` | `22 < 30` | `END = 2` |
 | 3 | 1 | 2 | 1 | `11` | `22 > 11` | `BEG = 2` |
-| 4 | 2 | 2 | 2 | `22` | `22 == 22` | **Found at `LOC = 2`** |
+| 4 | 2 | 2 | 2 | `22` | `22 == 22` | **Found at position `2`** |
 
-$$\boxed{\text{ITEM } = 22 \text{ found at } \text{LOC} = 2 \text{ (after 4 comparisons)}}$$
+$$\boxed{\text{ITEM } = 22 \text{ found at position } 2 \text{ (after 4 comparisons)}}$$
 
 #### B. Search for `ITEM = 5`
 
@@ -899,9 +899,9 @@ $$\boxed{\text{ITEM } = 22 \text{ found at } \text{LOC} = 2 \text{ (after 4 comp
 | 1 | 1 | 13 | 7 | `55` | `5 < 55` | `END = 6` |
 | 2 | 1 | 6 | 3 | `30` | `5 < 30` | `END = 2` |
 | 3 | 1 | 2 | 1 | `11` | `5 < 11` | `END = 0` |
-| 4 | 1 | 0 | — | — | `BEG > END` | **Stop; Not Found (`LOC = NULL`)** |
+| 4 | 1 | 0 | — | — | `BEG > END` | **Stop; Not Found** |
 
-$$\boxed{\text{ITEM } = 5 \text{ is NOT present in DATA (LOC = NULL)}}$$
+$$\boxed{\text{ITEM } = 5 \text{ is NOT present in DATA (Not Found)}}$$
 
 ## p-24e-q2or | End-sem 2024-25 | U1 | 8 | topics: t-divide-conquer-sorts | sim: sort?algo=quick&data=44,33,11,55,77,90,40,80,70
 ### Q
@@ -975,8 +975,8 @@ What is one-way linked list? Write an algorithm for inserting a node after a giv
 **1. One-Way (Singly) Linked List:**
 A linear dynamic list of nodes where each node contains `INFO` (data) and `LINK` (pointer to the next node only). Traversal moves strictly in one direction from `START` to `NULL`.
 
-**2. Algorithm: Insert `ITEM` after a given node `LOC` (`INSLOC(START, AVAIL, LOC, ITEM)`):**
-If `LOC == NULL`, insert at the beginning; otherwise insert immediately after `LOC`.
+**2. Algorithm: Insert `ITEM` after a given node `TARGET`:**
+If `TARGET == NULL`, insert at the beginning; otherwise insert immediately after `TARGET`.
 
 ```text
 1. [Check Overflow]
@@ -984,21 +984,21 @@ If `LOC == NULL`, insert at the beginning; otherwise insert immediately after `L
 2. [Allocate new node]
    Set NEW = AVAIL and AVAIL = LINK[AVAIL].
    Set INFO[NEW] = ITEM.
-3. [Insert at front if LOC is NULL]
-   If LOC == NULL then:
+3. [Insert at front if TARGET is NULL]
+   If TARGET == NULL then:
       Set LINK[NEW] = START.
       Set START = NEW.
    Else:
-      Set LINK[NEW] = LINK[LOC].
-      Set LINK[LOC] = NEW.
+      Set LINK[NEW] = LINK[TARGET].
+      Set LINK[TARGET] = NEW.
 4. Exit.
 ```
-*Diagram (inserting `25` after `LOC` pointing to `20`):*
+*Diagram (inserting `25` after `TARGET` pointing to `20`):*
 ```text
 Before: [ 20 | * ] ----------------------> [ 30 | NULL ]
 After:  [ 20 | * ] ---> [ 25 | * ] ------> [ 30 | NULL ]
 ```
-**Time Complexity:** $O(1)$ once `LOC` is given.
+**Time Complexity:** $O(1)$ once `TARGET` is given.
 
 ## p-24e-q4or | End-sem 2024-25 | U2 | 8 | topics: t-sll-basics | sim: list?kind=singly&init=10,20,30,40&ops=search:30
 ### Q
@@ -1006,22 +1006,22 @@ What is one-way linked list? What are the steps involved in searching for an ele
 ### A
 **1. One-Way Linked List:** Same as [p-24e-q4](#p-24e-q4) (nodes with `INFO` and a single `LINK` pointer from `START` to `NULL`).
 
-**2. Searching a Sorted Singly Linked List (`SEARCH_SORTED(START, ITEM, LOC)`):**
+**2. Searching a Sorted Singly Linked List (`SEARCH_SORTED(START, ITEM)`):**
 Because the list is sorted in **ascending order**, we can stop early as soon as `INFO[PTR] > ITEM` (since all subsequent nodes are even larger).
 
 ```text
 1. Set PTR = START.
 2. Repeat Step 3 while PTR != NULL:
 3. If INFO[PTR] == ITEM then:
-      Set LOC = PTR and Exit.      [Found]
+      Return PTR and Exit.         [Found]
    Else if INFO[PTR] < ITEM then:
       Set PTR = LINK[PTR].         [Move forward]
    Else:                           [INFO[PTR] > ITEM]
-      Set LOC = NULL and Exit.     [Early stop: not present]
-4. Set LOC = NULL.                 [Reached end without finding]
+      Return NULL and Exit.        [Early stop: not present]
+4. Return NULL.                    [Reached end without finding]
 5. Exit.
 ```
-**Example:** Searching `ITEM = 25` in `10 -> 20 -> 30 -> 40`: checks `10` ($<25$), `20` ($<25$), `30` ($>25$) $\implies$ stops early and returns `LOC = NULL`.
+**Example:** Searching `ITEM = 25` in `10 -> 20 -> 30 -> 40`: checks `10` ($<25$), `20` ($<25$), `30` ($>25$) $\implies$ stops early and returns `NULL` (not found).
 **Time Complexity:** Best $O(1)$, Worst $O(n)$.
 
 ## p-24e-q5 | End-sem 2024-25 | U3 | 4 | topics: t-infix-postfix-prefix | sim: expr?mode=postfix&e=A%2BB*(Z/D)/E-F*(G-S)
@@ -1482,9 +1482,9 @@ Let `DATA[1..13] = [11, 22, 30, 33, 40, 44, 55, 60, 66, 77, 80, 88, 99]` (1-base
 |---|---|---|---|---|---|---|
 | 1 | 1 | 13 | 7 | `55` | `11 < 55` | `END = 6` |
 | 2 | 1 | 6 | 3 | `30` | `11 < 30` | `END = 2` |
-| 3 | 1 | 2 | 1 | `11` | `11 == 11` | **Found at `LOC = 1`** |
+| 3 | 1 | 2 | 1 | `11` | `11 == 11` | **Found at position `1`** |
 
-$$\boxed{\text{ITEM } = 11 \text{ found at } \text{LOC} = 1 \text{ (after 3 comparisons)}}$$
+$$\boxed{\text{ITEM } = 11 \text{ found at position } 1 \text{ (after 3 comparisons)}}$$
 
 #### B. Search for `ITEM = 85`
 
@@ -1494,9 +1494,9 @@ $$\boxed{\text{ITEM } = 11 \text{ found at } \text{LOC} = 1 \text{ (after 3 comp
 | 2 | 8 | 13 | 10 | `77` | `85 > 77` | `BEG = 11` |
 | 3 | 11 | 13 | 12 | `88` | `85 < 88` | `END = 11` |
 | 4 | 11 | 11 | 11 | `80` | `85 > 80` | `BEG = 12` |
-| 5 | 12 | 11 | — | — | `BEG > END` | **Stop; Not Found (`LOC = NULL`)** |
+| 5 | 12 | 11 | — | — | `BEG > END` | **Stop; Not Found** |
 
-$$\boxed{\text{ITEM } = 85 \text{ is NOT present in DATA (LOC = NULL)}}$$
+$$\boxed{\text{ITEM } = 85 \text{ is NOT present in DATA (Not Found)}}$$
 
 ## p-23e-q3 | End-sem 2023-24 | U1 | 8 | topics: t-arrays-address,t-ds-intro | sim: address?M=26&N=4&base=100&w=4&J=11&K=4
 ### Q
@@ -1506,17 +1506,17 @@ $$\boxed{\text{ITEM } = 85 \text{ is NOT present in DATA (LOC = NULL)}}$$
 #### (i) 2-D Array Address Calculation
 Given: $M = 26$ rows, $N = 4$ columns, $\text{Base} = 100$, $w = 4$ (Lipschutz 1-based indexing).
 
-**1. Row-Major Order:** $\text{LOC}(A[J, K]) = \text{Base} + w \big[N(J - 1) + (K - 1)\big]$
+**1. Row-Major Order:** $\text{Address}(A[J, K]) = \text{Base} + w \big[N(J - 1) + (K - 1)\big]$
 - For `SCORE[11, 4]` ($J = 11, K = 4$):
-  $$\text{LOC}(\text{SCORE}[11, 4]) = 100 + 4\big[4(11 - 1) + (4 - 1)\big] = 100 + 4(40 + 3) = 100 + 172 = \boxed{272}$$
+  $$\text{Address}(\text{SCORE}[11, 4]) = 100 + 4\big[4(11 - 1) + (4 - 1)\big] = 100 + 4(40 + 3) = 100 + 172 = \boxed{272}$$
 - For `SCORE[10, 3]` ($J = 10, K = 3$):
-  $$\text{LOC}(\text{SCORE}[10, 3]) = 100 + 4\big[4(10 - 1) + (3 - 1)\big] = 100 + 4(36 + 2) = 100 + 152 = \boxed{252}$$
+  $$\text{Address}(\text{SCORE}[10, 3]) = 100 + 4\big[4(10 - 1) + (3 - 1)\big] = 100 + 4(36 + 2) = 100 + 152 = \boxed{252}$$
 
-**2. Column-Major Order:** $\text{LOC}(A[J, K]) = \text{Base} + w \big[M(K - 1) + (J - 1)\big]$
+**2. Column-Major Order:** $\text{Address}(A[J, K]) = \text{Base} + w \big[M(K - 1) + (J - 1)\big]$
 - For `SCORE[11, 4]` ($J = 11, K = 4$):
-  $$\text{LOC}(\text{SCORE}[11, 4]) = 100 + 4\big[26(4 - 1) + (11 - 1)\big] = 100 + 4(78 + 10) = 100 + 352 = \boxed{452}$$
+  $$\text{Address}(\text{SCORE}[11, 4]) = 100 + 4\big[26(4 - 1) + (11 - 1)\big] = 100 + 4(78 + 10) = 100 + 352 = \boxed{452}$$
 - For `SCORE[10, 3]` ($J = 10, K = 3$):
-  $$\text{LOC}(\text{SCORE}[10, 3]) = 100 + 4\big[26(3 - 1) + (10 - 1)\big] = 100 + 4(52 + 9) = 100 + 244 = \boxed{344}$$
+  $$\text{Address}(\text{SCORE}[10, 3]) = 100 + 4\big[26(3 - 1) + (10 - 1)\big] = 100 + 4(52 + 9) = 100 + 244 = \boxed{344}$$
 
 #### (ii) Operations on Data Structures
 Same as [p-25e-q1](#p-25e-q1) — Traversing, Searching, Inserting, Deleting, Sorting, Merging.
@@ -1734,20 +1734,20 @@ B> Column Major Order
 Given: $M = 25$ rows, $N = 4$ columns, $\text{Base} = 220$, $w = 4$ (Lipschutz 1-based indexing).
 
 #### A. Row-Major Order
-Formula: $\text{LOC}(A[J, K]) = \text{Base} + w \big[N(J - 1) + (K - 1)\big]$
+Formula: $\text{Address}(A[J, K]) = \text{Base} + w \big[N(J - 1) + (K - 1)\big]$
 
 - **For `SCORE[4, 2]`** ($J = 4, K = 2$):
-  $$\text{LOC}(\text{SCORE}[4, 2]) = 220 + 4\big[4(4 - 1) + (2 - 1)\big] = 220 + 4(12 + 1) = 220 + 52 = \boxed{272}$$
+  $$\text{Address}(\text{SCORE}[4, 2]) = 220 + 4\big[4(4 - 1) + (2 - 1)\big] = 220 + 4(12 + 1) = 220 + 52 = \boxed{272}$$
 - **For `SCORE[8, 3]`** ($J = 8, K = 3$):
-  $$\text{LOC}(\text{SCORE}[8, 3]) = 220 + 4\big[4(8 - 1) + (3 - 1)\big] = 220 + 4(28 + 2) = 220 + 120 = \boxed{340}$$
+  $$\text{Address}(\text{SCORE}[8, 3]) = 220 + 4\big[4(8 - 1) + (3 - 1)\big] = 220 + 4(28 + 2) = 220 + 120 = \boxed{340}$$
 
 #### B. Column-Major Order
-Formula: $\text{LOC}(A[J, K]) = \text{Base} + w \big[M(K - 1) + (J - 1)\big]$
+Formula: $\text{Address}(A[J, K]) = \text{Base} + w \big[M(K - 1) + (J - 1)\big]$
 
 - **For `SCORE[4, 2]`** ($J = 4, K = 2$):
-  $$\text{LOC}(\text{SCORE}[4, 2]) = 220 + 4\big[25(2 - 1) + (4 - 1)\big] = 220 + 4(25 + 3) = 220 + 112 = \boxed{332}$$
+  $$\text{Address}(\text{SCORE}[4, 2]) = 220 + 4\big[25(2 - 1) + (4 - 1)\big] = 220 + 4(25 + 3) = 220 + 112 = \boxed{332}$$
 - **For `SCORE[8, 3]`** ($J = 8, K = 3$):
-  $$\text{LOC}(\text{SCORE}[8, 3]) = 220 + 4\big[25(3 - 1) + (8 - 1)\big] = 220 + 4(50 + 7) = 220 + 228 = \boxed{448}$$
+  $$\text{Address}(\text{SCORE}[8, 3]) = 220 + 4\big[25(3 - 1) + (8 - 1)\big] = 220 + 4(50 + 7) = 220 + 228 = \boxed{448}$$
 
 ## p-23c1-q3 | CT-1 Nov 2023 | U1 | 4 | topics: t-searching | sim: search?algo=binary&data=4,13,20,25,45,55,65,75,78,86&item=95
 ### Q
@@ -1762,9 +1762,9 @@ Let `DATA[1..10] = [4, 13, 20, 25, 45, 55, 65, 75, 78, 86]` (1-based, $N = 10$),
 | 2 | 6 | 10 | $\lfloor 16/2 \rfloor = 8$ | `75` | `95 > 75` | `BEG = 9` |
 | 3 | 9 | 10 | $\lfloor 19/2 \rfloor = 9$ | `78` | `95 > 78` | `BEG = 10` |
 | 4 | 10 | 10 | $\lfloor 20/2 \rfloor = 10$ | `86` | `95 > 86` | `BEG = 11` |
-| 5 | 11 | 10 | — | — | `BEG > END` | **Stop; Not Found (`LOC = NULL`)** |
+| 5 | 11 | 10 | — | — | `BEG > END` | **Stop; Not Found** |
 
-$$\boxed{\text{ITEM } = 95 \text{ is NOT present in DATA (LOC = NULL)}}$$
+$$\boxed{\text{ITEM } = 95 \text{ is NOT present in DATA (Not Found)}}$$
 
 ## p-23c1-q4 | CT-1 Nov 2023 | U1 | 4 | topics: t-divide-conquer-sorts | sim: sort?algo=quick&data=44,33,11,55,77,90,40,80,70
 ### Q

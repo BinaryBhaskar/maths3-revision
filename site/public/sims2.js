@@ -10,7 +10,7 @@ const bin = (v, n) => { const m = 2 ** n; return (((v % m) + m) % m).toString(2)
 const sgn = (s) => { const n = s.length, v = parseInt(s, 2); return s[0] === '1' ? v - 2 ** n : v }
 const fmt = (x, d = 4) => (Math.round(x * 10 ** d) / 10 ** d).toString()
 // a row of boxes; mark: { index: class }
-const boxes = (str, mark = {}, labels = null) => `<div class="sv-arr slots">${[...str].map((c, i) => `<div class="cell ${mark[i] || ''}"><b>${esc(c)}</b>${labels ? `<span class="ix">${esc(labels[i])}</span>` : ''}</div>`).join('')}</div>`
+const boxes = (str, mark = {}, labels = null) => `<div class="sv-arr slots${[...str].length > 14 ? ' compact' : ''}">${[...str].map((c, i) => `<div class="cell ${mark[i] || ''}"><b>${esc(c)}</b>${labels ? `<span class="ix">${esc(labels[i])}</span>` : ''}</div>`).join('')}</div>`
 const formula = (lines) => `<div class="sv-formula">${lines.join('<br>')}</div>`
 const table = (head, rows, cls = {}) => `<table class="sv-mat"><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr>${rows.map((r, i) => `<tr>${r.map((c, j) => `<td class="${cls[`${i},${j}`] || cls[i] || ''}">${c}</td>`).join('')}</tr>`).join('')}</table>`
 
@@ -400,17 +400,40 @@ function capacity(p) {
 registerSims({
   numsys: { title: 'Number system conversion', inputs: [{ k: 'n', label: 'Number', def: '45.625' }, { k: 'from', label: 'From base', def: '10', opts: ['2', '8', '10', '16'] }], build: numsys },
   kmap: { title: 'K-map minimisation', inputs: [{ k: 'vars', label: 'Variables', def: '4', opts: ['2', '3', '4'] }, { k: 'm', label: 'Minterms Σm', def: '1,3,7,11,15' }, { k: 'd', label: "Don't cares Σd", def: '0,2,5' }], build: kmap },
-  hamming: { title: 'Hamming code', inputs: [{ k: 'data', label: 'Data bits', def: '1011' }, { k: 'parity', label: 'Parity', def: 'even', opts: ['even', 'odd'] }, { k: 'flip', label: 'Flip bit (0 = no error)', def: '0' }], build: hamming },
+  hamming: { title: 'Hamming code', inputs: [{ k: 'data', label: 'Data bits', def: '1011' }, { k: 'parity', label: 'Parity', def: 'even', opts: ['even', 'odd'] }, { k: 'flip', label: 'Flip bit (0 = no error)', def: '0' }],
+    presets: [
+      { label: 'No error (flip=0)', q: { data: '1011', parity: 'even', flip: '0' } },
+      { label: '1-bit error (bit 6)', q: { data: '1011', parity: 'even', flip: '6' } },
+      { label: 'Odd parity + error (bit 3)', q: { data: '1011', parity: 'odd', flip: '3' } },
+    ],
+    build: hamming },
   flipflop: { title: 'Flip-flop', inputs: [{ k: 'type', label: 'Type', def: 'JK', opts: ['SR', 'JK', 'D', 'T'] }, { k: 'seq', label: 'Inputs per clock', def: '10, 00, 01, 11, 11' }, { k: 'q0', label: 'Initial Q', def: '0', opts: ['0', '1'] }], build: flipflop },
   counter: { title: 'Counter', inputs: [{ k: 'kind', label: 'Type', def: 'ripple', opts: ['ripple', 'sync', 'down', 'ring', 'johnson'] }, { k: 'bits', label: 'Flip-flops', def: '3' }, { k: 'mod', label: 'MOD (0 = 2ⁿ)', def: '0' }], build: counter },
   adc: { title: 'ADC', inputs: [{ k: 'kind', label: 'Type', def: 'sar', opts: ['sar', 'counter'] }, { k: 'vin', label: 'Vin (V)', def: '5.3' }, { k: 'vref', label: 'Vref (V)', def: '10' }, { k: 'bits', label: 'Bits', def: '4' }], build: adc },
   dac: { title: 'DAC', inputs: [{ k: 'kind', label: 'Type', def: 'weighted', opts: ['weighted', 'r2r'] }, { k: 'd', label: 'Digital input', def: '1011' }, { k: 'vref', label: 'Vref (V)', def: '5' }], build: dac },
   booth: { title: "Booth's multiplication", inputs: [{ k: 'm', label: 'Multiplicand M', def: '7' }, { k: 'q', label: 'Multiplier Q', def: '-3' }, { k: 'bits', label: 'Bits', def: '4' }], build: booth },
-  divide: { title: 'Binary division', inputs: [{ k: 'kind', label: 'Method', def: 'restoring', opts: ['restoring', 'nonrestoring'] }, { k: 'q', label: 'Dividend', def: '11' }, { k: 'm', label: 'Divisor', def: '3' }, { k: 'bits', label: 'Bits', def: '4' }], build: divide },
+  divide: { title: 'Binary division', inputs: [{ k: 'kind', label: 'Method', def: 'restoring', opts: ['restoring', 'nonrestoring'] }, { k: 'q', label: 'Dividend', def: '11' }, { k: 'm', label: 'Divisor', def: '3' }, { k: 'bits', label: 'Bits', def: '4' }],
+    presets: [
+      { label: 'Restoring (11 ÷ 3)', q: { kind: 'restoring', q: '11', m: '3', bits: '4' } },
+      { label: 'Non-restoring (11 ÷ 3)', q: { kind: 'nonrestoring', q: '11', m: '3', bits: '4' } },
+    ],
+    build: divide },
   ieee754: { title: 'IEEE 754 floating point', inputs: [{ k: 'x', label: 'Number', def: '-12.375' }, { k: 'prec', label: 'Precision', def: '32', opts: ['32', '64'] }], build: ieee754 },
-  cache: { title: 'Cache mapping', inputs: [{ k: 'map', label: 'Mapping', def: 'direct', opts: ['direct', 'set', 'assoc'] }, { k: 'lines', label: 'Cache lines', def: '4' }, { k: 'ways', label: 'Ways (set-assoc.)', def: '2' }, { k: 'refs', label: 'Block references', def: '0, 4, 8, 0, 4, 1, 5, 0' }, { k: 'repl', label: 'Replacement', def: 'LRU', opts: ['LRU', 'FIFO'] }], build: cache },
+  cache: { title: 'Cache mapping', inputs: [{ k: 'map', label: 'Mapping', def: 'direct', opts: ['direct', 'set', 'assoc'] }, { k: 'lines', label: 'Cache lines', def: '4' }, { k: 'ways', label: 'Ways (set-assoc.)', def: '2' }, { k: 'refs', label: 'Block references', def: '0, 4, 8, 0, 4, 1, 5, 0' }, { k: 'repl', label: 'Replacement', def: 'LRU', opts: ['LRU', 'FIFO'] }],
+    presets: [
+      { label: 'Direct-mapped', q: { map: 'direct', lines: '4', ways: '2', refs: '0, 4, 8, 0, 4, 1, 5, 0', repl: 'LRU' } },
+      { label: '2-way set (LRU)', q: { map: 'set', lines: '4', ways: '2', refs: '0, 4, 8, 0, 4, 1, 5, 0', repl: 'LRU' } },
+      { label: '2-way set (FIFO)', q: { map: 'set', lines: '4', ways: '2', refs: '0, 4, 8, 0, 4, 1, 5, 0', repl: 'FIFO' } },
+      { label: 'Fully associative', q: { map: 'assoc', lines: '4', ways: '2', refs: '0, 4, 8, 0, 4, 1, 5, 0', repl: 'LRU' } },
+    ],
+    build: cache },
   pipeline: { title: 'Instruction pipeline', inputs: [{ k: 'stages', label: 'Stages k', def: '4' }, { k: 'n', label: 'Instructions n', def: '5' }, { k: 'tp', label: 'Cycle time (optional)', def: '' }], build: pipeline },
   linecode: { title: 'Line coding', inputs: [{ k: 'code', label: 'Scheme', def: 'nrzl', opts: Object.keys(LC_NAMES) }, { k: 'bits', label: 'Bits', def: '01001110' }], build: linecode },
   crc: { title: 'CRC (mod-2 division)', inputs: [{ k: 'data', label: 'Data', def: '100100' }, { k: 'gen', label: 'Generator', def: '1101' }], build: crc },
-  capacity: { title: 'Channel capacity', inputs: [{ k: 'B', label: 'Bandwidth B (Hz)', def: '3000' }, { k: 'snr', label: 'SNR (ratio, 0 = noiseless)', def: '3162' }, { k: 'L', label: 'Signal levels L', def: '4' }], build: capacity },
+  capacity: { title: 'Channel capacity', inputs: [{ k: 'B', label: 'Bandwidth B (Hz)', def: '3000' }, { k: 'snr', label: 'SNR (ratio, 0 = noiseless)', def: '3162' }, { k: 'L', label: 'Signal levels L', def: '4' }],
+    presets: [
+      { label: 'Noiseless (Nyquist)', q: { B: '3000', snr: '0', L: '4' } },
+      { label: 'Noisy (Shannon + Nyquist)', q: { B: '3000', snr: '3162', L: '4' } },
+    ],
+    build: capacity },
 })

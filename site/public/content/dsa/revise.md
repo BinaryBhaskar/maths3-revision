@@ -1,8 +1,8 @@
 # Cards
 - What is a data structure? Name its two main categories. :: A systematic way to organize, store, and access data; categorized into **Linear** (Array, Linked List, Stack, Queue) and **Non-Linear** (Tree, Graph).
 - List the basic operations performed on data structures. :: Traversing, Searching, Inserting, Deleting, Sorting, and Merging.
-- State the 1-based Row-Major address formula for `A[M][N]`. :: $\text{LOC}(A[J, K]) = \text{Base} + w \cdot [N(J - 1) + (K - 1)]$, where $w$ is bytes/words per cell.
-- State the 1-based Column-Major address formula for `A[M][N]`. :: $\text{LOC}(A[J, K]) = \text{Base} + w \cdot [M(K - 1) + (J - 1)]$.
+- State the 1-based Row-Major address formula for `A[M][N]`. :: $\text{Address}(A[J, K]) = \text{Base} + w \cdot [N(J - 1) + (K - 1)]$, where $w$ is bytes/words per cell.
+- State the 1-based Column-Major address formula for `A[M][N]`. :: $\text{Address}(A[J, K]) = \text{Base} + w \cdot [M(K - 1) + (J - 1)]$.
 - What is the prerequisite and worst-case time complexity of Binary Search? :: Array must be **sorted**; worst-case time is $O(\log n)$ (vs $O(n)$ for Linear Search).
 - Which sorting algorithms are Divide-and-Conquer? :: **Quick Sort** and **Merge Sort** (also note Heap Sort uses a tree/heap, not D&C).
 - What is Quick Sort's best, average, and worst-case time complexity? :: Best & Average: $O(n \log n)$; Worst (already sorted / reverse sorted with first-element pivot): $O(n^2)$.
@@ -63,10 +63,10 @@
 | Heap Sort | $O(n\log n)$ | $O(n\log n)$ | $O(n\log n)$ | $O(1)$ | No | Build Max-Heap + extract |
 
 ## 2. Array Address Calculation (Lipschutz 1-Based)
-- **1D Array `A[LB..UB]`:** $\text{LOC}(A[K]) = \text{Base} + w(K - \text{LB})$
+- **1D Array `A[LB..UB]`:** $\text{Address}(A[K]) = \text{Base} + w(K - \text{LB})$
 - **2D Array `A[1..M, 1..N]`:**
-  - **Row-Major:** $\text{LOC}(A[J, K]) = \text{Base} + w \cdot [N(J - 1) + (K - 1)]$
-  - **Column-Major:** $\text{LOC}(A[J, K]) = \text{Base} + w \cdot [M(K - 1) + (J - 1)]$
+  - **Row-Major:** $\text{Address}(A[J, K]) = \text{Base} + w \cdot [N(J - 1) + (K - 1)]$
+  - **Column-Major:** $\text{Address}(A[J, K]) = \text{Base} + w \cdot [M(K - 1) + (J - 1)]$
   *(Trap: Check if problem gives 0-based `A[0..M-1][0..N-1]` or custom bounds `[L1..U1, L2..U2]` where $M = U_1 - L_1 + 1$, $N = U_2 - L_2 + 1$, replace $(J-1)$ with $(J-L_1)$.)*
 
 ## 3. Linked Lists, Stacks & Queues (Units 2 & 3)

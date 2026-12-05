@@ -17,7 +17,7 @@ A **data structure** is a logical and mathematical model for organizing, storing
 
 #### Basic Operations on Data Structures
 - **Traversing:** Visiting every element exactly once to process or display it.
-- **Searching:** Finding the location (`LOC`) of a given `ITEM` satisfying a condition.
+- **Searching:** Finding the position of a given `ITEM` satisfying a condition.
 - **Inserting:** Adding a new element into the structure.
 - **Deleting:** Removing an existing element from the structure.
 - **Sorting:** Arranging elements in ascending or descending order.
@@ -87,34 +87,36 @@ Time complexity $T(n)$ counts key operations for input size $n$. Big-O notation 
 An **array** is a linear, homogeneous data structure storing a finite collection of elements of the same data type in **contiguous memory locations**. Random access takes $O(1)$ time using an index.
 
 #### 1-D Array Address Calculation
-If `Base` is the address of the first element, `w` is the size of each element (in bytes/words), and `LB` is the lower bound index (usually `1` in Lipschutz or `0` in C++):
-$$\text{LOC}(A[K]) = \text{Base} + w \cdot (K - \text{LB})$$
+If `Base` is the starting memory address of the first element, `w` is the size of each element (in bytes/words), and `LB` is the lower bound index (usually `1` in 1-based textbook formulas or `0` in C++):
+$$\text{Address}(A[K]) = \text{Base} + w \cdot (K - \text{LB})$$
 
-#### 2-D Array Address Calculation (Lipschutz 1-Based Convention)
+*(Note: textbooks like Lipschutz write $\text{LOC}(A[K])$ for "location" — it just means the memory address of $A[K]$.)*
+
+#### 2-D Array Address Calculation (1-Based Convention)
 Consider a 2-D matrix $A$ of size $M \times N$ ($M$ rows, $N$ columns; row index $J \in [1, M]$, column index $K \in [1, N]$), with starting address $\text{Base}$ and $w$ words per memory cell:
 
 1. **Row-Major Order** (stored row by row — row 1, then row 2, etc.):
-$$\text{LOC}(A[J, K]) = \text{Base} + w\big[N(J - 1) + (K - 1)\big]$$
+$$\text{Address}(A[J, K]) = \text{Base} + w\big[N(J - 1) + (K - 1)\big]$$
 
 2. **Column-Major Order** (stored column by column — col 1, then col 2, etc.):
-$$\text{LOC}(A[J, K]) = \text{Base} + w\big[M(K - 1) + (J - 1)\big]$$
+$$\text{Address}(A[J, K]) = \text{Base} + w\big[M(K - 1) + (J - 1)\big]$$
 
 #### Worked PYQ Examples
-**Example 1:** `SCORE` is a $25 \times 4$ array ($M=25, N=4$), $\text{Base} = 220$, $w = 4$. Find `SCORE[4,2]` and `SCORE[8,3]`.
+**Example 1:** `SCORE` is a $25 \times 4$ array ($M=25, N=4$), $\text{Base} = 220$, $w = 4$. Find the address of `SCORE[4,2]` and `SCORE[8,3]`.
 - **Row-Major:**
-  - $\text{LOC}(\text{SCORE}[4,2]) = 220 + 4[4(4-1) + (2-1)] = 220 + 4(12+1) = \mathbf{272}$
-  - $\text{LOC}(\text{SCORE}[8,3]) = 220 + 4[4(8-1) + (3-1)] = 220 + 4(28+2) = \mathbf{340}$
+  - $\text{Address}(\text{SCORE}[4,2]) = 220 + 4[4(4-1) + (2-1)] = 220 + 4(12+1) = \mathbf{272}$
+  - $\text{Address}(\text{SCORE}[8,3]) = 220 + 4[4(8-1) + (3-1)] = 220 + 4(28+2) = \mathbf{340}$
 - **Column-Major:**
-  - $\text{LOC}(\text{SCORE}[4,2]) = 220 + 4[25(2-1) + (4-1)] = 220 + 4(25+3) = \mathbf{332}$
-  - $\text{LOC}(\text{SCORE}[8,3]) = 220 + 4[25(3-1) + (8-1)] = 220 + 4(50+7) = \mathbf{448}$
+  - $\text{Address}(\text{SCORE}[4,2]) = 220 + 4[25(2-1) + (4-1)] = 220 + 4(25+3) = \mathbf{332}$
+  - $\text{Address}(\text{SCORE}[8,3]) = 220 + 4[25(3-1) + (8-1)] = 220 + 4(50+7) = \mathbf{448}$
 
-**Example 2:** `SCORE` is a $26 \times 4$ array ($M=26, N=4$), $\text{Base} = 100$, $w = 4$. Find `SCORE[11,4]` and `SCORE[10,3]`.
+**Example 2:** `SCORE` is a $26 \times 4$ array ($M=26, N=4$), $\text{Base} = 100$, $w = 4$. Find the address of `SCORE[11,4]` and `SCORE[10,3]`.
 - **Row-Major:**
-  - $\text{LOC}(\text{SCORE}[11,4]) = 100 + 4[4(11-1) + (4-1)] = 100 + 4(43) = \mathbf{272}$
-  - $\text{LOC}(\text{SCORE}[10,3]) = 100 + 4[4(10-1) + (3-1)] = 100 + 4(38) = \mathbf{252}$
+  - $\text{Address}(\text{SCORE}[11,4]) = 100 + 4[4(11-1) + (4-1)] = 100 + 4(43) = \mathbf{272}$
+  - $\text{Address}(\text{SCORE}[10,3]) = 100 + 4[4(10-1) + (3-1)] = 100 + 4(38) = \mathbf{252}$
 - **Column-Major:**
-  - $\text{LOC}(\text{SCORE}[11,4]) = 100 + 4[26(4-1) + (11-1)] = 100 + 4(88) = \mathbf{452}$
-  - $\text{LOC}(\text{SCORE}[10,3]) = 100 + 4[26(3-1) + (10-1)] = 100 + 4(61) = \mathbf{344}$
+  - $\text{Address}(\text{SCORE}[11,4]) = 100 + 4[26(4-1) + (11-1)] = 100 + 4(88) = \mathbf{452}$
+  - $\text{Address}(\text{SCORE}[10,3]) = 100 + 4[26(3-1) + (10-1)] = 100 + 4(61) = \mathbf{344}$
 
 #### Core 1-D Array Operations
 - **Traversal:** Loop `i = 0` to `n - 1` and access `A[i]` — $O(n)$.
@@ -131,21 +133,21 @@ Row-major mein rows ek ke baad ek store hoti hain (isliye row jump karne par col
 
 **1. Row-Major Order:**
 Formula:
-$$\text{LOC}(A[J, K]) = \text{Base} + w \big[ N(J - 1) + (K - 1) \big]$$
+$$\text{Address}(A[J, K]) = \text{Base} + w \big[ N(J - 1) + (K - 1) \big]$$
 
 - **For `SCORE[11, 4]`** ($J = 11, K = 4$):
-  $$\text{LOC}(\text{SCORE}[11, 4]) = 100 + 4 \big[ 4(11 - 1) + (4 - 1) \big] = 100 + 4 [40 + 3] = 100 + 172 = \mathbf{272}$$
+  $$\text{Address}(\text{SCORE}[11, 4]) = 100 + 4 \big[ 4(11 - 1) + (4 - 1) \big] = 100 + 4 [40 + 3] = 100 + 172 = \mathbf{272}$$
 - **For `SCORE[10, 3]`** ($J = 10, K = 3$):
-  $$\text{LOC}(\text{SCORE}[10, 3]) = 100 + 4 \big[ 4(10 - 1) + (3 - 1) \big] = 100 + 4 [36 + 2] = 100 + 152 = \mathbf{252}$$
+  $$\text{Address}(\text{SCORE}[10, 3]) = 100 + 4 \big[ 4(10 - 1) + (3 - 1) \big] = 100 + 4 [36 + 2] = 100 + 152 = \mathbf{252}$$
 
 **2. Column-Major Order:**
 Formula:
-$$\text{LOC}(A[J, K]) = \text{Base} + w \big[ M(K - 1) + (J - 1) \big]$$
+$$\text{Address}(A[J, K]) = \text{Base} + w \big[ M(K - 1) + (J - 1) \big]$$
 
 - **For `SCORE[11, 4]`** ($J = 11, K = 4$):
-  $$\text{LOC}(\text{SCORE}[11, 4]) = 100 + 4 \big[ 26(4 - 1) + (11 - 1) \big] = 100 + 4 [78 + 10] = 100 + 352 = \mathbf{452}$$
+  $$\text{Address}(\text{SCORE}[11, 4]) = 100 + 4 \big[ 26(4 - 1) + (11 - 1) \big] = 100 + 4 [78 + 10] = 100 + 352 = \mathbf{452}$$
 - **For `SCORE[10, 3]`** ($J = 10, K = 3$):
-  $$\text{LOC}(\text{SCORE}[10, 3]) = 100 + 4 \big[ 26(3 - 1) + (10 - 1) \big] = 100 + 4 [52 + 9] = 100 + 244 = \mathbf{344}$$
+  $$\text{Address}(\text{SCORE}[10, 3]) = 100 + 4 \big[ 26(3 - 1) + (10 - 1) \big] = 100 + 4 [52 + 9] = 100 + 244 = \mathbf{344}$$
 
 **Summary Table:**
 
@@ -250,9 +252,9 @@ int main() {
 - lBL8327gq8I | 2D Arrays in C++ · Part 1 · DSA Series by Shradha Ma'am | Apna College
 - GJ6w1EP-jgI | 2D Arrays · Addressing in 2D (Two Dimensional) Array · C++ Course #lec48 | Jenny's Lectures CS IT
 
-## t-searching | Searching: Linear & Binary Search | sims: search?algo=linear&data=10,25,30,45,50&item=30 ; search?algo=binary&data=11,22,30,33,40,44,55,60,66,77,80,88,99&item=85
+## t-searching | Searching: Linear & Binary Search | sims: search?algo=linear&data=10,25,30,45,50&item=30&label=Linear%20(found%3A%2030) ; search?algo=linear&data=10,25,30,45,50&item=35&label=Linear%20(not%20found%3A%2035) ; search?algo=binary&data=11,22,30,33,40,44,55,60,66,77,80,88,99&item=11&label=Binary%20(found%3A%2011) ; search?algo=binary&data=11,22,30,33,40,44,55,60,66,77,80,88,99&item=85&label=Binary%20(not%20found%3A%2085)
 
-**Searching** finds whether a target `ITEM` exists in a collection and returns its index (`LOC`).
+**Searching** finds whether a target `ITEM` exists in a collection and returns its position/index (`POS`).
 
 #### 1. Linear Search (Sequential Search)
 - **Idea:** Scan elements one by one from index `0` to `n - 1` until `A[i] == ITEM`.
@@ -271,27 +273,27 @@ Given sorted array (1-based indices `1..13`):
 **Case A: `ITEM = 11` (Present)**
 1. `BEG = 1, END = 13` $\implies$ `MID = (1+13)/2 = 7`, `DATA[7] = 55`. Since `11 < 55`, set `END = 6`.
 2. `BEG = 1, END = 6` $\implies$ `MID = (1+6)/2 = 3`, `DATA[3] = 30`. Since `11 < 30`, set `END = 2`.
-3. `BEG = 1, END = 2` $\implies$ `MID = (1+2)/2 = 1`, `DATA[1] = 11 == ITEM`. **Found at `LOC = 1`**.
+3. `BEG = 1, END = 2` $\implies$ `MID = (1+2)/2 = 1`, `DATA[1] = 11 == ITEM`. **Found at position `1`**.
 
 **Case B: `ITEM = 85` (NOT Present)**
 1. `BEG = 1, END = 13` $\implies$ `MID = 7`, `DATA[7] = 55`. `85 > 55` $\implies$ `BEG = 8`.
 2. `BEG = 8, END = 13` $\implies$ `MID = (8+13)/2 = 10`, `DATA[10] = 77`. `85 > 77` $\implies$ `BEG = 11`.
 3. `BEG = 11, END = 13` $\implies$ `MID = (11+13)/2 = 12`, `DATA[12] = 88`. `85 < 88` $\implies$ `END = 11`.
 4. `BEG = 11, END = 11` $\implies$ `MID = (11+11)/2 = 11`, `DATA[11] = 80`. `85 > 80` $\implies$ `BEG = 12`.
-5. Now `BEG (12) > END (11)` $\implies$ loop terminates. **`ITEM = 85` is not present (`LOC = NULL`)**.
+5. Now `BEG (12) > END (11)` $\implies$ loop terminates. **`ITEM = 85` is not present (`POS = 0` / Not Found)**.
 
 ### Hinglish
 Linear search matlab dictionary page-by-page padhna ($O(n)$), aur Binary search matlab seedha beech ka page khol ke half-half kaat-te jaana ($O(\log n)$). Dhyan rakhna: Binary search sirf **sorted** array par kaam karta hai! Jab element array mein nahi hota (jaise `85`), toh `BEG > END` hone par loop rukta hai — exam mein last step `BEG > END` likhna zaroori hai.
 
 ### Exam answer
 **Binary Search Algorithm** (1-based array `DATA[1..N]`, target `ITEM`):
-1. Set `BEG = 1`, `END = N`, `LOC = 0`.
+1. Set `BEG = 1`, `END = N`, `POS = 0`.
 2. Repeat Steps 3 and 4 while `BEG <= END`:
 3. Set `MID = floor((BEG + END) / 2)`.
-4. If `DATA[MID] == ITEM`, then set `LOC = MID` and Exit (Found).
+4. If `DATA[MID] == ITEM`, then set `POS = MID` and Exit (Found).
    Else if `ITEM < DATA[MID]`, set `END = MID - 1`.
    Else set `BEG = MID + 1`.
-5. If `LOC == 0`, print `"ITEM not found"`.
+5. If `POS == 0`, print `"ITEM not found"`.
 6. Exit.
 
 **Trace for 13-element array:**
@@ -303,7 +305,7 @@ Linear search matlab dictionary page-by-page padhna ($O(n)$), aur Binary search 
 | 2 | 8 | 13 | 10 | 77 | `85 > 77` | `BEG = 10 + 1 = 11` |
 | 3 | 11 | 13 | 12 | 88 | `85 < 88` | `END = 12 - 1 = 11` |
 | 4 | 11 | 11 | 11 | 80 | `85 > 80` | `BEG = 11 + 1 = 12` |
-| 5 | 12 | 11 | — | — | `BEG > END` | Stop; `LOC = NULL` |
+| 5 | 12 | 11 | — | — | `BEG > END` | Stop; Not Found |
 
 **Result:** `ITEM = 85` is **not present** in `DATA`. Time complexity: **$O(\log_2 n)$**.
 
@@ -746,7 +748,7 @@ int main() {
 
 # Unit 2 | Linked Lists
 
-## t-sll-basics | Singly Linked List: Structure, Traversal & Search | sims: list?kind=singly&init=10,20,30,40&ops=search:30
+## t-sll-basics | Singly Linked List: Structure, Traversal & Search | sims: list?kind=singly&init=10,20,30,40&ops=search:30&label=Search%20(found%3A%2030) ; list?kind=singly&init=10,20,30,40&ops=search:25&label=Search%20(not%20found%3A%2025)
 
 A **Singly Linked List (SLL)** (one-way list) is a linear collection of elements called **nodes**, where linear order is maintained by **pointers** rather than contiguous memory.
 
@@ -770,11 +772,11 @@ START ---> [ 10 | * ] ---> [ 20 | * ] ---> [ 30 | NULL ]
 - **Complexity:** $O(n)$ time, $O(1)$ auxiliary space.
 
 #### Searching in a Singly Linked List
-- **Unsorted List (`SEARCH`):** Walk from `START` comparing `PTR->INFO == ITEM`. If matched, return `LOC = PTR`; if `PTR` reaches `NULL`, return `LOC = NULL`. Complexity: $O(n)$.
+- **Unsorted List (`SEARCH`):** Walk from `START` comparing `PTR->INFO == ITEM`. If matched, return node `PTR`; if `PTR` reaches `NULL`, return `NULL` (not found). Complexity: $O(n)$.
 - **Sorted List (Ascending Order, `SRCHSL`):** Walk from `START`:
   - If `ITEM > PTR->INFO`, move `PTR = PTR->LINK`.
-  - If `ITEM == PTR->INFO`, set `LOC = PTR` and Exit (Found).
-  - If `ITEM < PTR->INFO`, **stop immediately** and set `LOC = NULL` (since the list is sorted, `ITEM` cannot appear later). Worst case is still $O(n)$, but unsuccessful searches terminate early on average.
+  - If `ITEM == PTR->INFO`, return node `PTR` and Exit (Found).
+  - If `ITEM < PTR->INFO`, **stop immediately** and return `NULL` (since the list is sorted, `ITEM` cannot appear later). Worst case is still $O(n)$, but unsuccessful searches terminate early on average.
 
 ### Hinglish
 Array mein saare dabbe chipak ke ek line mein hote hain, par Linked List ek treasure hunt jaisi hai — har node mein apna `data` hota hai aur agle node ka pata (`next`). Agar `START == NULL` hai toh list bilkul khali hai (Underflow), aur agar `AVAIL == NULL` hai toh naya node banane ke liye memory khatam hai (Overflow). Sorted list mein search karte waqt jaise hi `PTR->data > ITEM` mile, wahin ruk jaana chahiye — aage check karne ka koi fayda nahi!
@@ -803,10 +805,10 @@ Given `START` and `ITEM`:
 3. If `ITEM > PTR->INFO`:
      Set `PTR = PTR->LINK` (move to next node).
    Else if `ITEM == PTR->INFO`:
-     Set `LOC = PTR` and Exit (**Search Successful**).
+     Return `PTR` and Exit (**Search Successful**).
    Else (`ITEM < PTR->INFO`):
-     Set `LOC = NULL` and Exit (**Search Unsuccessful** — early stop).
-4. Set `LOC = NULL` (reached end of list).
+     Return `NULL` and Exit (**Search Unsuccessful** — early stop).
+4. Return `NULL` (reached end of list).
 5. Exit.
 
 **Complexity:** Worst case $O(n)$ time, $O(1)$ space.
@@ -944,7 +946,7 @@ int main() {
 - TWMCMvfEAv4 | Introduction to Linked List in Data Structures (With Notes) | CodeWithHarry
 - LyuuqCVkP5I | Introduction to Linked List · Data Structures & Algorithms | Shradha Khapra
 
-## t-sll-insert-delete | Singly Linked List: Insertion & Deletion | sims: list?kind=singly&init=10,20,30&ops=insbeg:5,insend:40,inspos:25@3,delbeg,delend,del:20
+## t-sll-insert-delete | Singly Linked List: Insertion & Deletion | sims: list?kind=singly&init=10,20,30&ops=insbeg:5,insend:40,inspos:25@3,delbeg,delend,del:20&label=Insert%20%26%20delete ; list?kind=singly&init=10,20&ops=del:99,delbeg,delbeg,delbeg&label=Not%20found%20%26%20underflow
 
 Inserting or deleting in a singly linked list only updates pointers (no element shifting like arrays!). Always check **Overflow** (`AVAIL == NULL`) before insertion and **Underflow** (`START == NULL`) before deletion.
 
@@ -957,8 +959,8 @@ Inserting or deleting in a singly linked list only updates pointers (no element 
    - Allocate `NEW` with `NEW->INFO = ITEM`, `NEW->LINK = NULL`.
    - If `START == NULL`, set `START = NEW`.
    - Else traverse `PTR = START` until `PTR->LINK == NULL`, then set `PTR->LINK = NEW`.
-3. **Insert After a Given Location `LOC` / Position `POS`:**
-   - If inserting after node `LOC`: set `NEW->LINK = LOC->LINK`, then `LOC->LINK = NEW`.
+3. **Insert After a Given Node (`TARGET`) / Position (`POS`):**
+   - If inserting after node `TARGET`: set `NEW->LINK = TARGET->LINK`, then `TARGET->LINK = NEW`.
    - If inserting at 1-based position `POS`: if `POS == 1`, insert at beginning; otherwise walk `POS - 2` steps from `START` to reach `PTR`, then link `NEW->LINK = PTR->LINK; PTR->LINK = NEW`.
 
 #### Deletion Operations ($O(1)$ at head, $O(n)$ at end/given value)
@@ -969,7 +971,7 @@ Inserting or deleting in a singly linked list only updates pointers (no element 
    - If `START == NULL` $\implies$ Underflow.
    - If `START->LINK == NULL` (only 1 node): free `START`, set `START = NULL`.
    - Else track `PREV` and `PTR` until `PTR->LINK == NULL`; set `PREV->LINK = NULL`, free `PTR`.
-6. **Delete a Given Node (`ITEM` or `LOC`):**
+6. **Delete a Given Node (`ITEM` or `TARGET`):**
    - Locate `PTR` (node with `INFO == ITEM`) and its predecessor `PREV`.
    - If `PTR == NULL`, item not found. If `PTR == START`, set `START = START->LINK`. Else set `PREV->LINK = PTR->LINK`. Free `PTR`.
 
@@ -1000,11 +1002,11 @@ After:  START -> [ 5|*] -> [10|*] -> [20|NULL]
 6. Set `PTR->LINK = NEW`.
 7. Exit.
 
-**3. Algorithm: Insert After a Given Location `LOC` (`INSLOC`)**
+**3. Algorithm: Insert After a Given Node `TARGET`**
 1. If `AVAIL == NULL`, print `"OVERFLOW"` and Exit.
 2. `NEW = AVAIL`, `AVAIL = AVAIL->LINK`, `NEW->INFO = ITEM`.
-3. If `LOC == NULL` (insert as first node): `NEW->LINK = START`, `START = NEW`.
-4. Else: `NEW->LINK = LOC->LINK`, `LOC->LINK = NEW`.
+3. If `TARGET == NULL` (insert as first node): `NEW->LINK = START`, `START = NEW`.
+4. Else: `NEW->LINK = TARGET->LINK`, `TARGET->LINK = NEW`.
 5. Exit.
 
 **4. Algorithm: Delete First Node (`DELFIRST`)**
@@ -1235,10 +1237,10 @@ struct DNode {
 ```
 - `START->prev = NULL` and last node's `next = NULL`.
 
-**Deleting a Given Node `LOC` in DLL ($O(1)$):**
-1. If `LOC->prev != NULL`, set `LOC->prev->next = LOC->next`; else set `START = LOC->next`.
-2. If `LOC->next != NULL`, set `LOC->next->prev = LOC->prev`.
-3. Free `LOC`.
+**Deleting a Given Node `TARGET` in DLL ($O(1)$):**
+1. If `TARGET->prev != NULL`, set `TARGET->prev->next = TARGET->next`; else set `START = TARGET->next`.
+2. If `TARGET->next != NULL`, set `TARGET->next->prev = TARGET->prev`.
+3. Free `TARGET`.
 
 **2. Circular & Header Linked Lists:**
 - **Circular Linked List:** Last node points to `START` (`last->next = START`), enabling cyclic traversal without `NULL`.
@@ -1394,7 +1396,7 @@ int main() {
 
 # Unit 3 | Stacks & Queues
 
-## t-stack-basics | Stack: Array & Linked Implementation, PUSH & POP | sims: stack?size=5&ops=push:10,push:20,push:30,pop,push:40
+## t-stack-basics | Stack: Array & Linked Implementation, PUSH & POP | sims: stack?size=5&ops=push:10,push:20,push:30,pop,push:40&label=Push%20%26%20pop ; stack?size=3&ops=push:10,push:20,push:30,push:40,pop,pop,pop,pop&label=Overflow%20%26%20underflow
 
 A **Stack** is a linear data structure following the **LIFO (Last-In, First-Out)** principle: insertions (**PUSH**) and deletions (**POP**) happen only at one end called **`TOP`**.
 
@@ -1863,7 +1865,7 @@ int main() {
 - u3paQa8KXu0 | 3.10 Postfix Expression Evaluation using Stack · Data Structures and Algorithms | Jenny's Lectures CS IT
 - dc4bfoxIbu8 | Lec-42: Postfix Expression Evaluation · Stack Application · Data Structure | Gate Smashers
 
-## t-queue-linear | Queue: Array & Linked Implementation, Enqueue & Dequeue | sims: queue?kind=linear&size=5&ops=enq:10,enq:20,enq:30,deq,enq:40
+## t-queue-linear | Queue: Array & Linked Implementation, Enqueue & Dequeue | sims: queue?kind=linear&size=5&ops=enq:10,enq:20,enq:30,deq,enq:40&label=Enqueue%20%26%20dequeue ; queue?kind=linear&size=4&ops=enq:10,enq:20,enq:30,enq:40,deq,deq,enq:50&label=False%20overflow ; queue?kind=linear&size=4&ops=enq:10,deq,deq&label=Underflow
 
 A **Queue** is a linear data structure following the **FIFO (First-In, First-Out)** principle: insertions (**Enqueue**) happen at **`REAR`**, and deletions (**Dequeue**) happen at **`FRONT`**.
 
@@ -2043,7 +2045,7 @@ int main() {
 - okr-XE8yTO8 | Data structures: Array implementation of Queue | mycodeschool
 - va_6RmSrKCg | Complete Queue Data Structure · in One Shot · Java Placement Course | Apna College
 
-## t-queue-variants | Circular Queue, Deque & Priority Queue | sims: queue?kind=circular&size=5&ops=enq:10,enq:20,enq:30,enq:40,deq,deq,enq:50,enq:60 ; queue?kind=deque&size=5&ops=insr:10,insr:20,insf:5,delf,delr
+## t-queue-variants | Circular Queue, Deque & Priority Queue | sims: queue?kind=circular&size=5&ops=enq:10,enq:20,enq:30,enq:40,deq,deq,enq:50,enq:60&label=Circular%20wrap-around ; queue?kind=circular&size=4&ops=enq:10,enq:20,enq:30,enq:40,deq,enq:50,enq:60&label=Circular%20overflow ; queue?kind=deque&size=5&ops=insr:10,insr:20,insf:5,delf,delr&label=Deque
 
 #### 1. Circular Queue
 A **Circular Queue** treats a linear array `CQ[0..MAX-1]` as a ring so that `REAR` wraps back to index `0` after `MAX - 1`, eliminating false overflow.

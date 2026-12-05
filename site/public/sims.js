@@ -7,8 +7,8 @@ const toks = (s) => String(s ?? '').split(/[\s,]+/).filter(Boolean)
 // ───────── array cells ─────────
 function cells(a, mark = {}, ptr = {}, { base = 0, bars = true } = {}) {
   const max = Math.max(1, ...a.map((x) => Math.abs(+x) || 0))
-  return `<div class="sv-arr">${a.map((x, i) => `<div class="cell ${mark[i] || ''}">
-    ${bars ? `<i class="bar" style="--h:${Math.round(((Math.abs(+x) || 0) / max) * 100)}%"></i>` : ''}<b>${esc(x)}</b><span class="ix">${i + base}</span><span class="pt">${esc(ptr[i] || '')}</span></div>`).join('')}</div>`
+  return `<div class="sv-arr${bars ? '' : ' nobars'}">${a.map((x, i) => `<div class="cell ${mark[i] || ''}">
+    ${bars ? `<i class="bar" style="--p:${((Math.abs(+x) || 0) / max).toFixed(4)}"></i>` : ''}<b>${esc(x)}</b><span class="ix">${i + base}</span><span class="pt">${esc(ptr[i] || '')}</span></div>`).join('')}</div>`
 }
 const rng = (a, b) => Array.from({ length: Math.max(0, b - a) }, (_, i) => a + i)
 const doneFrom = (m, from, n) => { for (const k of rng(from, n)) m[k] = 'c-done'; return m }
@@ -118,10 +118,10 @@ function linear(a, item) {
   const F = [{ v: cells(a, {}, {}, { base: 1 }), say: `Linear search for ITEM = ${item}: compare with each element from the first one.` }]
   for (let k = 0; k < a.length; k++) {
     const hit = a[k] === item
-    F.push({ v: cells(a, { [k]: hit ? 'c-done' : 'c-cmp' }, { [k]: 'LOC' }, { base: 1 }), say: `DATA[${k + 1}] = ${a[k]} ${hit ? `= ITEM → found at LOC = ${k + 1}.` : '≠ ITEM, move on.'}`, row: [k + 1, a[k], hit ? 'Found' : '≠'] })
+    F.push({ v: cells(a, { [k]: hit ? 'c-done' : 'c-cmp' }, { [k]: hit ? 'FOUND' : 'K' }, { base: 1 }), say: `DATA[${k + 1}] = ${a[k]} ${hit ? `= ITEM → found at position ${k + 1}.` : '≠ ITEM, move on.'}`, row: [k + 1, a[k], hit ? 'Found' : '≠'] })
     if (hit) return { head: ['K', 'DATA[K]', 'Result'], frames: F }
   }
-  F.push({ v: cells(a, {}, {}, { base: 1 }), say: `Reached the end: ITEM ${item} is not in the list (LOC = 0). Comparisons = ${a.length}.` })
+  F.push({ v: cells(a, {}, {}, { base: 1 }), say: `Reached the end: ITEM ${item} is not in the list (not found). Comparisons = ${a.length}.` })
   return { head: ['K', 'DATA[K]', 'Result'], frames: F }
 }
 function binary(a0, item, base = 1) {
@@ -137,15 +137,15 @@ function binary(a0, item, base = 1) {
     const mid = Math.floor((beg + end) / 2), v = a[mid - base]; steps++
     const p = { [beg - base]: 'BEG', [end - base]: 'END' }; p[mid - base] = (p[mid - base] ? p[mid - base] + ',' : '') + 'MID'
     if (v === item) {
-      F.push({ v: view({ [mid - base]: 'c-done' }, p), say: `MID = ⌊(${beg}+${end})/2⌋ = ${mid}. DATA[${mid}] = ${v} = ITEM → found, LOC = ${mid}.`, row: [steps, beg, end, mid, v, 'Found'] })
-      F.push({ v: view({ [mid - base]: 'c-done' }, p), say: `Found in ${steps} comparison${steps > 1 ? 's' : ''}. Binary search is O(log n): at most ⌊log₂ ${a.length}⌋ + 1 = ${Math.floor(Math.log2(a.length)) + 1} comparisons.` })
+      F.push({ v: view({ [mid - base]: 'c-done' }, p), say: `MID = ⌊(${beg}+${end})/2⌋ = ${mid}. DATA[${mid}] = ${v} = ITEM → found at position ${mid}.`, row: [steps, beg, end, mid, v, 'Found'] })
+      F.push({ v: view({ [mid - base]: 'c-done' }, p), say: `Found at position ${mid} in ${steps} comparison${steps > 1 ? 's' : ''}. Binary search is O(log n): at most ⌊log₂ ${a.length}⌋ + 1 = ${Math.floor(Math.log2(a.length)) + 1} comparisons.` })
       return { head: ['Step', 'BEG', 'END', 'MID', 'DATA[MID]', 'Action'], frames: F }
     }
     const go = item < v ? 'left' : 'right'
     F.push({ v: view({ [mid - base]: 'c-cmp' }, p), say: `MID = ⌊(${beg}+${end})/2⌋ = ${mid}. DATA[${mid}] = ${v}. ITEM ${item} ${item < v ? '<' : '>'} ${v} → search the ${go} half: ${item < v ? `END = MID−1 = ${mid - 1}` : `BEG = MID+1 = ${mid + 1}`}.`, row: [steps, beg, end, mid, v, item < v ? 'END = MID−1' : 'BEG = MID+1'] })
     if (item < v) end = mid - 1; else beg = mid + 1
   }
-  F.push({ v: cells(a, Object.fromEntries(rng(0, a.length).map((k) => [k, 'c-dim'])), {}, { base }), say: `BEG (${beg}) > END (${end}) → search fails. ITEM ${item} is not in the list (LOC = NULL).`, row: [steps + 1, beg, end, '—', '—', 'BEG > END: not found'] })
+  F.push({ v: cells(a, Object.fromEntries(rng(0, a.length).map((k) => [k, 'c-dim'])), {}, { base }), say: `BEG (${beg}) > END (${end}) → search fails. ITEM ${item} is not in the list (not found).`, row: [steps + 1, beg, end, '—', '—', 'BEG > END: not found'] })
   return { head: ['Step', 'BEG', 'END', 'MID', 'DATA[MID]', 'Action'], frames: F }
 }
 
@@ -162,9 +162,9 @@ function address(p) {
     return h + '</div><p class="small muted">Numbers = order in memory (first rows/columns shown)' + (M > 6 || N > 8 ? ', array truncated' : '') + '.</p>'
   }
   const F = [
-    { v: `<div class="sv-two"><div><div class="eyebrow">Row-major order</div>${grid('r')}</div><div><div class="eyebrow">Column-major order</div>${grid('c')}</div></div>`, say: `A is ${M}×${N} (M = ${M} rows, N = ${N} columns), Base = ${B}, w = ${w} bytes per element, lower bounds ${lr}, ${lc}. Find A[${J},${K}].` },
-    { v: `<div class="sv-formula">LOC(A[J,K]) = Base + w [ N (J − ${lr}) + (K − ${lc}) ]<br>= ${B} + ${w} [ ${N} (${J} − ${lr}) + (${K} − ${lc}) ]<br>= ${B} + ${w} [ ${N * (J - lr)} + ${K - lc} ]<br>= ${B} + ${w} × ${N * (J - lr) + (K - lc)}<br>= <b>${r}</b></div>`, say: `Row-major: whole rows are stored one after another. ${J - lr} full rows of ${N} come before row ${J}, then ${K - lc} elements in that row.`, row: ['Row-major', `${B} + ${w}[${N}(${J}−${lr}) + (${K}−${lc})]`, r] },
-    { v: `<div class="sv-formula">LOC(A[J,K]) = Base + w [ M (K − ${lc}) + (J − ${lr}) ]<br>= ${B} + ${w} [ ${M} (${K} − ${lc}) + (${J} − ${lr}) ]<br>= ${B} + ${w} [ ${M * (K - lc)} + ${J - lr} ]<br>= ${B} + ${w} × ${M * (K - lc) + (J - lr)}<br>= <b>${c}</b></div>`, say: `Column-major: whole columns are stored one after another. ${K - lc} full columns of ${M} come before column ${K}, then ${J - lr} elements in that column.`, row: ['Column-major', `${B} + ${w}[${M}(${K}−${lc}) + (${J}−${lr})]`, c] },
+    { v: `<div class="sv-two"><div><div class="eyebrow">Row-major order</div>${grid('r')}</div><div><div class="eyebrow">Column-major order</div>${grid('c')}</div></div>`, say: `A is ${M}×${N} (M = ${M} rows, N = ${N} columns), Base = ${B}, w = ${w} bytes per element, lower bounds ${lr}, ${lc}. Find the address of A[${J},${K}].` },
+    { v: `<div class="sv-formula">Address(A[J,K]) = Base + w [ N (J − ${lr}) + (K − ${lc}) ]<br>= ${B} + ${w} [ ${N} (${J} − ${lr}) + (${K} − ${lc}) ]<br>= ${B} + ${w} [ ${N * (J - lr)} + ${K - lc} ]<br>= ${B} + ${w} × ${N * (J - lr) + (K - lc)}<br>= <b>${r}</b></div>`, say: `Row-major: whole rows are stored one after another. ${J - lr} full rows of ${N} come before row ${J}, then ${K - lc} elements in that row.`, row: ['Row-major', `${B} + ${w}[${N}(${J}−${lr}) + (${K}−${lc})]`, r] },
+    { v: `<div class="sv-formula">Address(A[J,K]) = Base + w [ M (K − ${lc}) + (J − ${lr}) ]<br>= ${B} + ${w} [ ${M} (${K} − ${lc}) + (${J} − ${lr}) ]<br>= ${B} + ${w} [ ${M * (K - lc)} + ${J - lr} ]<br>= ${B} + ${w} × ${M * (K - lc) + (J - lr)}<br>= <b>${c}</b></div>`, say: `Column-major: whole columns are stored one after another. ${K - lc} full columns of ${M} come before column ${K}, then ${J - lr} elements in that column.`, row: ['Column-major', `${B} + ${w}[${M}(${K}−${lc}) + (${J}−${lr})]`, c] },
   ]
   return { head: ['Order', 'Substitution', 'Address'], frames: F }
 }
@@ -193,7 +193,7 @@ function toPostfix(tk, F, label, reversed) {
 }
 function exprView(tk, at, st, out, label) {
   return `<div class="sv-expr"><div class="eyebrow">${label}</div><div class="tks">${tk.map((t, i) => `<span class="${i === at - (exprView.off || 0) ? 'on' : ''}">${esc(t)}</span>`).join('')}</div>
-  <div class="sv-stack-h"><div class="sv-stack">${st.map((s) => `<span>${esc(s)}</span>`).join('') || '<em>empty</em>'}</div><div><div class="eyebrow">Output</div><code class="sv-out">${esc(out.join(' ')) || '—'}</code></div></div></div>`
+  <div class="sv-stack-h"><div><div class="eyebrow">Stack</div><div class="sv-stack">${st.map((s) => `<span>${esc(s)}</span>`).join('') || '<em>empty</em>'}</div></div><div><div class="eyebrow">Output</div><code class="sv-out">${esc(out.join(' ')) || '—'}</code></div></div></div>`
 }
 function expr(p) {
   const mode = p.mode || 'postfix', F = []
@@ -201,16 +201,16 @@ function expr(p) {
   const tk = mode === 'eval' && !/[\s,]/.test(String(p.e).trim()) ? String(p.e).replace(/[^\d+\-*/%^]/g, '').split('') : exprTokens(p.e)
   if (mode === 'eval') {
     const st = []
-    F.push({ v: `<code class="sv-out">${esc(tk.join(' '))}</code>`, say: 'Evaluate the postfix expression: operand → push; operator → pop B (top), pop A, push A op B.' })
-    for (const t of tk) {
+    F.push({ v: evalView(tk, -1, st), say: 'Evaluate the postfix expression: operand → push; operator → pop B (top), pop A, push A op B.' })
+    tk.forEach((t, idx) => {
       if (isOp(t)) {
         const B = st.pop(), A = st.pop()
         const r = t === '+' ? A + B : t === '-' ? A - B : t === '*' ? A * B : t === '/' ? A / B : t === '%' ? A % B : A ** B
         st.push(+r.toFixed(6))
-        F.push({ v: evalView(st), say: `${t}: pop ${B} and ${A}, compute ${A} ${t} ${B} = ${st.at(-1)}, push.`, row: [t, `${A} ${t} ${B} = ${st.at(-1)}`, st.join(' ')] })
-      } else { st.push(+t); F.push({ v: evalView(st), say: `${t}: operand → push.`, row: [t, 'push', st.join(' ')] }) }
-    }
-    F.push({ v: evalView(st), say: `End: the value is the single item on the stack = ${st[0]}.` })
+        F.push({ v: evalView(tk, idx, st), say: `${t}: pop ${B} and ${A}, compute ${A} ${t} ${B} = ${st.at(-1)}, push.`, row: [t, `${A} ${t} ${B} = ${st.at(-1)}`, st.join(' ')] })
+      } else { st.push(+t); F.push({ v: evalView(tk, idx, st), say: `${t}: operand → push.`, row: [t, 'push', st.join(' ')] }) }
+    })
+    F.push({ v: evalView(tk, -1, st), say: `End: the value is the single item on the stack = ${st[0]}.` })
     return { head: ['Symbol', 'Action', 'Stack'], frames: F }
   }
   if (mode === 'prefix') {
@@ -229,7 +229,7 @@ function expr(p) {
   F.push({ v: `<div class="sv-expr"><div class="eyebrow">Postfix</div><b class="sv-out big">${esc(out.join(' '))}</b></div>`, say: `Postfix = ${out.join(' ')}` })
   return { head: ['Symbol', 'Stack', 'Postfix expression'], frames: F }
 }
-const evalView = (st) => `<div class="sv-stack-h"><div class="sv-stack">${st.map((s) => `<span>${esc(s)}</span>`).join('') || '<em>empty</em>'}</div></div>`
+const evalView = (tk, at, st) => `<div class="sv-expr"><div class="eyebrow">Evaluate postfix</div><div class="tks">${tk.map((t, i) => `<span class="${i === at ? 'on' : ''}">${esc(t)}</span>`).join('')}</div><div class="sv-stack-h"><div><div class="eyebrow">Stack</div><div class="sv-stack">${st.map((s) => `<span>${esc(s)}</span>`).join('') || '<em>empty</em>'}</div></div></div></div>`
 
 // ───────── stack / queue / deque ─────────
 const ops = (s) => toks(s).map((t) => { const [o, v] = t.split(':'); return { o: o.toLowerCase(), v } })
@@ -318,7 +318,7 @@ function list(p) {
     } else if (o === 'del') {
       const k = L.indexOf(arg)
       if (k < 0) { F.push({ v: v(), say: `Delete ${arg}: not found.`, row: [`delete ${arg}`, 'Not found'] }); continue }
-      F.push({ v: v({ [k]: 'c-swap', ...(k ? { [k - 1]: 'c-cmp' } : {}) }, { [k]: 'LOC', ...(k ? { [k - 1]: 'LOCP' } : {}) }), say: `Delete ${arg}: find LOC (the node) and LOCP (node before). ${k ? 'LOCP→LINK = LOC→LINK' : 'It is the first node: START = START→LINK'}.` })
+      F.push({ v: v({ [k]: 'c-swap', ...(k ? { [k - 1]: 'c-cmp' } : {}) }, { [k]: 'DEL', ...(k ? { [k - 1]: 'PREV' } : {}) }), say: `Delete ${arg}: find TARGET (the node to delete) and PREV (the node before it). ${k ? 'PREV→LINK = TARGET→LINK' : 'It is the first node: START = START→LINK'}.` })
       L.splice(k, 1); F.push({ v: v(), say: `Deleted ${arg}.`, row: [`delete ${arg}`, L.join(' → ') || 'empty'] })
     } else if (o === 'search') {
       let found = -1
@@ -326,7 +326,7 @@ function list(p) {
         F.push({ v: v({ [i]: L[i] === arg ? 'c-done' : 'c-cmp' }, { [i]: 'PTR' }), say: `PTR→INFO = ${L[i]} ${L[i] === arg ? `= ${arg} → found at node ${i + 1}` : `≠ ${arg}, PTR = PTR→LINK`}.` })
         if (L[i] === arg) { found = i; break }
       }
-      F.push({ v: v(found >= 0 ? { [found]: 'c-done' } : {}), say: found >= 0 ? `Search ${arg}: LOC = node ${found + 1}.` : `Search ${arg}: PTR became NULL → not found.`, row: [`search ${arg}`, found >= 0 ? `found at node ${found + 1}` : 'not found'] })
+      F.push({ v: v(found >= 0 ? { [found]: 'c-done' } : {}), say: found >= 0 ? `Search ${arg}: found at node ${found + 1}.` : `Search ${arg}: PTR became NULL → not found.`, row: [`search ${arg}`, found >= 0 ? `found at node ${found + 1}` : 'not found'] })
     }
   }
   return { head: ['Operation', 'List after it'], frames: F }
@@ -344,16 +344,16 @@ function layout(root) {
 function treeSvg(root, mark = {}, label = {}) {
   if (!root) return '<p class="muted">(empty tree)</p>'
   const { pos, w, h } = layout(root), G = 46, VY = 62, R = 17
-  const X = (id) => 24 + pos.get(id).x * G, Y = (id) => 26 + pos.get(id).d * VY
+  const X = (id) => 28 + pos.get(id).x * G, Y = (id) => 28 + pos.get(id).d * VY
   let edges = '', nodes = ''
   const walk = (n) => {
     if (!n) return
     for (const c of [n.l, n.r]) if (c) { edges += `<line x1="${X(n.id)}" y1="${Y(n.id)}" x2="${X(c.id)}" y2="${Y(c.id)}" class="${mark[c.id] === 'n-path' || mark[c.id] === 'n-new' ? 'e-on' : ''}"/>`; walk(c) }
-    nodes += `<g class="tn ${mark[n.id] || ''}"><circle cx="${X(n.id)}" cy="${Y(n.id)}" r="${R}"/><text x="${X(n.id)}" y="${Y(n.id) + 5}">${esc(n.v)}</text>${label[n.id] !== undefined ? `<text class="lbl" x="${X(n.id) + R + 2}" y="${Y(n.id) - R + 4}">${esc(label[n.id])}</text>` : ''}</g>`
+    nodes += `<g class="tn ${mark[n.id] || ''}"><circle cx="${X(n.id)}" cy="${Y(n.id)}" r="${R}"/><text x="${X(n.id)}" y="${Y(n.id)}">${esc(n.v)}</text>${label[n.id] !== undefined ? `<text class="lbl" x="${X(n.id) + R + 3}" y="${Y(n.id) - R + 3}">${esc(label[n.id])}</text>` : ''}</g>`
     walk(n.l); walk(n.r)
   }
   walk(root)
-  const W = 48 + (w - 1) * G + 20, H = 52 + (h - 1) * VY
+  const W = 56 + (w - 1) * G + 28, H = 56 + (h - 1) * VY
   return `<svg class="sv-tree" viewBox="0 0 ${W} ${H}" style="max-width:${W * 1.25}px">${edges}${nodes}</svg>`
 }
 const ord = (a, b) => (typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b), undefined, { numeric: true }))
@@ -527,15 +527,16 @@ function parseGraph(p) {
 }
 function graphSvg(G, { vmark = {}, emark = {}, vlabel = {} } = {}) {
   const ek = (a, b) => (G.directed ? `${a}>${b}` : [a, b].sort().join('~'))
-  let s = '<svg class="sv-graph" viewBox="0 0 400 290"><defs><marker id="ah" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>'
+  const mk = (id, cls = '') => `<marker id="${id}" class="${cls}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker>`
+  let s = `<svg class="sv-graph" viewBox="0 0 400 290"><defs>${mk('ah')}${mk('ah-on', 'm-on')}${mk('ah-bad', 'm-bad')}</defs>`
   for (const e of G.E) {
     const [x1, y1] = G.pos[e.a], [x2, y2] = G.pos[e.b], d = Math.hypot(x2 - x1, y2 - y1) || 1, r = 17
-    const k = ek(e.a, e.b), cls = emark[k] || ''
+    const k = ek(e.a, e.b), cls = emark[k] || '', mid = cls === 'e-on' ? 'ah-on' : cls === 'e-bad' ? 'ah-bad' : 'ah'
     if (e.a === e.b) { s += `<circle cx="${x1}" cy="${y1 - 24}" r="12" class="eg ${cls}" fill="none"/>`; continue }
-    s += `<line class="eg ${cls}" x1="${x1 + ((x2 - x1) * r) / d}" y1="${y1 + ((y2 - y1) * r) / d}" x2="${x2 - ((x2 - x1) * r) / d}" y2="${y2 - ((y2 - y1) * r) / d}" ${G.directed ? 'marker-end="url(#ah)"' : ''}/>`
+    s += `<line class="eg ${cls}" x1="${x1 + ((x2 - x1) * r) / d}" y1="${y1 + ((y2 - y1) * r) / d}" x2="${x2 - ((x2 - x1) * r) / d}" y2="${y2 - ((y2 - y1) * r) / d}" ${G.directed ? `marker-end="url(#${mid})"` : ''}/>`
     if (G.weighted) s += `<text class="ew" x="${(x1 + x2) / 2 + 4}" y="${(y1 + y2) / 2 - 4}">${e.w}</text>`
   }
-  for (const v of G.vs) { const [x, y] = G.pos[v]; s += `<g class="tn ${vmark[v] || ''}"><circle cx="${x}" cy="${y}" r="17"/><text x="${x}" y="${y + 5}">${esc(v)}</text>${vlabel[v] !== undefined ? `<text class="lbl" x="${x + 19}" y="${y - 14}">${esc(vlabel[v])}</text>` : ''}</g>` }
+  for (const v of G.vs) { const [x, y] = G.pos[v]; s += `<g class="tn ${vmark[v] || ''}"><circle cx="${x}" cy="${y}" r="17"/><text x="${x}" y="${y}">${esc(v)}</text>${vlabel[v] !== undefined ? `<text class="lbl" x="${x + 19}" y="${y - 14}">${esc(vlabel[v])}</text>` : ''}</g>` }
   return s + '</svg>'
 }
 const ekey = (G, a, b) => (G.directed ? `${a}>${b}` : [a, b].sort().join('~'))
@@ -645,16 +646,64 @@ function graph(p) {
 // ───────── registry ─────────
 export const SIMS = {
   sort: { title: 'Sorting', inputs: [{ k: 'algo', label: 'Algorithm', def: 'bubble', opts: ['bubble', 'selection', 'insertion', 'quick', 'merge'] }, { k: 'data', label: 'Array', def: '44, 33, 11, 55, 77, 90, 40, 80, 70' }],
+    presets: [
+      { label: 'PYQ array', q: { algo: 'bubble', data: '67, 44, 82, 17, 20' } },
+      { label: 'Already sorted (best)', q: { algo: 'insertion', data: '10, 20, 30, 40, 50' } },
+      { label: 'Reverse sorted (worst)', q: { algo: 'bubble', data: '50, 40, 30, 20, 10' } },
+      { label: 'Quick sort', q: { algo: 'quick', data: '44, 33, 11, 55, 77, 90, 40, 80, 70' } },
+      { label: 'Merge sort', q: { algo: 'merge', data: '11, 6, 21, 16, 31, 26, 41, 36' } },
+    ],
     build: (p) => (SORTS[p.algo] || bubble)(nums(p.data).slice(0, 16)) },
-  search: { title: 'Searching', inputs: [{ k: 'algo', label: 'Algorithm', def: 'binary', opts: ['binary', 'linear'] }, { k: 'data', label: 'DATA', def: '11, 22, 30, 33, 40, 44, 55, 60, 66, 77, 80, 88, 99' }, { k: 'item', label: 'ITEM', def: '85' }],
+  search: { title: 'Searching', inputs: [{ k: 'algo', label: 'Algorithm', def: 'binary', opts: ['binary', 'linear'] }, { k: 'data', label: 'DATA', def: '11, 22, 30, 33, 40, 44, 55, 60, 66, 77, 80, 88, 99' }, { k: 'item', label: 'ITEM', def: '11' }],
+    presets: [
+      { label: 'Binary · found (11)', q: { algo: 'binary', data: '11, 22, 30, 33, 40, 44, 55, 60, 66, 77, 80, 88, 99', item: '11' } },
+      { label: 'Binary · found (80)', q: { algo: 'binary', data: '11, 22, 30, 33, 40, 44, 55, 60, 66, 77, 80, 88, 99', item: '80' } },
+      { label: 'Binary · not found (85)', q: { algo: 'binary', data: '11, 22, 30, 33, 40, 44, 55, 60, 66, 77, 80, 88, 99', item: '85' } },
+      { label: 'Linear · found (30)', q: { algo: 'linear', data: '10, 25, 30, 45, 50', item: '30' } },
+      { label: 'Linear · not found (35)', q: { algo: 'linear', data: '10, 25, 30, 45, 50', item: '35' } },
+    ],
     build: (p) => (p.algo === 'linear' ? linear(nums(p.data), +p.item) : binary(nums(p.data), +p.item, p.base === '0' ? 0 : 1)) },
   address: { title: '2-D array address', inputs: [{ k: 'M', label: 'Rows M', def: '25' }, { k: 'N', label: 'Cols N', def: '4' }, { k: 'base', label: 'Base', def: '220' }, { k: 'w', label: 'w (bytes)', def: '4' }, { k: 'J', label: 'J (row)', def: '4' }, { k: 'K', label: 'K (col)', def: '2' }],
     build: address },
-  expr: { title: 'Infix / postfix / prefix', inputs: [{ k: 'mode', label: 'Convert', def: 'postfix', opts: ['postfix', 'prefix', 'eval'] }, { k: 'e', label: 'Expression', def: 'A+B*(Z/D)/E-F*(G-S)' }], build: expr },
-  stack: { title: 'Stack', inputs: [{ k: 'size', label: 'MAXSTK', def: '4' }, { k: 'ops', label: 'Operations', def: 'push:10, push:20, push:30, pop, push:40, push:50, push:60, pop, pop, pop, pop, pop' }], build: stack },
-  queue: { title: 'Queue', inputs: [{ k: 'kind', label: 'Type', def: 'linear', opts: ['linear', 'circular', 'deque'] }, { k: 'size', label: 'Size N', def: '5' }, { k: 'ops', label: 'Operations', def: 'enq:10, enq:20, enq:30, deq, deq, enq:40, enq:50, enq:60' }], build: queue },
-  list: { title: 'Linked list', inputs: [{ k: 'kind', label: 'Type', def: 'singly', opts: ['singly', 'doubly', 'circular'] }, { k: 'init', label: 'Start with', def: '10, 20, 30' }, { k: 'ops', label: 'Operations', def: 'insbeg:5, insend:40, inspos:25@4, delbeg, del:30, search:40' }], build: list },
-  bst: { title: 'Binary search tree', inputs: [{ k: 'data', label: 'Insert', def: '64, 2, 44, 99, 108, 77, 55, 26, 13, 110, 98, 84' }, { k: 'del', label: 'Then delete', def: '' }], build: bst },
+  expr: { title: 'Infix / postfix / prefix', inputs: [{ k: 'mode', label: 'Convert', def: 'postfix', opts: ['postfix', 'prefix', 'eval'] }, { k: 'e', label: 'Expression', def: 'A+B*(Z/D)/E-F*(G-S)' }],
+    presets: [
+      { label: 'Infix → postfix', q: { mode: 'postfix', e: 'A+B*(Z/D)/E-F*(G-S)' } },
+      { label: 'Infix → prefix', q: { mode: 'prefix', e: 'M/N-O+P*Q-M*O' } },
+      { label: 'Evaluate postfix', q: { mode: 'eval', e: '562+*84/-' } },
+    ],
+    build: expr },
+  stack: { title: 'Stack', inputs: [{ k: 'size', label: 'MAXSTK', def: '4' }, { k: 'ops', label: 'Operations', def: 'push:10, push:20, push:30, pop, push:40, push:50, push:60, pop, pop, pop, pop, pop' }],
+    presets: [
+      { label: 'Push & pop', q: { size: '5', ops: 'push:10, push:20, push:30, pop, push:40' } },
+      { label: 'Overflow & underflow', q: { size: '3', ops: 'push:10, push:20, push:30, push:40, pop, pop, pop, pop' } },
+    ],
+    build: stack },
+  queue: { title: 'Queue', inputs: [{ k: 'kind', label: 'Type', def: 'linear', opts: ['linear', 'circular', 'deque'] }, { k: 'size', label: 'Size N', def: '5' }, { k: 'ops', label: 'Operations', def: 'enq:10, enq:20, enq:30, deq, deq, enq:40, enq:50, enq:60' }],
+    presets: [
+      { label: 'Linear (normal)', q: { kind: 'linear', size: '5', ops: 'enq:10, enq:20, enq:30, deq, enq:40' } },
+      { label: 'Linear (false overflow)', q: { kind: 'linear', size: '4', ops: 'enq:10, enq:20, enq:30, enq:40, deq, deq, enq:50' } },
+      { label: 'Linear (underflow)', q: { kind: 'linear', size: '4', ops: 'enq:10, deq, deq' } },
+      { label: 'Circular (wrap-around)', q: { kind: 'circular', size: '5', ops: 'enq:10, enq:20, enq:30, enq:40, deq, deq, enq:50, enq:60' } },
+      { label: 'Circular (overflow)', q: { kind: 'circular', size: '4', ops: 'enq:10, enq:20, enq:30, enq:40, deq, enq:50, enq:60' } },
+      { label: 'Deque', q: { kind: 'deque', size: '5', ops: 'insr:10, insr:20, insf:5, delf, delr' } },
+    ],
+    build: queue },
+  list: { title: 'Linked list', inputs: [{ k: 'kind', label: 'Type', def: 'singly', opts: ['singly', 'doubly', 'circular'] }, { k: 'init', label: 'Start with', def: '10, 20, 30' }, { k: 'ops', label: 'Operations', def: 'insbeg:5, insend:40, inspos:25@4, delbeg, del:30, search:40' }],
+    presets: [
+      { label: 'Search · found (30)', q: { kind: 'singly', init: '10, 20, 30, 40', ops: 'search:30' } },
+      { label: 'Search · not found (25)', q: { kind: 'singly', init: '10, 20, 30, 40', ops: 'search:25' } },
+      { label: 'Insert & delete', q: { kind: 'singly', init: '10, 20, 30', ops: 'insbeg:5, insend:40, inspos:25@3, delbeg, delend, del:20' } },
+      { label: 'Not found & underflow', q: { kind: 'singly', init: '10, 20', ops: 'del:99, delbeg, delbeg, delbeg' } },
+      { label: 'Doubly', q: { kind: 'doubly', init: '10, 20, 30', ops: 'insbeg:5, insend:40, del:20' } },
+      { label: 'Circular', q: { kind: 'circular', init: '10, 20, 30', ops: 'insbeg:5, insend:40, delbeg' } },
+    ],
+    build: list },
+  bst: { title: 'Binary search tree', inputs: [{ k: 'data', label: 'Insert', def: '64, 2, 44, 99, 108, 77, 55, 26, 13, 110, 98, 84' }, { k: 'del', label: 'Then delete', def: '' }],
+    presets: [
+      { label: 'Build (12 nodes)', q: { data: '64, 2, 44, 99, 108, 77, 55, 26, 13, 110, 98, 84', del: '' } },
+      { label: 'Delete (found + not found)', q: { data: '10, 5, 15, 30, 17, 20, 50, 25', del: '15, 30, 99' } },
+    ],
+    build: bst },
   traverse: { title: 'Tree traversals', inputs: [{ k: 'level', label: 'Tree (level order, null = no child)', def: '1, 2, 3, 4, 5, 6, 7, 8, 9, 10, null, null, 11, null, 12' }, { k: 'order', label: 'Order', def: 'all', opts: ['all', 'pre', 'in', 'post', 'level'] }], build: traverse },
   avl: { title: 'AVL tree', inputs: [{ k: 'data', label: 'Insert', def: '64, 1, 44, 26, 13, 110, 98, 85' }], build: avl },
   heap: { title: 'Heap & heap sort', inputs: [{ k: 'kind', label: 'Heap', def: 'max', opts: ['max', 'min'] }, { k: 'data', label: 'Insert', def: '44, 30, 50, 22, 60, 55, 77, 55' }], build: heap },

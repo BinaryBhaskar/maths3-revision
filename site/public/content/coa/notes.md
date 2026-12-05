@@ -527,7 +527,7 @@ Cache address breakdown ke teen parts rat lo: **Direct** = `[Tag | Line | Offset
 4. Tag bits $= 17 - 6 - 8 = \boxed{3\text{ bits}}$.
 5. Tag directory size $= 64 \times 3\text{ bits} = \boxed{192\text{ bits}} = 24\text{ bytes}$.
 
-## t-cache-pol | Cache replacement algorithms & write policies | sims: cache?map=set&lines=4&ways=2&refs=0,4,8,0
+## t-cache-pol | Cache replacement algorithms & write policies | sims: cache?map=set&lines=4&ways=2&refs=0,4,8,0,4,1,5,0&repl=LRU&label=2-way%20set%20(LRU) ; cache?map=set&lines=4&ways=2&refs=0,4,8,0,4,1,5,0&repl=FIFO&label=2-way%20set%20(FIFO)
 **Replacement Algorithms** (needed in associative and set-associative caches when a line/set is full):
 1. **LRU (Least Recently Used):** Evicts the line untouched for the longest time. High hit rate (exploits temporal locality), needs recency bits.
 2. **FIFO (First-In First-Out):** Evicts the oldest loaded block regardless of recent accesses. Simple queue, can suffer Belady's anomaly.

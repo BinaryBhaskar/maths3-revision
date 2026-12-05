@@ -153,7 +153,7 @@ int main() {
 425
 ```
 
-## t-codes | Binary codes & error detecting/correcting codes | sims: hamming?data=1011
+## t-codes | Binary codes & error detecting/correcting codes | sims: hamming?data=1011&flip=0&label=No%20error ; hamming?data=1011&flip=6&label=1-bit%20error%20(bit%206)
 Binary codes encode decimal digits, characters, or control states using bit patterns:
 - **BCD (8421 Code):** Weighted code representing each decimal digit (`0–9`) with 4 bits (`0000` to `1001`). Codes `1010–1111` are invalid. Two BCD digits pack into one 8-bit byte.
 - **Excess-3 Code:** Unweighted, **self-complementing** code formed by adding `0011` ($3$) to each BCD digit (`9`'s complement is obtained by bitwise 1's complement).

@@ -606,7 +606,7 @@ Errors: single-bit (ek bit ulta) vs burst (kai bits). VRC = ek parity bit (odd n
 
 **VRC:** one parity bit per data unit (even/odd); detects all single-bit errors and odd-numbered burst errors but not even-numbered ones. **LRC:** column-wise parity over a block arranged in rows, sent as an extra row; detects most burst errors.
 
-## t-error-correction | Error Correction: Hamming, Reed–Solomon & ARQ | sims: hamming?data=1011
+## t-error-correction | Error Correction: Hamming, Reed–Solomon & ARQ | sims: hamming?data=1011&flip=0&label=No%20error ; hamming?data=1011&flip=6&label=1-bit%20error%20(bit%206)
 **Error correction** finds **and fixes** errors so the receiver gets the correct data.
 
 ### Forward Error Correction (FEC)
