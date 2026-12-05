@@ -1087,7 +1087,8 @@ int main() {
 ```
 
 ### Videos
-- qYEjR6M0wSk | Pointers in C++ · In Detail · DSA Series by Shradha Ma'am | Apna College
+- DTxHyVn0ODg | POINTERS in C++ | The Cherno
+- h-HBipu_1P0 | Introduction to pointers in C/C++ | mycodeschool
 - aKnc1A5NOKo | Array of Objects & Passing Objects as Function Arguments in C++ · C++ Tutorials for Beginners #25 | CodeWithHarry
 - ecePzBvAMKg | Lec-31: Understanding Pointers in C++ Programming · Step-by-Step Guide with Examples | Gate Smashers
 
@@ -2525,7 +2526,7 @@ int main() {
 
 ### Videos
 - RO1ZYW9NAzg | Inheritance & Its Different Types with Examples in C++ · C++ Tutorials for Beginners #36 | CodeWithHarry
-- 7ZfEp71tIec | Inheritance in OOP's · C++ Placement Course · Lecture 21.3 | Apna College
+- X8nYM8wdNRE | Inheritance in C++ | The Cherno
 - ipd4SQY0Ehg | Lec-49: Inheritance in OOP Explained with Real-Life Examples · Must Watch for Beginners! | Gate Smashers
 
 ## t-inherit-order-vbc | Constructor/Destructor Order in Inheritance & Virtual Base Classes | sims:

@@ -249,7 +249,6 @@ int main() {
 
 ### Videos
 - BNA6Sb1wM8E | Lec-6: 2D Arrays · Addressing in 2D Arrays · Row Major Order | Gate Smashers
-- lBL8327gq8I | 2D Arrays in C++ · Part 1 · DSA Series by Shradha Ma'am | Apna College
 - GJ6w1EP-jgI | 2D Arrays · Addressing in 2D (Two Dimensional) Array · C++ Course #lec48 | Jenny's Lectures CS IT
 
 ## t-searching | Searching: Linear & Binary Search | sims: search?algo=linear&data=10,25,30,45,50&item=30&label=Linear%20(found%3A%2030) ; search?algo=linear&data=10,25,30,45,50&item=35&label=Linear%20(not%20found%3A%2035) ; search?algo=binary&data=11,22,30,33,40,44,55,60,66,77,80,88,99&item=11&label=Binary%20(found%3A%2011) ; search?algo=binary&data=11,22,30,33,40,44,55,60,66,77,80,88,99&item=85&label=Binary%20(not%20found%3A%2085)
@@ -392,7 +391,8 @@ int main() {
 ### Videos
 - C46QfTjVCNU | 7.1 Linear Search Algorithm · Linear Search in C · Data Structures Tutorials | Jenny's Lectures CS IT
 - ZHCP9vFOJiU | Linear Vs Binary Search + Code in C Language (With Notes) | CodeWithHarry
-- TbbSJrY5GqQ | Binary Search Algorithm - Iterative and Recursive Method · [Theory + Code] with Example | Apna College
+- j5uXyPJ0Pew | What is binary search | mycodeschool
+- fDKIpRe8GW4 | Binary search in 4 minutes | Michael Sambol
 
 ## t-simple-sorts | Elementary Sorts: Bubble, Selection & Insertion Sort | sims: sort?algo=bubble&data=67,44,82,17,20 ; sort?algo=selection&data=67,44,82,17,20 ; sort?algo=insertion&data=67,44,82,17,20
 
@@ -566,7 +566,9 @@ int main() {
 
 ### Videos
 - o4bAoo_gFBU | 7.3 Bubble Sort Algorithm· Data Structures Tutorials | Jenny's Lectures CS IT
-- 1jCFUv-Xlqo | Sorting Algorithms · Bubble Sort, Selection Sort & Insertion Sort · DSA Series by Shradha Ma'am | Apna College
+- xli_FI7CuzA | Bubble sort in 2 minutes | Michael Sambol
+- g-PGLbMth_g | Selection sort in 3 minutes | Michael Sambol
+- JU767SDMDvA | Insertion sort in 2 minutes | Michael Sambol
 - HGk_ypEuS24 | Sorting - Part 1 · Selection Sort, Bubble Sort, Insertion Sort · Strivers A2Z DSA Course | take U forward
 
 ## t-divide-conquer-sorts | Divide & Conquer Sorts: Quick Sort & Merge Sort | sims: sort?algo=quick&data=44,33,11,55,77,90,40,80,70 ; sort?algo=quick&data=25,10,35,15,5,45,75,20 ; sort?algo=merge&data=11,6,21,16,31,26,41,36
@@ -944,7 +946,7 @@ int main() {
 ### Videos
 - R9PTBwOzceo | Introduction to Linked List | Neso Academy
 - TWMCMvfEAv4 | Introduction to Linked List in Data Structures (With Notes) | CodeWithHarry
-- LyuuqCVkP5I | Introduction to Linked List · Data Structures & Algorithms | Shradha Khapra
+- NobHlGUjV3g | Introduction to linked list | mycodeschool
 
 ## t-sll-insert-delete | Singly Linked List: Insertion & Deletion | sims: list?kind=singly&init=10,20,30&ops=insbeg:5,insend:40,inspos:25@3,delbeg,delend,del:20&label=Insert%20%26%20delete ; list?kind=singly&init=10,20&ops=del:99,delbeg,delbeg,delbeg&label=Not%20found%20%26%20underflow
 
@@ -1175,7 +1177,7 @@ int main() {
 
 ### Videos
 - dq3F3e9o2DM | 2.5 Insertion of a Node in Linked List(at Beginning,End,Specified Position)with Code · DSA Tutorials | Jenny's Lectures CS IT
-- LyuuqCVkP5I | Introduction to Linked List · Data Structures & Algorithms | Shradha Khapra
+- cAZ8CyDY56s | Linked List in C/C++ - Inserting a node at beginning | mycodeschool
 - ewCc7O2K5SM | Insertion of a Node in a Linked List Data Structure | CodeWithHarry
 
 ## t-dll-cll-header | Doubly, Circular, Header Linked Lists & Array vs Linked List | sims: list?kind=doubly&init=10,20,30&ops=insbeg:5,insend:40,del:20 ; list?kind=circular&init=10,20,30&ops=insbeg:5,insend:40,delbeg
@@ -1392,7 +1394,8 @@ int main() {
 ### Videos
 - DWpVGpNfDmM | 2.2 Types of Linked List in Data Structures · DSA Full Course | Jenny's Lectures CS IT
 - 41lXYJID3OQ | Circular Linked List and Operations in Data Structures (With Notes) | CodeWithHarry
-- bO5DasTsaRQ | Doubly Linked List Tutorial | Shradha Khapra
+- JdQeNxWCguQ | Data structures: Introduction to Doubly Linked List | mycodeschool
+- VOQNf1VxU3Q | Doubly Linked List - Implementation in C/C++ | mycodeschool
 
 # Unit 3 | Stacks & Queues
 
@@ -1567,8 +1570,8 @@ int main() {
 
 ### Videos
 - VmsTAVpz0xo | 3.2 Implementation of Stack using Array · Data Structure and Algorithm Tutorials | Jenny's Lectures CS IT
-- 7m1DMYAbdiY | Stack Data Structure in One Video · Java Placement Course | Apna College
-- 0X-fV-1ir9c | Introduction to STACKS · Data Structures & Algorithms · Lecture 66 | Shradha Khapra
+- F1F2imiOJfk | Data structures: Introduction to stack | mycodeschool
+- sFVxsglODoo | Data structures: Array implementation of stacks | mycodeschool
 
 ## t-infix-postfix-prefix | Infix to Postfix & Prefix Conversion | sims: expr?mode=postfix&e=A%2BB*(Z/D)/E-F*(G-S) ; expr?mode=prefix&e=M/N-O%2BP*Q-M*O
 
@@ -2133,7 +2136,7 @@ int main() {
 ### Videos
 - YqrFeU90Coo | 4.2 Implementation of Queue using Arrays · Data Structures & Algorithm Tutorials | Jenny's Lectures CS IT
 - okr-XE8yTO8 | Data structures: Array implementation of Queue | mycodeschool
-- va_6RmSrKCg | Complete Queue Data Structure · in One Shot · Java Placement Course | Apna College
+- XuCbpw6Bj1U | Data structures: Introduction to Queues | mycodeschool
 
 ## t-queue-variants | Circular Queue, Deque & Priority Queue | sims: queue?kind=circular&size=5&ops=enq:10,enq:20,enq:30,enq:40,deq,deq,enq:50,enq:60&label=Circular%20wrap-around ; queue?kind=circular&size=4&ops=enq:10,enq:20,enq:30,enq:40,deq,enq:50,enq:60&label=Circular%20overflow ; queue?kind=deque&size=5&ops=insr:10,insr:20,insf:5,delf,delr&label=Deque
 

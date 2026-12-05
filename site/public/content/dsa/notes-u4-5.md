@@ -76,7 +76,7 @@ Tree ko ulta ped (inverted tree) samjho: root sabse upar hota hai aur leaves nee
 6. **Algebraic Expression Representation:** An expression like $(A+B)*(C-D)$ is stored with operators (`*`, `+`, `-`) at internal nodes and operands (`A`, `B`, `C`, `D`) at leaf nodes.
 
 ### Videos
-- -DzowlcaUmE | Binary Tree in Data Structures · All about Binary Tree · DSA Course | Apna College
+- qH6yxkw0u78 | Data structures: Introduction to Trees | mycodeschool
 - YAdLFsTG70w | 5.1 Tree in Data Structure · Introduction to Trees · Data Structures Tutorials | Jenny's Lectures CS IT
 - I_JuQ5ayPmc | L-3.12: Introduction to Trees (Binary Tree, Almost Complete Binary Tree, Full BT, Complete BT, BST) | Gate Smashers
 
@@ -163,7 +163,7 @@ Full vs Complete mein sabse zyada confusion hota hai, toh simple rule yaad rakho
 **Extended Binary Tree:** Obtained by adding external failure nodes ($\square$) at every null link of a binary tree so every internal node ($\bigcirc$) has degree $2$. For $n$ internal nodes, external nodes $= n + 1$ and $E = I + 2n$.
 
 ### Videos
-- -DzowlcaUmE | Binary Tree in Data Structures · All about Binary Tree · DSA Course | Apna College
+- H5JubkIy_p8 | Data structures: Binary Tree | mycodeschool
 - I_JuQ5ayPmc | L-3.12: Introduction to Trees (Binary Tree, Almost Complete Binary Tree, Full BT, Complete BT, BST) | Gate Smashers
 - vvey2QCs98o | 5.2 Binary Tree in Data Structure· Types of Binary Tree· Data Structures Tutorials | Jenny's Lectures CS IT
 
@@ -825,7 +825,8 @@ int main() {
 ### Videos
 - cySVml6e_Fc | 5.10 Binary Search Trees (BST) - Insertion and Deletion · DSA Full Course | Jenny's Lectures CS IT
 - sXABdGalFNg | Lec-53: Binary Search Tree in Data Structure · Insertion and Traversal in BST | Gate Smashers
-- qAeitQWjNNg | Binary Search Trees · BST in One Video · Java Placement Course · Data Structures & Algorithms | Apna College
+- pYT9F8_LFTM | Data structures: Binary Search Tree | mycodeschool
+- gcULXE7ViZw | Delete a node from Binary Search Tree | mycodeschool
 
 ## t-avl | AVL trees and rotations | sims: avl?data=64,1,44,26,13,110,98,85
 
