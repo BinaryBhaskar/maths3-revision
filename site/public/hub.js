@@ -537,18 +537,51 @@ function checkHtml(s, C) {
 
 // ───────── sim player ─────────
 const players = new Map(); let pidN = 0
+const few = (s, n = 3) => { const a = String(s || '').split(',').map((x) => x.trim()).filter(Boolean); return a.slice(0, n).join(', ') + (a.length > n ? ', …' : '') }
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1)
+const SIM_NAMES = {
+  address: (p) => `Address of A[${p.J},${p.K}] in a ${p.M}×${p.N} array (base ${p.base})`,
+  sort: (p) => `${cap(p.algo)} sort: ${few(p.data)}`,
+  search: (p) => `${cap(p.algo)} search for ${p.item}`,
+  expr: (p) => ({ postfix: 'Infix to postfix', prefix: 'Infix to prefix', eval: 'Evaluate postfix' }[p.mode] || 'Expression') + `: ${p.e}`,
+  list: (p) => `${cap(p.kind)} linked list: insert & delete`,
+  queue: (p) => `${cap(p.kind === 'deque' ? 'deque' : p.kind + ' queue')}`,
+  traverse: (p) => { const a = String(p.level).split(',').map((x) => x.trim()).filter((x) => x && x !== 'null'); return `Tree traversals: ${a.length} nodes (${few(a.join(','), 7)})` },
+  bst: (p) => `Binary search tree: insert ${few(p.data)}`,
+  avl: (p) => `AVL tree: insert ${few(p.data, 4)}`,
+  heap: (p) => `${cap(p.kind)}-heap & heap sort: ${few(p.data)}`,
+  graph: (p) => {
+    const E = String(p.edges).split(',').map((x) => x.trim()).filter(Boolean), vs = [...new Set(E.flatMap((e) => e.split(':')[0].split('-')))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+    const nm = { repr: 'Adjacency matrix & list', bfs: 'BFS', dfs: 'DFS', dijkstra: "Dijkstra's shortest paths", prim: "Prim's spanning tree", kruskal: "Kruskal's spanning tree", warshall: "Warshall's path matrix" }[p.algo] || 'Graph'
+    const from = ['bfs', 'dfs', 'dijkstra', 'prim'].includes(p.algo) ? ` from ${p.start}` : ''
+    return `${nm}${from}: ${p.directed === '1' ? 'directed, ' : ''}vertices ${vs[0]}–${vs[vs.length - 1]}, ${E.length} edges`
+  },
+  numsys: (p) => `Convert ${p.n} (base ${p.from}) to other bases`,
+  kmap: (p) => `K-map, ${p.vars} variables: Σm(${p.m})${p.d ? ` + d(${p.d})` : ''}`,
+  flipflop: (p) => `${p.type} flip-flop`,
+  counter: (p) => ({ ripple: 'Ripple (asynchronous) counter', sync: 'Synchronous counter', down: 'Down counter', ring: 'Ring counter', johnson: 'Johnson counter' }[p.kind] || 'Counter') + `, ${p.bits}-bit`,
+  adc: (p) => ({ sar: 'Successive-approximation ADC', counter: 'Counter-type ADC' }[p.kind] || 'ADC') + `: ${p.vin} V in, ${p.bits} bits`,
+  dac: (p) => ({ weighted: 'Weighted-resistor DAC', r2r: 'R-2R ladder DAC' }[p.kind] || 'DAC') + `: input ${p.d}`,
+  booth: (p) => `Booth's multiplication: ${p.m} × ${p.q}`,
+  divide: (p) => `${p.kind === 'nonrestoring' ? 'Non-restoring' : 'Restoring'} division: ${p.q} ÷ ${p.m}`,
+  ieee754: (p) => `IEEE 754: ${p.x} in ${p.prec}-bit ${p.prec === '64' ? 'double' : 'single'} precision`,
+  cache: (p) => ({ direct: 'Direct mapping', assoc: 'Associative mapping', set: `${p.ways}-way set-associative mapping` }[p.map] || 'Cache mapping') + `: blocks ${few(p.refs, 4)}`,
+  pipeline: (p) => `Pipeline: ${p.stages} stages, ${p.n} instructions`,
+  linecode: (p) => `Line coding: ${SIMS.linecode.names?.[p.code] || p.code}`,
+  crc: (p) => `CRC: data ${p.data}, generator ${p.gen}`,
+  capacity: (p) => +p.snr ? `Shannon capacity: B = ${p.B} Hz, SNR = ${p.snr}` : `Nyquist bit rate: B = ${p.B} Hz, L = ${p.L} levels`,
+}
 function simLabel(r) {
-  const q = r.q, T = SIMS[r.name].title
-  const a = q.label || q.algo || q.mode || q.kind || q.order || q.code || q.type || q.map
-    || (q.m && q.d !== undefined ? `Σm(${q.m})` : '') || q.data || q.n || q.x || (q.B ? `B = ${q.B} Hz` : '')
-  return a ? `${T}: ${a}` : T
+  const T = SIMS[r.name].title
+  if (r.q.label) return `${T}: ${r.q.label}`
+  try { return SIM_NAMES[r.name]?.(simParams(r.name, r.q)) || T } catch { return T }
 }
 function simHtml(ref) {
   const id = 'sim' + (++pidN)
   players.set(id, { name: ref.name, p: simParams(ref.name, ref.q), def: simParams(ref.name, ref.q), i: 0, speed: 1, timer: 0 })
   return `<div class="sim card flat" id="${id}" data-sim tabindex="-1"></div>`
 }
-function mountSims(root) { for (const el of $$('[data-sim]', root)) if (!el.dataset.ready && players.has(el.id)) { el.dataset.ready = 1; buildSim(el.id) } }
+function mountSims(root) { const on = $('.viz-list li.on', root); if (on) { const L = on.closest('.viz-list'); L.scrollTop = on.offsetTop - L.offsetTop - L.clientHeight / 2 + on.offsetHeight / 2 }; for (const el of $$('[data-sim]', root)) if (!el.dataset.ready && players.has(el.id)) { el.dataset.ready = 1; buildSim(el.id) } }
 function stopAllSims() { for (const [id, P] of players) { clearInterval(P.timer); if (!document.getElementById(id)) players.delete(id) } }
 function buildSim(id) {
   const P = players.get(id), el = document.getElementById(id); if (!P || !el) return
@@ -581,7 +614,7 @@ function buildSim(id) {
     <details class="sim-in"><summary>Try your own input</summary>
       ${hasPick && presetsHtml ? presetsHtml : ''}
       <form data-form="sim">${inputs.map((x) => `<label><span>${esc(x.label)}</span>${x.opts ? `<select name="${esc(x.k)}">${x.opts.map((o) => `<option ${String(P.p[x.k]) === String(o) ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`
-        : `<input name="${esc(x.k)}" value="${esc(P.p[x.k])}" autocomplete="off" spellcheck="false">`}</label>`).join('')}
+        : `<textarea name="${esc(x.k)}" rows="${Math.max(1, Math.ceil(String(P.p[x.k]).length / 34))}" autocomplete="off" spellcheck="false" data-enter="submit">${esc(P.p[x.k])}</textarea>`}</label>`).join('')}
         <div class="row"><button class="btn primary sm" type="submit">Run</button><button class="btn sm ghost" type="button" data-act="sim-reset">Back to the example</button></div></form></details>`
   paintSim(id)
 }
@@ -623,13 +656,14 @@ function vizHtml(s, C, r) {
   if (!free.length && !fromTopics.length) return `<h1>Visualize</h1><p class="callout">No step-by-step visualisers for ${esc(s.name)} yet${s.id === 'oop' ? ' — OOP is about writing programs, so use the runnable programs in each topic instead' : ''}.</p>`
   let cur = r.b && SIMS[r.b] ? { name: r.b, q: Object.fromEntries(new URLSearchParams(r.qs)) } : fromTopics[0]?.ref || { name: free[0], q: {} }
   const curStr = refStr(cur)
+  const curT = fromTopics.find((x) => refStr(x.ref) === curStr)?.t
   return `<h1>Visualize</h1>
     <div class="viz">
       <nav class="viz-list" aria-label="Visualisers">
         ${free.length ? `<div class="eyebrow">Free play</div><div class="row">${free.map((x) => `<a class="btn sm" href="#${s.id}/viz/${x}" ${cur.name === x && !Object.keys(cur.q).length ? 'aria-current="page"' : ''}>${esc(SIMS[x].title)}</a>`).join('')}</div>` : ''}
-        ${C.units.map((u) => { const items = u.topics.flatMap((t) => t.sims.map((ref) => ({ t, ref }))); return items.length ? `<div class="eyebrow">Unit ${u.n} examples</div><ul>${items.map(({ t, ref }) => { const rs = refStr(ref); return `<li><a href="#${s.id}/viz/${rs}" ${rs === curStr ? 'aria-current="page"' : ''}><span>${esc(simLabel(ref))}</span><small class="muted">${esc(t.title)}</small></a></li>` }).join('')}</ul>` : '' }).join('')}
+        ${C.units.map((u) => { const items = u.topics.flatMap((t) => t.sims.map((ref) => ({ t, ref }))); return items.length ? `<div class="eyebrow">Unit ${u.n} examples</div><ul>${items.map(({ t, ref }) => { const rs = refStr(ref); return `<li ${rs === curStr ? 'class="on"' : ''}><a class="vx" href="#${s.id}/viz/${rs}" ${rs === curStr ? 'aria-current="page"' : ''}>${esc(simLabel(ref))}</a><a class="tp" href="#${s.id}/${esc(t.id)}" title="Open this topic">${esc(t.title)} →</a></li>` }).join('')}</ul>` : '' }).join('')}
       </nav>
-      <div class="viz-main">${simHtml(cur)}</div>
+      <div class="viz-main">${curT ? `<p class="viz-from">Example from the topic <a href="#${s.id}/${esc(curT.id)}">${esc(curT.title)}</a></p>` : ''}${simHtml(cur)}</div>
     </div>`
 }
 
@@ -958,6 +992,7 @@ document.addEventListener('change', (e) => {
   else if (el.matches('[data-act=fc-skip]')) { const r = route(); cardSt[r.subj].skip = el.checked; cardSt[r.subj].i = 0; $('.rbody').innerHTML = cardsHtml({ id: r.subj }, CACHE_SYNC[r.subj].rev) }
   else if (el.id === 'thread-sel') { chats.cur = el.value; saveChats(); renderMsgs() }
 })
+document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && e.target.dataset?.enter === 'submit') { e.preventDefault(); e.target.form?.requestSubmit() } })
 document.addEventListener('submit', (e) => {
   const f = e.target
   if (f.dataset.form === 'sim') {

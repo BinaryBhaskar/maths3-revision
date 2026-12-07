@@ -428,7 +428,7 @@ registerSims({
     ],
     build: cache },
   pipeline: { title: 'Instruction pipeline', inputs: [{ k: 'stages', label: 'Stages k', def: '4' }, { k: 'n', label: 'Instructions n', def: '5' }, { k: 'tp', label: 'Cycle time (optional)', def: '' }], build: pipeline },
-  linecode: { title: 'Line coding', inputs: [{ k: 'code', label: 'Scheme', def: 'nrzl', opts: Object.keys(LC_NAMES) }, { k: 'bits', label: 'Bits', def: '01001110' }], build: linecode },
+  linecode: { title: 'Line coding', names: LC_NAMES, inputs: [{ k: 'code', label: 'Scheme', def: 'nrzl', opts: Object.keys(LC_NAMES) }, { k: 'bits', label: 'Bits', def: '01001110' }], build: linecode },
   crc: { title: 'CRC (mod-2 division)', inputs: [{ k: 'data', label: 'Data', def: '100100' }, { k: 'gen', label: 'Generator', def: '1101' }], build: crc },
   capacity: { title: 'Channel capacity', inputs: [{ k: 'B', label: 'Bandwidth B (Hz)', def: '3000' }, { k: 'snr', label: 'SNR (ratio, 0 = noiseless)', def: '3162' }, { k: 'L', label: 'Signal levels L', def: '4' }],
     presets: [

@@ -154,7 +154,7 @@ body.side-collapsed .pane-body { margin-inline: auto; }
 .sim-h { display: flex; gap: .5rem; align-items: center; font-family: var(--display); }
 .sim-stage { min-height: 140px; display: flex; flex-direction: column; align-items: safe center; justify-content: center; overflow-x: auto; padding: 8px 0; }
 .sim-stage > * { max-width: 100%; }
-.sim-stage > .sv-arr, .sim-stage > table.sv-mat { max-width: none; }
+.sim-stage > table.sv-mat { max-width: none; }
 .sim-presets { flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
 .sim-presets [aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .sim-say { margin: 0; min-height: 2.6em; padding: .5rem .75rem; background: var(--accent-soft); border-left: 4px solid var(--accent); border-radius: 6px; font-size: .95rem; }
@@ -172,16 +172,20 @@ body.side-collapsed .pane-body { margin-inline: auto; }
 .sim-in form { display: grid; gap: 8px; margin-top: 8px; }
 .sim-in label { display: grid; gap: 3px; font-size: .82rem; color: var(--muted); }
 .sim-in input { font-family: var(--mono); width: 100%; }
-.viz { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 18px; align-items: start; }
-.viz-list ul { list-style: none; padding: 0; margin: .2rem 0 .8rem; }
+.viz { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.viz-list { max-height: 300px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--rule); border-radius: 10px; padding: 8px 12px; }
+.viz-list ul { list-style: none; padding: 0; margin: .2rem 0 .8rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 4px 10px; }
 .viz-list .row { flex-wrap: wrap; margin: .3rem 0 .8rem; }
 .viz-list .eyebrow { margin-top: .4rem; }
-.viz-list li a { display: flex; flex-direction: column; padding: .3rem .5rem; border-radius: 7px; text-decoration: none; color: var(--ink); font-size: .88rem; }
-.viz-list li a:hover { background: var(--accent-soft); }
-.viz-list a[aria-current="page"] { background: var(--accent); color: var(--on-accent); }
-.viz-list a[aria-current="page"] small { color: inherit; }
-@media (max-width: 1100px) { .viz { grid-template-columns: 1fr; } .viz-list { max-height: 220px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--rule); border-radius: 10px; padding: 6px 10px; } }
-@container main (inline-size <= 1060px) { .viz { grid-template-columns: 1fr; } .viz-list { max-height: 220px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--rule); border-radius: 10px; padding: 6px 10px; } }
+.viz-list li { display: flex; flex-direction: column; padding: .3rem .5rem; border-radius: 7px; min-width: 0; }
+.viz-list li:hover { background: var(--accent-soft); }
+.viz-list li.on { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+.viz-list li a.vx { text-decoration: none; color: var(--ink); font-size: .88rem; font-weight: 600; }
+.viz-list li.on a.vx { color: var(--accent); }
+.viz-list li a.tp { text-decoration: none; color: var(--muted); font-size: .76rem; }
+.viz-list li a.tp:hover, .viz-from a:hover { text-decoration: underline; color: var(--accent); }
+.viz-from { margin: 0 0 8px; font-size: .85rem; color: var(--muted); }
+.viz-from a { color: var(--accent); font-weight: 600; text-decoration: none; }
 
 /* sim visuals */
 .sv-arr { display: flex; gap: 6px; align-items: flex-end; justify-content: safe center; flex-wrap: nowrap; padding: 26px 4px 4px; }
@@ -440,3 +444,14 @@ ol.freq { list-style: none; padding: 0; margin: 0; display: grid; gap: 3px; }
   .freq-tbl td:nth-child(2)::after { content: "×"; }
   .freq-tbl td:last-child { grid-column: 1 / -1; font-size: .8rem; }
 }
+
+/* simulations: nothing cut off at narrow widths */
+.sim-stage > .sv-arr { max-width: 100%; }
+.sim-stage > .sv-arr:not(.slots) .cell { flex: 1 1 40px; min-width: 20px; max-width: 56px; }
+.sim-stage > .sv-arr.slots { flex-wrap: wrap; row-gap: 24px; }
+.sv-arr .cell:first-child .pt { left: 0; }
+.sv-arr .cell:last-child .pt { right: 0; }
+.sim-tab th, .sim-tab td { white-space: normal; overflow-wrap: anywhere; vertical-align: top; }
+.sim-tab td:first-child, .sim-tab th { overflow-wrap: normal; }
+.sim-in textarea { font: inherit; font-family: var(--mono); font-size: .85rem; padding: .25rem .4rem; border: 1px solid var(--rule); border-radius: 7px; background: var(--card); color: var(--ink); width: 100%; resize: vertical; field-sizing: content; min-height: 2em; line-height: 1.4; overflow-wrap: anywhere; }
+@media (max-width: 640px) { .sv-arr { gap: 3px; } .sv-arr .cell b { font-size: .78rem; } }
