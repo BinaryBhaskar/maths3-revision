@@ -641,16 +641,18 @@ function pyqHtml(s, C, r) {
   if (pyqF.sid !== s.id) pyqF = { sid: s.id, u: 0, t: '', q: '' }
   const tq = new URLSearchParams(r.qs).get('t'); if (tq) pyqF.t = tq
   const papers = [...new Set(L.map((q) => q.paper))]
-  const top = Object.entries(C.asked).sort((a, b) => b[1].length - a[1].length).slice(0, 10)
+  const allT = Object.entries(C.asked).sort((a, b) => b[1].length - a[1].length)
+  const top = allT.slice(0, 10)
   const max = top[0]?.[1].length || 1
   const units = [...new Set(L.map((q) => q.unit))].filter(Boolean).sort()
   return `<h1>Past papers</h1>
     <p class="muted">${L.length} questions from ${papers.length} papers, each with a full model answer.</p>
     <div class="grid g2">
-      <section class="card flat"><h3>Most asked topics</h3><ol class="freq">${top.map(([id, qs]) => `<li><button type="button" data-act="pyq-topic" data-t="${esc(id)}"><span>${esc(C.byId[id]?.title || id)}</span><i style="--w:${Math.round((qs.length / max) * 100)}%"></i><b>${qs.length}</b></button></li>`).join('')}</ol>
-        ${C.pyqs.freq?.trim() ? `<details class="small"><summary>Frequency table with papers</summary><div class="md">${mdc(C.pyqs.freq)}</div></details>` : ''}</section>
+      <section class="card flat"><h3>Most asked topics</h3><ol class="freq">${top.map(([id, qs]) => `<li><button type="button" data-act="pyq-topic" data-t="${esc(id)}"><span>${esc(C.byId[id]?.title || id)}</span><i style="--w:${Math.round((qs.length / max) * 100)}%"></i><b>${qs.length}</b></button></li>`).join('')}</ol></section>
       <section class="card flat"><h3>Papers</h3><ul class="papers">${papers.map((p) => `<li>${esc(p)} <span class="chip">${L.filter((q) => q.paper === p).length} Q</span></li>`).join('')}</ul></section>
     </div>
+    <details class="freq-all"><summary>All ${allT.length} topics asked, with the papers they came in</summary>
+      <div class="freq-wrap"><table class="freq-tbl"><thead><tr><th>Topic</th><th>Times asked</th><th>Papers</th></tr></thead><tbody>${allT.map(([id, qs]) => `<tr><td><a href="#${s.id}/${esc(id)}/pyq">${esc(C.byId[id]?.title || id)}</a></td><td>${qs.length}</td><td>${[...new Set(qs.map((q) => q.paper))].map(esc).join(', ')}</td></tr>`).join('')}</tbody></table></div></details>
     <div class="pyq-filter row">
       <div class="seg" role="group" aria-label="Unit">${[0, ...units].map((u) => `<button type="button" data-act="pyq-unit" data-u="${u}" aria-pressed="${pyqF.u === u}">${u ? 'U' + u : 'All'}</button>`).join('')}</div>
       <input type="search" class="pyq-q" placeholder="Search questions…" value="${esc(pyqF.q)}" aria-label="Search questions">
