@@ -467,3 +467,55 @@ details.extra[open] > summary .eyebrow::after, details.ck-extra[open] > summary 
 details.side-u.extra > summary { display: block; }
 details.side-u.extra > summary .side-ut { display: block; }
 details.unit.extra > summary h3 { margin-bottom: 0; }
+
+/* ───────── circuit schematics (circ.js) ───────── */
+.sv-circ { margin: 4px 0 12px; overflow-x: auto; }
+svg.cx { display: block; width: 100%; height: auto; margin: 0 auto; overflow: visible; font-family: var(--mono); }
+.cx .w { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; transition: stroke .25s; }
+.cx .w.v1 { stroke: var(--c-done); stroke-width: 2.6; }
+.cx .w.v0 { stroke: var(--muted); }
+.cx .w.vx { stroke: var(--rule); stroke-dasharray: 4 4; }
+.cx .w.now { stroke-width: 4; }
+.cx .w.v0.now { stroke: var(--c-key); }
+.cx .w.bus { stroke-width: 1.6; }
+.cx .flow { fill: none; stroke: #fff; stroke-width: 2; stroke-dasharray: 2 10; stroke-linecap: round; animation: cxflow .7s linear infinite; opacity: .9; }
+@keyframes cxflow { to { stroke-dashoffset: -12; } }
+.cx .g { fill: var(--card); stroke: var(--ink); stroke-width: 1.8; transition: fill .25s, stroke .25s; }
+.cx .g.on { fill: color-mix(in srgb, var(--c-done) 28%, var(--card)); stroke: var(--c-done); }
+.cx .g.now { stroke: var(--c-key); stroke-width: 3; }
+.cx .g.dim, .cx .bx.dim { opacity: .4; }
+.cx .gx { fill: none; stroke: var(--ink); stroke-width: 1.8; }
+.cx .dt.v1 { fill: var(--c-done); } .cx .dt.v0 { fill: var(--muted); } .cx .dt.vx { fill: var(--rule); }
+.cx .bx { fill: var(--card); stroke: var(--ink); stroke-width: 1.6; transition: fill .25s, stroke .25s; }
+.cx .bx.on { fill: color-mix(in srgb, var(--c-done) 18%, var(--card)); stroke: var(--c-done); }
+.cx .bx.now { fill: color-mix(in srgb, var(--c-key) 16%, var(--card)); stroke: var(--c-key); stroke-width: 2.6; }
+.cx .bx.bad { fill: color-mix(in srgb, var(--c-swap) 16%, var(--card)); stroke: var(--c-swap); }
+.cx .ln.thick { stroke-width: 4; }
+.cx .ck { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.cx .rz { fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; }
+.cx .sw { fill: none; stroke: var(--muted); stroke-width: 2.4; stroke-linecap: round; }
+.cx .sw.on { stroke: var(--c-done); }
+.cx .ln { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+.cx .ln.dash { stroke-dasharray: 5 4; }
+.cx .ln.on { stroke: var(--c-key); stroke-width: 2.4; }
+.cx .ah { fill: var(--ink); }
+.cx .t { fill: var(--ink); font-size: 12px; dominant-baseline: auto; }
+.cx .t.pl { font-weight: 700; font-size: 13px; }
+.cx .t.gl { fill: var(--muted); font-size: 11px; }
+.cx .t.el { paint-order: stroke; stroke: var(--card); stroke-width: 4px; }
+.cx .t.pn { font-size: 10px; fill: var(--muted); }
+.cx .t.bt { font-size: 12px; font-weight: 600; }
+.cx .t.big { font-size: 20px; font-weight: 800; }
+.cx .bv { font-weight: 800; }
+.cx .b1 { fill: var(--c-done); } .cx .b0 { fill: var(--muted); } .cx .bq { fill: var(--rule); }
+/* static figures (notes): plain ink wires */
+svg.cx.fig .w { stroke: var(--ink); stroke-dasharray: none; stroke-width: 1.8; }
+@media (prefers-reduced-motion: reduce) { .cx .flow { animation: none; stroke-dasharray: none; opacity: .35; } }
+
+/* notes diagram: the ASCII from the notes beside its vector drawing */
+.fig-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 14px; align-items: start; margin: 12px 0; }
+.fig-pair .fig-src, .fig-pair .fig-svg { margin: 0; min-width: 0; }
+.fig-pair .fig-cap { font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
+.fig-pair pre { margin: 0; overflow-x: auto; }
+.fig-pair .fig-svg { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 10px; }
+@media (max-width: 760px) { .fig-pair { grid-template-columns: 1fr; } }

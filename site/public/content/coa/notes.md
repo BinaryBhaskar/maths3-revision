@@ -16,7 +16,7 @@ Architecture matlab programmer ko jo dikhta hai (ISA, registers, addressing mode
 
 ### Exam answer
 **Functional Blocks of a Computer:**
-```text
+```text fig=coa-vonneumann
 +-------+     +---------------------------+     +--------+
 | Input |---->|            CPU            |---->| Output |
 | Unit  |     | [Control Unit] <-> [ALU]  |     |  Unit  |
@@ -152,7 +152,7 @@ Using registers `A`, `B`, and overflow flag `V`:
 
 ### Exam answer
 **Integer Addition/Subtraction Flow (2's Complement Hardware):**
-```text
+```text fig=coa-addsub
            [Start: Operands A, B]
                      |
           +----------+----------+
@@ -270,7 +270,7 @@ Restoring vs Non-Restoring mein bas ek farq hai: Restoring mein har negative ste
 
 ### Exam answer
 **Restoring Division Algorithm Flowchart & Trace ($11 \div 3$ in 4 bits: $Q=1011, M=0011$):**
-```text
+```text fig=coa-restoring
   [Init: A=0, Q=Dividend, M=Divisor, Count=n]
                        |
                        v
@@ -359,7 +359,7 @@ Teen I/O modes ki kahani: **Programmed I/O** mein CPU baar-baar poochta hai "rea
 **1. Function of an I/O Device Interface:** Resolves speed, format, and voltage mismatches between the fast electronic CPU and slow electromechanical peripherals via address decoding, data/status registers, and handshaking signals.
 
 **2. Direct Memory Access (DMA):**
-```text
+```text fig=coa-dma
 [CPU] <--- HOLD / HLDA ---> [DMA Controller] <---> [I/O]
   |                                |
   +======= Address/Data/Ctrl ======+=====> [Main Memory]
@@ -410,7 +410,7 @@ Pipeline ka master formula rat lo: **$T_{\text{pipe}} = (k + n - 1) \cdot \tau$*
 - **Non-Pipelined:** Instruction $I_2$ begins only after $I_1$ finishes all stages (low hardware utilization).
 - **Pipelined:** $k$ stages operate concurrently on $k$ different instructions (`IF`, `ID`, `EX`, `WB`), boosting **throughput** up to $k\times$ without reducing single-instruction latency.
 
-```text
+```text fig=coa-pipeline
 Clock:   1    2    3    4    5    6
 I1:    [IF] [ID] [EX] [WB]
 I2:         [IF] [ID] [EX] [WB]

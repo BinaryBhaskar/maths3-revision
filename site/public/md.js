@@ -1,3 +1,4 @@
+import { FIGS } from './figs.js'
 // Markdown + KaTeX + C/C++/Python/Kotlin colouring, shared by the Sem-3 hub (copied from app.js).
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 const md = new marked.Marked({ gfm: true })
@@ -45,7 +46,14 @@ function hl(code, lang) {
   }
   return out + esc(code.slice(last))
 }
-md.use({ renderer: { code({ text, lang }) { const l = (lang || '').split(/\s/)[0]; return `<pre><code class="hl${l ? ' language-' + esc(l) : ''}">${hl(text, l)}</code></pre>\n` } } })
+const figCache = new Map()
+const figSvg = (name) => { if (!figCache.has(name)) { let v = ''; try { v = FIGS[name]?.() || '' } catch (e) { console.warn('fig', name, e) } figCache.set(name, v) } return figCache.get(name) }
+md.use({ renderer: { code({ text, lang }) {
+  const l = (lang || '').split(/\s/)[0], pre = `<pre><code class="hl${l ? ' language-' + esc(l) : ''}">${hl(text, l)}</code></pre>`
+  const fig = /\bfig=([\w-]+)/.exec(lang || '')?.[1], svg = fig && figSvg(fig)
+  if (!svg) return pre + '\n'
+  return `<div class="fig-pair"><div class="fig-src"><div class="fig-cap">From the notes</div>${pre}</div><figure class="fig-svg"><div class="fig-cap">Drawn</div>${svg}</figure></div>\n`
+} } })
 const renderMd = (s) => { try { return md.parse(mdPre(s || '')) } catch (e) { return `<pre>${esc(s)}</pre>` } }
 const mdCache = new Map()
 const mdc = (s) => { if (!mdCache.has(s)) mdCache.set(s, renderMd(s)); return mdCache.get(s) }

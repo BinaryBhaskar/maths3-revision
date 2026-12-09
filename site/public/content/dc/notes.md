@@ -227,7 +227,7 @@ Nyquist = bina noise ka channel: 2B log2 L. Shannon = noise wala channel: B log2
 4. **Transmission medium** — the physical path: cable or air.
 5. **Protocol** — the set of **rules** both sides agree on. Without it, two connected devices can exchange signals but cannot understand each other. Examples: **TCP** (breaks data into segments, delivers them reliably and in order) and **IP** (addresses and routes packets to the destination).
 
-```text
+```text fig=dc-comm
 [Sender] --(message, using protocol)--> [Medium] --> [Receiver]
 ```
 
@@ -368,7 +368,7 @@ The **telephone network** (**POTS**, Plain Old Telephone System) was built to ca
 2. **Trunks** — high-capacity lines between switching offices. They carry hundreds or thousands of calls through **multiplexing**, over **optical fibre** or **satellite** links.
 3. **Switching offices** — contain switches that connect local loops or trunks so a path can be made between two callers. Levels: **end offices** (local), **tandem offices** (connect end offices), **regional offices** (long distance).
 
-```text
+```text fig=dc-phone
 Phone -- local loop --> End office == trunk ==> Tandem office == trunk ==> Regional office
 ```
 
@@ -417,7 +417,7 @@ A combination of two or more topologies (e.g. star-bus, star-ring).
 - Advantages: flexible; reliable; can be tailored to needs.
 - Disadvantages: complex design; costly; hard to manage.
 
-```text
+```text fig=dc-topology
 Mesh: every pair linked     Star: nodes -> [Hub]
 Bus:  =|==o==o==o==|=        Ring: o -> o -> o -> back
 Tree: [root] -> hubs -> nodes
@@ -438,7 +438,7 @@ Tree (hierarchy of stars) and hybrid (combination) are also used. Multipoint top
 **Multiplexing** sends **several signals over one link** at the same time. A **multiplexer (MUX)** combines them; a **demultiplexer (DEMUX)** separates them at the other end.
 - **Uses:** telephone trunks, cable TV, radio/TV broadcasting, fibre backbones, satellite links.
 
-```text
+```text fig=dc-mux
 Signal 1 \                  / Signal 1
 Signal 2 -- [MUX] == link == [DEMUX] -- Signal 2
 Signal 3 /                  \ Signal 3
@@ -484,7 +484,7 @@ Multiplexing = ek road pe bahut gaadiyan. FDM = road ko lanes (frequency) mein b
 **PCM** converts an **analog** signal (e.g. voice) into a **digital** bit stream so it can be sent over digital links.
 
 ### Block diagram (transmitter → channel → receiver)
-```text
+```text fig=dc-pcm
 Analog in -> [LPF] -> [Sampler] -> [Quantizer] -> [Encoder] -> ~~ channel with [Regenerative repeaters] ~~ -> [Decoder] -> [Reconstruction filter] -> Analog out
 ```
 1. **Low-pass filter (anti-aliasing)** — removes frequencies above the highest wanted frequency $W$ so sampling won't cause aliasing.
@@ -643,7 +643,7 @@ Errors: single-bit (ek bit ulta) vs burst (kai bits). VRC = ek parity bit (odd n
 - If frame $n$ is lost/corrupted, the sender resends frame $n$ **and all frames after it** in the window.
 - Better throughput than Stop-and-Wait, but wastes bandwidth when errors are frequent.
 
-```text
+```text fig=dc-arq
 Stop-and-Wait:  F0 -> ACK, F1 -> (lost) ... timeout ... F1 -> ACK
 Go-Back-N:      F0 F1 F2 F3 (F2 lost)  ->  resend F2 F3
 ```

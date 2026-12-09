@@ -51,7 +51,7 @@ Universal gate matlab "sabka baap" — exam mein agar sirf NAND (7400) ya sirf N
 2. Apply double complement: $F = ((AB + CD)')' = ((AB)' \cdot (CD)')'$.
 3. Level 1 computes $(AB)'$ and $(CD)'$ using 2-input NAND gates; Level 2 combines them with one 2-input NAND gate.
 
-```text
+```text fig=de-nandnand
 A --|‾‾\             
     |   )o--+        
 B --|__/    |  |‾‾\  
@@ -241,7 +241,7 @@ Exam ke 3 favourite MCQs yahin se aate hain: **Fastest** family = ECL, **Least p
 | Noise immunity | Moderate | Moderate | High | Low |
 
 **Tri-state Buffer:**
-```text
+```text fig=de-tristate
            EN
            |
 IN ---|>---+--- OUT   (EN=1: OUT=IN; EN=0: OUT=Hi-Z)
@@ -279,7 +279,7 @@ K-map mein `00, 01, 11, 10` ka order bhoolna mat — `10` ke baad `11` nahi, peh
 
 **Worked Example:** Simplify $F(A,B,C,D) = \sum m(3,4,5,6,7,12,13)$ with $d(A,B,C,D) = \sum m(2,9,10)$.
 
-```text
+```text fig=de-kmap
          CD
 AB \   00  01  11  10
 00 |   0   0   1   X
@@ -377,7 +377,7 @@ Adds three bits $A, B, C_{in}$ to produce Sum ($S$) and Carry ($C_{out}$).
 
 Equations: $S = A \oplus B \oplus C_{in}$, $C_{out} = AB + BC_{in} + AC_{in} = AB + C_{in}(A \oplus B)$.
 
-```text
+```text fig=de-fa2ha
 A ---+---[HA 1]--- S1 ---[HA 2]--- S
 B ---+      |              |
             C1 ---+   Cin -+
@@ -532,7 +532,7 @@ Char types yaad rakhna: SISO, SIPO, PISO, PIPO. Serial-to-parallel converter mat
 
 ### Exam answer
 **Serial Transfer Between Two 4-bit Registers (A $\to$ B):**
-```text
+```text fig=de-transfer
    +---> [ A3 A2 A1 A0 ] ---> [ B3 B2 B1 B0 ]
    |       (Reg A, SO)          (SI, Reg B)
    +-------+  (recirculate + common Shift CLK)
@@ -570,7 +570,7 @@ Ripple counter mein clock sirf pehle flip-flop ko milti hai (baaki peeche wale k
 1. Connect all `CLK` pins together to the external clock; set $J_0 = K_0 = 1$.
 2. Excitation equations: $T_0 = 1$, $T_1 = Q_0$, $T_2 = Q_1 Q_0$, $T_3 = Q_2 Q_1 Q_0$.
 
-```text
+```text fig=de-sync
   1 ----[T0 Q0]---+--[AND]--+--[T2 Q2]
           |       |         |
           +-[T1 Q1]+        +--[AND]--[T3 Q3]
@@ -579,7 +579,7 @@ Ripple counter mein clock sirf pehle flip-flop ko milti hai (baaki peeche wale k
 ```
 
 **3-bit Asynchronous (Ripple) Up-Counter (negative-edge JK, $J=K=1$):**
-```text
+```text fig=de-ripple
 CLK ---> [FF0 Q0] ---> [FF1 Q1] ---> [FF2 Q2]   (all J=K=1)
 ```
 Count sequence: `000 -> 001 -> 010 -> 011 -> 100 -> 101 -> 110 -> 111 -> 000`.
@@ -616,7 +616,7 @@ Binary Weighted DAC mein har bit ke liye resistor double hota jaata hai ($R, 2R,
 **Binary Weighted Resistor DAC (4-bit):**
 Each bit $b_3$ (MSB) to $b_0$ (LSB) drives a switch to $-V_{ref}$ (`1`) or GND (`0`) through resistors $R, 2R, 4R, 8R$ into an op-amp summer with feedback resistor $R_f$.
 
-```text
+```text fig=de-dacw
 b3 ---[ R ]---+
 b2 ---[2R ]---+---(-)\
 b1 ---[4R ]---+       >---+--- Vout
@@ -664,7 +664,7 @@ The output is a fast stream of 1s and 0s whose **density of 1s is proportional t
 
 ### Exam answer
 **Successive Approximation Register (SAR) ADC:**
-```text
+```text fig=de-sar
 Vin --->(+) Comparator ---> [ SAR Logic ] ---> Digital Out
            ^                      |
         (-)|-----[ n-bit DAC ]<---+
@@ -703,7 +703,7 @@ Memory hierarchy ka simple rule: jitna tez memory (access time kam), utna meheng
 
 ### Exam answer
 **Memory Hierarchy & Trade-offs:**
-```text
+```text fig=de-memory
       /\      CPU Registers   (Fastest, Costliest, Bytes)
      /  \     Cache (SRAM)    (ns, Expensive, KB-MB)
     /----\    Main RAM (DRAM) (10s of ns, Moderate, GB)
@@ -748,7 +748,7 @@ Teeno simple PLDs ka chart yaad rakhna: **PROM** = Fixed AND + Prog OR, **PAL** 
 | Cost & Speed | Low cost, fast | Moderate cost, fast | Higher cost, slower |
 
 **PLA Block Structure:**
-```text
+```text fig=de-pla
 Inputs --> [ Prog AND Array ] --> [ Prog OR Array ] --> Out
 ```
 

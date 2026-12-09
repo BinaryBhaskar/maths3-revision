@@ -33,7 +33,7 @@ POP mein data khula ghoomta hai, koi bhi function usko change kar deta hai. OOP 
 4. **Inheritance:** Reusing properties of a base class in a derived class.
 5. **Polymorphism:** Same interface behaving differently (overloading and overriding).
 
-```text
+```text fig=oop-popoop
 +-------------------+       +-------------------+
 |   POP (C style)   |       |   OOP (C++ style) |
 |  Global Data      |       | +---------------+ |
@@ -358,7 +358,7 @@ Normally, every object keeps its own separate copy of data members. Marking a me
 - Has **no `this` pointer**, because it is not bound to any specific object.
 - Can be invoked directly using the class name: `Student::getCount()`, or via an object `s1.getCount()`.
 
-```text
+```text fig=oop-static
 s1 [roll=1] --\
 s2 [roll=2] ---+--> Shared static: [ Student::count = 3 ]
 s3 [roll=3] --/
@@ -658,7 +658,7 @@ Function mein object bhejna bilkul `int` bhejne jaisa hai—value se bhejoge toh
 **Object Assignment:** `b = a;` copies all data members of `a` into `b` of the same class (memberwise copy by default).
 
 **Diagram — Linked Objects:**
-```text
+```text fig=oop-list
 +------+------+     +------+------+     +------+------+
 | id=1 | next |---->| id=2 | next |---->| id=3 | NULL |
 +------+------+     +------+------+     +------+------+
@@ -1512,7 +1512,7 @@ Destructors always run in the **exact reverse order** of construction (LIFO — 
 - **`static` local objects**: Constructed once when control first reaches them; destroyed after `main()` ends.
 - **Dynamic objects (`new`)**: Destroyed only when `delete` is explicitly called.
 
-```text
+```text fig=oop-ctor
 Construct: obj1 -> obj2 -> obj3
 Destroy:   obj3 -> obj2 -> obj1   (Reverse / LIFO order)
 ```
@@ -2338,7 +2338,7 @@ int main() {
 **Definition:** Inheritance is the mechanism by which one class (derived/child) acquires properties and behavior of another class (base/parent).
 
 **Forms of Inheritance:**
-```text
+```text fig=oop-inherit
 1. Single:     A -> B        2. Multilevel: A -> B -> C
 3. Multiple:   A, B -> C     4. Hierarchical: A -> B, A -> C
 5. Hybrid:     A -> B, C -> D
@@ -2549,7 +2549,7 @@ In hybrid inheritance (`A → B`, `A → C`, and `B, C → D`), `D` inherits **t
   `class B : virtual public A {};` and `class C : virtual public A {};`
 - The compiler generates only **one shared copy** of `A` inside `D`. Note that virtual base constructors execute **before** non-virtual base constructors, and the most-derived class (`D`) directly initializes the virtual base `A`.
 
-```text
+```text fig=oop-diamond
       [ A ]  (virtual base -> 1 shared copy)
      /     \
   [ B ]   [ C ]
@@ -3213,7 +3213,7 @@ int main() {
 - **`catch(...)`** acts as a universal fallback that catches **any** exception type; it **must appear last**.
 - **Uncaught exceptions**: If no matching `catch` exists anywhere on the call stack, C++ invokes `std::terminate()`, aborting the program.
 
-```text
+```text fig=oop-catch
 try { throw val; }
   |--> match catch(int)?
   |--> match catch(char*)?

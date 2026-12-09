@@ -1,0 +1,214 @@
+// Vector copies of the text diagrams in the notes. A fence written as ```text fig=NAME renders the
+// notes' ASCII on the left and FIGS[NAME]() on the right (see md.js).
+import { Sch, blocks, exprSvg, faSvg, transferSvg, counterSvg, dacSvg, sarSvg, V, NAND } from './circ.js'
+
+const tw = (s) => Math.max(...String(s).split('\n').map((l) => l.length)) * 7.4 + 22
+// a row of boxes joined by arrows; items are strings or node objects ({ t, e: label on the arrow into it, ... })
+function chain(items, o = {}) {
+  const gap = o.gap ?? 36, y = o.y ?? 24, p = o.p ?? 'n', nodes = {}, edges = []
+  const its = items.map((L) => (typeof L === 'string' ? { t: L } : L))
+  const h = o.h ?? Math.max(40, ...its.map((it) => String(it.t).split('\n').length * 15 + 14))
+  let x = o.x ?? 6
+  its.forEach((it, i) => {
+    const w = it.w ?? tw(it.t)
+    nodes[p + i] = { x, y, w, h, ...it }
+    if (i) edges.push({ from: `${p}${i - 1}:r`, to: `${p}${i}:l`, label: it.e, both: it.both })
+    x += w + gap
+  })
+  return { nodes, edges, W: x - gap + 6, H: y + h + 12, h }
+}
+const line = (S, pts, cls = '') => S.W.push(`<path class="ln${cls ? ' ' + cls : ''}" d="M${pts.map((p) => p.join(' ')).join('L')}"/>`)
+const node = (S, x, y, t, r = 11, cls = '') => { S.G.push(`<circle class="bx${cls ? ' ' + cls : ''}" cx="${x}" cy="${y}" r="${r}"/>`); if (t) S.text(x, y + 4, t, { cls: 'bt', a: 'middle' }) }
+
+export const FIGS = {
+  // ───── Digital electronics ─────
+  'de-nandnand': () => exprSvg([{ name: 'F = AB + CD', node: NAND(NAND(V('A'), V('B')), NAND(V('C'), V('D'))) }], { A: 1, B: 1, C: 0, D: 1 }, Infinity, { label: 'NAND-NAND circuit for F = AB + CD, shown with A=1 B=1 C=0 D=1', pitch: 26 }),
+  'de-tristate': () => {
+    const S = new Sch()
+    S.pinLabel(40, 70, 'IN', null)
+    const g = S.gate('buf', 120, 70, 1, null, { label: '' })
+    S.wire([[46, 70], g.ins[0]], 1).wire([g.out, [250, 70]], 1).pinLabel(256, 70, 'OUT', null, 'start')
+    S.wire([[132, 22], [132, 64]], 1).text(132, 16, 'EN (enable)', { cls: 'pl', a: 'middle' })
+    S.text(150, 112, 'EN = 1 → OUT = IN', { cls: 'gl', a: 'middle' }).text(150, 128, 'EN = 0 → OUT = Hi-Z (disconnected)', { cls: 'gl', a: 'middle' })
+    return S.svg(320, 140, 'Tri-state buffer')
+  },
+  'de-kmap': () => {
+    const S = new Sch(), g = ['00', '01', '11', '10'], M = ['001X', '1111', '1100', '0X0X'], x0 = 74, y0 = 46, w = 46, h = 34
+    S.text(x0 + 2 * w, 16, 'CD', { cls: 'pl', a: 'middle' }).text(30, y0 - 10, 'AB', { cls: 'pl', a: 'middle' })
+    g.forEach((c, j) => S.text(x0 + j * w + w / 2, y0 - 8, c, { cls: 'gl', a: 'middle' }))
+    g.forEach((r, i) => {
+      S.text(x0 - 10, y0 + i * h + h / 2 + 4, r, { cls: 'gl', a: 'end' })
+      ;[...M[i]].forEach((v, j) => S.box(x0 + j * w, y0 + i * h, w, h, { rx: 0, on: v === '1', title: v, tcls: v === 'X' ? 'gl' : 'bt' }))
+    })
+    S.text(x0 + 2 * w, y0 + 4 * h + 20, 'green = 1, X = don’t care (use only if it helps a group)', { cls: 'gl', a: 'middle' })
+    return S.svg(x0 + 4 * w + 40, y0 + 4 * h + 30, 'Four-variable K-map with don’t-cares')
+  },
+  'de-fa2ha': () => faSvg(1, 1, 1),
+  'de-transfer': () => transferSvg('1011', '0000', false),
+  'de-sync': () => counterSvg('sync', [1, 1, 0, 0]),
+  'de-ripple': () => counterSvg('ripple', [1, 0, 1]),
+  'de-dacw': () => dacSvg('weighted', '1010'),
+  'de-sar': () => sarSvg({ fig: true }),
+  'de-memory': () => {
+    const S = new Sch(), ax = 200, top = 10, H = 46, k = 120 / (4 * H)
+    const L = [['CPU registers', 'fastest, costliest, bytes'], ['Cache (SRAM)', 'ns, expensive, KB–MB'], ['Main RAM (DRAM)', 'tens of ns, moderate, GB'], ['Secondary disk', 'ms, cheapest per bit, TB']]
+    L.forEach(([a, b], i) => {
+      const y1 = top + i * H, y2 = y1 + H, w1 = (y1 - top) * k, w2 = (y2 - top) * k
+      S.G.push(`<path class="bx${i === 0 ? ' now' : ''}" d="M${ax - w1} ${y1}L${ax + w1} ${y1}L${ax + w2} ${y2}L${ax - w2} ${y2}Z"/>`)
+      S.text(ax + w2 + 18, y1 + H / 2, a, { cls: 'bt' }).text(ax + w2 + 18, y1 + H / 2 + 15, b, { cls: 'gl' })
+    })
+    S.arrow([[14, top + 4 * H], [14, top + 6]]).text(22, top + 14, 'faster,', { cls: 'gl' }).text(22, top + 28, 'costlier', { cls: 'gl' }).text(22, top + 4 * H - 18, 'bigger,', { cls: 'gl' }).text(22, top + 4 * H - 4, 'cheaper', { cls: 'gl' })
+    return S.svg(540, top + 4 * H + 12, 'Memory hierarchy pyramid')
+  },
+  'de-pla': () => { const c = chain([{ t: 'Inputs', shape: 'text', tc: 'pl' }, 'Programmable\nAND array', { t: 'Programmable\nOR array', e: 'products' }, { t: 'Outputs', shape: 'text', tc: 'pl' }], { gap: 70, y: 24 }); return blocks(c.W, c.H, c.nodes, c.edges, { label: 'PLA: a programmable AND array feeds a programmable OR array' }) },
+
+  // ───── COA ─────
+  'coa-vonneumann': () => blocks(560, 250, {
+    in: { x: 6, y: 40, w: 90, h: 52, t: 'Input\nunit' },
+    cpu: { x: 140, y: 10, w: 280, h: 112, t: '' },
+    cpuL: { x: 140, y: 14, w: 280, h: 16, t: 'CPU', shape: 'text', tc: 'pl' },
+    cu: { x: 156, y: 36, w: 110, h: 34, t: 'Control unit', cls: 'on' },
+    alu: { x: 300, y: 36, w: 104, h: 34, t: 'ALU', cls: 'on' },
+    reg: { x: 210, y: 80, w: 140, h: 30, t: 'Registers' },
+    out: { x: 464, y: 40, w: 90, h: 52, t: 'Output\nunit' },
+    mem: { x: 200, y: 180, w: 160, h: 50, t: 'Memory unit' },
+  }, [{ from: 'in:r', to: 'cpu:l.4' }, { from: 'cpu:r.4', to: 'out:l' }, { from: 'cu:r', to: 'alu:l', both: true }, { from: 'cpu:b', to: 'mem:t', both: true, label: 'instructions + data', lp: [350, 156] }], { label: 'Von Neumann architecture' }),
+  'coa-addsub': () => blocks(470, 346, {
+    s: { x: 140, y: 6, w: 190, h: 34, t: 'Start: operands A, B', shape: 'pill' },
+    add: { x: 20, y: 90, w: 170, h: 38, t: 'AC ← A + B' },
+    sub: { x: 260, y: 90, w: 190, h: 38, t: "AC ← A + B' + 1" },
+    ov: { x: 90, y: 200, w: 290, h: 44, t: 'Check overflow:\nV = Cn ⊕ Cn−1', cls: 'on' },
+    e: { x: 190, y: 300, w: 90, h: 34, t: 'End', shape: 'pill' },
+  }, [{ from: 's:b', to: 'add:t', via: [[235, 62], [105, 62]], label: 'Add (M = 0)', lp: [104, 56] }, { from: 's:b', to: 'sub:t', via: [[235, 62], [355, 62]], label: 'Subtract (M = 1)', lp: [372, 56] }, { from: 'add:b', to: 'ov:t.3', via: [[105, 164], [177, 164]] }, { from: 'sub:b', to: 'ov:t.7', via: [[355, 164], [293, 164]] }, { from: 'ov:b', to: 'e:t' }], { label: "Add/subtract flowchart in 2's complement" }),
+  'coa-restoring': () => blocks(520, 560, {
+    i: { x: 100, y: 6, w: 320, h: 36, t: 'Init: A = 0, Q = dividend, M = divisor, n', shape: 'pill' },
+    sh: { x: 170, y: 70, w: 180, h: 34, t: 'Shift left A, Q' },
+    sb: { x: 170, y: 130, w: 180, h: 34, t: 'A ← A − M' },
+    d: { x: 190, y: 186, w: 140, h: 64, t: 'A < 0 ?', shape: 'diamond', cls: 'on' },
+    y: { x: 8, y: 280, w: 190, h: 44, t: 'Q0 ← 0\nA ← A + M (restore)' },
+    no: { x: 340, y: 284, w: 120, h: 36, t: 'Q0 ← 1' },
+    c: { x: 160, y: 360, w: 200, h: 34, t: 'Count ← Count − 1' },
+    d2: { x: 190, y: 416, w: 140, h: 60, t: 'Count > 0 ?', shape: 'diamond' },
+    r: { x: 110, y: 506, w: 300, h: 36, t: 'Quotient = Q, Remainder = A', shape: 'pill' },
+  }, [{ from: 'i:b', to: 'sh:t' }, { from: 'sh:b', to: 'sb:t' }, { from: 'sb:b', to: 'd:t' }, { from: 'd:l', to: 'y:t', via: [[103, 218]], label: 'yes', lp: [140, 212] }, { from: 'd:r', to: 'no:t', via: [[400, 218]], label: 'no', lp: [370, 212] },
+    { from: 'y:b', to: 'c:l', via: [[103, 377]] }, { from: 'no:b', to: 'c:r', via: [[400, 377]] }, { from: 'c:b', to: 'd2:t' }, { from: 'd2:r', to: 'sh:r', via: [[480, 446], [480, 87]], label: 'yes: next bit', lp: [440, 438] }, { from: 'd2:b', to: 'r:t', label: 'no', lp: [276, 494] }], { label: 'Restoring division flowchart' }),
+  'coa-dma': () => blocks(600, 190, {
+    cpu: { x: 6, y: 20, w: 90, h: 44, t: 'CPU' },
+    dma: { x: 270, y: 20, w: 160, h: 44, t: 'DMA controller', cls: 'on' },
+    io: { x: 504, y: 20, w: 90, h: 44, t: 'I/O device' },
+    mem: { x: 460, y: 120, w: 134, h: 44, t: 'Main memory' },
+  }, [{ from: 'cpu:r', to: 'dma:l', both: true, label: 'HOLD → / ← HLDA', lp: [183, 34] }, { from: 'dma:r', to: 'io:l', both: true },
+    { from: 'cpu:b', to: 'mem:l', via: [[51, 142]], noarrow: false, label: 'system bus: address / data / control', lp: [250, 134] }, { from: 'dma:b', to: [350, 142], noarrow: true }], { label: 'DMA: the controller takes the bus from the CPU' }),
+  'coa-pipeline': () => {
+    const S = new Sch(), cw = 62, x0 = 60, y0 = 34, h = 30, st = ['IF', 'ID', 'EX', 'WB']
+    for (let c = 0; c < 6; c++) S.text(x0 + c * cw + cw / 2, 20, String(c + 1), { cls: 'gl', a: 'middle' })
+    S.text(8, 20, 'clock', { cls: 'gl' })
+    for (let r = 0; r < 3; r++) {
+      S.text(8, y0 + r * (h + 10) + h / 2 + 4, 'I' + (r + 1), { cls: 'pl' })
+      st.forEach((s, j) => S.box(x0 + (r + j) * cw + 3, y0 + r * (h + 10), cw - 6, h, { title: s, on: s === 'EX', now: (r + j) === 3 }))
+    }
+    S.text(x0 + 3 * cw + cw / 2, y0 + 3 * (h + 10) + 12, 'cycle 4: three instructions in flight', { cls: 'gl', a: 'middle' })
+    return S.svg(x0 + 6 * cw + 10, y0 + 3 * (h + 10) + 22, 'Four-stage instruction pipeline')
+  },
+
+  // ───── Data communication ─────
+  'dc-comm': () => { const c = chain(['Sender', { t: 'Medium', e: 'message (protocol)' }, 'Receiver'], { gap: 170, y: 28 }); return blocks(c.W, c.H, c.nodes, c.edges, { label: 'Components of data communication' }) },
+  'dc-phone': () => { const c = chain(['Telephone', { t: 'End office', e: 'local loop' }, { t: 'Tandem\noffice', e: 'trunk' }, { t: 'Regional\noffice', e: 'trunk' }], { gap: 100, y: 28 }); return blocks(c.W, c.H, c.nodes, c.edges, { label: 'Telephone network hierarchy' }) },
+  'dc-topology': () => {
+    const S = new Sch(), P = 150, cy = 80, title = (i, t) => S.text(i * P + 70, 18, t, { cls: 'pl', a: 'middle' })
+    const sq = (i) => [[i * P + 35, cy - 30], [i * P + 105, cy - 30], [i * P + 105, cy + 30], [i * P + 35, cy + 30]]
+    title(0, 'Mesh'); const m = sq(0); for (let a = 0; a < 4; a++) for (let b = a + 1; b < 4; b++) line(S, [m[a], m[b]]); m.forEach(([x, y]) => node(S, x, y))
+    title(1, 'Star'); const s = sq(1), hc = [P + 70, cy]; s.forEach((p) => line(S, [hc, p])); S.box(hc[0] - 20, cy - 13, 40, 26, { title: 'Hub', cls: 'on' }); s.forEach(([x, y]) => node(S, x, y))
+    title(2, 'Bus'); line(S, [[2 * P + 10, cy], [2 * P + 130, cy]], 'thick'); [0, 1, 2, 3].forEach((j) => { const x = 2 * P + 25 + j * 30, y = j % 2 ? cy + 34 : cy - 34; line(S, [[x, cy], [x, y]]); node(S, x, y) }); S.text(2 * P + 70, cy + 64, 'one shared cable', { cls: 'gl', a: 'middle' })
+    title(3, 'Ring'); const r = sq(3); for (let a = 0; a < 4; a++) { const p = r[a], q = r[(a + 1) % 4]; S.arrow([[p[0] + (q[0] - p[0]) * 0.2, p[1] + (q[1] - p[1]) * 0.2], [p[0] + (q[0] - p[0]) * 0.8, p[1] + (q[1] - p[1]) * 0.8]]) } r.forEach(([x, y]) => node(S, x, y))
+    title(4, 'Tree'); const rt = [4 * P + 70, cy - 36], hb = [[4 * P + 40, cy], [4 * P + 100, cy]]; hb.forEach((h) => { line(S, [rt, h]); [-16, 16].forEach((d) => { line(S, [h, [h[0] + d, cy + 38]]); node(S, h[0] + d, cy + 38, '', 8) }) }); node(S, rt[0], rt[1], '', 11, 'on'); hb.forEach(([x, y]) => node(S, x, y, '', 10, 'now'))
+    return S.svg(5 * P, 150, 'Network topologies: mesh, star, bus, ring, tree')
+  },
+  'dc-mux': () => blocks(560, 150, {
+    s1: { x: 4, y: 10, w: 80, h: 24, t: 'Signal 1', shape: 'text', tc: 'pl' }, s2: { x: 4, y: 58, w: 80, h: 24, t: 'Signal 2', shape: 'text', tc: 'pl' }, s3: { x: 4, y: 106, w: 80, h: 24, t: 'Signal 3', shape: 'text', tc: 'pl' },
+    mux: { x: 120, y: 30, w: 80, h: 64, t: 'MUX', cls: 'on' }, dmx: { x: 360, y: 30, w: 80, h: 64, t: 'DEMUX', cls: 'on' },
+    o1: { x: 476, y: 10, w: 80, h: 24, t: 'Signal 1', shape: 'text', tc: 'pl' }, o2: { x: 476, y: 58, w: 80, h: 24, t: 'Signal 2', shape: 'text', tc: 'pl' }, o3: { x: 476, y: 106, w: 80, h: 24, t: 'Signal 3', shape: 'text', tc: 'pl' },
+  }, [{ from: 's1:r', to: 'mux:l.2' }, { from: 's2:r', to: 'mux:l' }, { from: 's3:r', to: 'mux:l.8' }, { from: 'mux:r', to: 'dmx:l', label: 'one shared link', cls: 'on' }, { from: 'dmx:r.2', to: 'o1:l' }, { from: 'dmx:r', to: 'o2:l' }, { from: 'dmx:r.8', to: 'o3:l' }], { label: 'Multiplexing several signals over one link' }),
+  'dc-pcm': () => {
+    const a = chain([{ t: 'Analog in', shape: 'text', tc: 'pl' }, 'LPF', 'Sampler', 'Quantizer', 'Encoder'], { gap: 34, y: 10, p: 'a' })
+    const b = chain(['Regenerative\nrepeaters', 'Decoder', 'Reconstruction\nfilter', { t: 'Analog out', shape: 'text', tc: 'pl' }], { gap: 34, y: 110, p: 'b' })
+    const last = a.nodes.a4, f = b.nodes.b0
+    return blocks(Math.max(a.W, b.W), b.H, { ...a.nodes, ...b.nodes }, [...a.edges, ...b.edges, { from: 'a4:b', to: 'b0:t', via: [[last.x + last.w / 2, 84], [f.x + f.w / 2, 84]], label: '~~ channel ~~', lp: [(last.x + f.x) / 2 + 60, 78] }], { label: 'PCM system: sample, quantise, encode, transmit, decode' })
+  },
+  'dc-arq': () => {
+    const S = new Sch(), sx = 76, rx = 236, mid = (sx + rx) / 2
+    S.text(mid, 14, 'Stop-and-Wait', { cls: 'pl', a: 'middle' }).text(sx, 34, 'Sender', { cls: 'gl', a: 'middle' }).text(rx, 34, 'Receiver', { cls: 'gl', a: 'middle' })
+    line(S, [[sx, 42], [sx, 250]]); line(S, [[rx, 42], [rx, 250]])
+    S.arrow([[sx, 50], [rx, 70]]).text(mid, 54, 'F0', { cls: 'bt', a: 'middle' })
+    S.arrow([[rx, 78], [sx, 98]]).text(mid, 82, 'ACK 1', { cls: 'gl', a: 'middle' })
+    S.arrow([[sx, 112], [150, 124]], 'on').text(156, 128, '✕ lost', { cls: 'pl' }).text(100, 110, 'F1', { cls: 'bt', a: 'middle' })
+    line(S, [[sx - 10, 112], [sx - 10, 172]], 'dash'); S.text(sx - 14, 146, 'timeout', { cls: 'gl', a: 'end' })
+    S.arrow([[sx, 176], [rx, 196]]).text(mid, 180, 'F1 again', { cls: 'bt', a: 'middle' })
+    S.arrow([[rx, 204], [sx, 224]]).text(mid, 208, 'ACK 0', { cls: 'gl', a: 'middle' })
+    const gx = 320, bw = 40, cx = gx + 40 + 2 * (bw + 6)
+    S.text(cx, 14, 'Go-Back-N (window 4)', { cls: 'pl', a: 'middle' }).text(gx, 54, 'sent', { cls: 'gl' })
+    ;['F0', 'F1', 'F2', 'F3'].forEach((f, i) => S.box(gx + 40 + i * (bw + 6), 38, bw, 28, { title: f, cls: f === 'F2' ? 'bad' : '', on: i < 2 }))
+    S.text(cx, 84, 'F2 lost, so F3 is dropped too', { cls: 'gl', a: 'middle' })
+    S.text(gx, 124, 'resend', { cls: 'gl' }); ;['F2', 'F3'].forEach((f, i) => S.box(gx + 40 + (i + 2) * (bw + 6), 108, bw, 28, { title: f, now: true }))
+    S.text(cx, 158, 'go back to the lost frame', { cls: 'gl', a: 'middle' }).text(cx, 174, 'and resend everything after it', { cls: 'gl', a: 'middle' })
+    return S.svg(560, 256, 'Stop-and-wait and Go-Back-N error control')
+  },
+
+  // ───── OOP ─────
+  'oop-popoop': () => blocks(560, 222, {
+    p: { x: 6, y: 6, w: 250, h: 208, t: '' }, pt: { x: 6, y: 10, w: 250, h: 18, t: 'POP (C style)', shape: 'text', tc: 'pl' },
+    g: { x: 56, y: 40, w: 150, h: 36, t: 'Global data', cls: 'bad' },
+    f1: { x: 26, y: 130, w: 90, h: 36, t: 'Fn1()' }, f2: { x: 146, y: 130, w: 90, h: 36, t: 'Fn2()' },
+    o: { x: 300, y: 6, w: 254, h: 208, t: '' }, ot: { x: 300, y: 10, w: 254, h: 18, t: 'OOP (C++ style)', shape: 'text', tc: 'pl' },
+    obj: { x: 320, y: 40, w: 214, h: 136, t: '', cls: 'on' }, objt: { x: 320, y: 46, w: 214, h: 16, t: 'object', shape: 'text', tc: 'gl' },
+    d: { x: 340, y: 70, w: 174, h: 36, t: 'Data (private)' }, m: { x: 340, y: 128, w: 174, h: 36, t: 'Methods (public)' },
+    nt: { x: 300, y: 182, w: 254, h: 18, t: 'only the methods touch the data', shape: 'text', tc: 'gl' }, gt: { x: 6, y: 182, w: 250, h: 18, t: 'any function can change the data', shape: 'text', tc: 'gl' },
+  }, [{ from: 'g:b.3', to: 'f1:t' }, { from: 'g:b.7', to: 'f2:t' }, { from: 'm:t', to: 'd:b' }], { label: 'Procedure-oriented versus object-oriented programs' }),
+  'oop-static': () => blocks(560, 160, {
+    s1: { x: 6, y: 10, w: 120, h: 34, t: 's1 [roll=1]' }, s2: { x: 6, y: 62, w: 120, h: 34, t: 's2 [roll=2]' }, s3: { x: 6, y: 114, w: 120, h: 34, t: 's3 [roll=3]' },
+    c: { x: 270, y: 52, w: 280, h: 50, t: 'shared static member\nStudent::count = 3', cls: 'on' },
+  }, [{ from: 's1:r', to: 'c:l.3', via: [[200, 27], [200, 67]] }, { from: 's2:r', to: 'c:l' }, { from: 's3:r', to: 'c:l.7', via: [[200, 131], [200, 87]] }], { label: 'One static member shared by every object' }),
+  'oop-list': () => {
+    const S = new Sch(), nw = 70, gap = 50
+    ;[1, 2, 3].forEach((id, i) => {
+      const x = 10 + i * (2 * nw + gap)
+      S.box(x, 30, nw, 40, { title: 'id=' + id, rx: 0, on: true }).box(x + nw, 30, nw, 40, { title: i === 2 ? 'NULL' : 'next', rx: 0 })
+      if (i < 2) { S.dot(x + nw * 1.5, 50, 1); S.arrow([[x + nw * 1.5, 50], [x + 2 * nw + gap, 50]]) }
+    })
+    S.text(10, 20, 'head', { cls: 'gl' })
+    return S.svg(3 * 2 * nw + 2 * gap + 20, 84, 'Singly linked list of three nodes')
+  },
+  'oop-ctor': () => {
+    const a = chain([{ t: 'Construct', shape: 'text', tc: 'pl', w: 90 }, { t: 'obj1', cls: 'on' }, { t: 'obj2', cls: 'on' }, { t: 'obj3', cls: 'on' }], { y: 8, p: 'a' })
+    const b = chain([{ t: 'Destroy', shape: 'text', tc: 'pl', w: 90 }, { t: 'obj3', cls: 'bad' }, { t: 'obj2', cls: 'bad' }, { t: 'obj1', cls: 'bad' }], { y: 70, p: 'b' })
+    const n = { ...a.nodes, ...b.nodes }
+    return blocks(a.W + 150, b.H + 14, n, [...a.edges.slice(1), ...b.edges.slice(1)], { label: 'Objects are destroyed in reverse order of construction' }).replace('</svg>', `<text class="t gl" x="${a.W - 2}" y="${b.H + 6}" text-anchor="end">reverse (LIFO) order</text></svg>`)
+  },
+  'oop-inherit': () => {
+    const S = new Sch(), P = 130, bw = 34, bh = 26, n = (x, y, t) => { S.box(x - bw / 2, y - bh / 2, bw, bh, { title: t }); return [x, y] }
+    const ar = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), k = 17 / L; S.arrow([[a[0] + dx * k, a[1] + dy * k], [b[0] - dx * k * 0.95, b[1] - dy * k * 0.95]]) }
+    const T = (i, t) => S.text(i * P + 65, 16, t, { cls: 'pl', a: 'middle' })
+    T(0, '1. Single'); ar(n(65, 50, 'A'), n(65, 120, 'B'))
+    T(1, '2. Multilevel'); { const a = n(P + 65, 44, 'A'), b = n(P + 65, 100, 'B'), c = n(P + 65, 156, 'C'); ar(a, b); ar(b, c) }
+    T(2, '3. Multiple'); { const a = n(2 * P + 35, 50, 'A'), b = n(2 * P + 95, 50, 'B'), c = n(2 * P + 65, 120, 'C'); ar(a, c); ar(b, c) }
+    T(3, '4. Hierarchical'); { const a = n(3 * P + 65, 50, 'A'), b = n(3 * P + 35, 120, 'B'), c = n(3 * P + 95, 120, 'C'); ar(a, b); ar(a, c) }
+    T(4, '5. Hybrid'); { const a = n(4 * P + 35, 44, 'A'), b = n(4 * P + 35, 100, 'B'), c = n(4 * P + 95, 100, 'C'), d = n(4 * P + 65, 156, 'D'); ar(a, b); ar(b, d); ar(c, d) }
+    S.text(5 * P / 2, 192, 'arrow points from base class to derived class', { cls: 'gl', a: 'middle' })
+    return S.svg(5 * P, 200, 'The five kinds of inheritance')
+  },
+  'oop-diamond': () => blocks(360, 230, {
+    a: { x: 130, y: 10, w: 100, h: 36, t: 'A', cls: 'on' }, b: { x: 30, y: 96, w: 100, h: 36, t: 'B' }, c: { x: 230, y: 96, w: 100, h: 36, t: 'C' }, d: { x: 130, y: 182, w: 100, h: 36, t: 'D' },
+  }, [{ from: 'a:b.3', to: 'b:t', label: 'virtual', lp: [44, 76] }, { from: 'a:b.7', to: 'c:t', label: 'virtual', lp: [316, 76] }, { from: 'b:b', to: 'd:l', via: [[80, 200]] }, { from: 'c:b', to: 'd:r', via: [[280, 200]] }], { label: 'Diamond problem solved with a virtual base: D holds one copy of A' }),
+  'oop-catch': () => {
+    const nodes = { t: { x: 10, y: 6, w: 170, h: 34, t: 'try { throw val; }', cls: 'now' } }, edges = []
+    const L = ['catch(int) ?', 'catch(char*) ?', 'catch(...)']
+    L.forEach((s, i) => {
+      nodes['c' + i] = { x: 10, y: 66 + i * 64, w: 170, h: 34, t: s }
+      nodes['h' + i] = { x: 250, y: 66 + i * 64, w: 150, h: 34, t: i === 2 ? 'catches anything' : 'run that handler', cls: 'on' }
+      edges.push({ from: (i ? 'c' + (i - 1) : 't') + ':b', to: 'c' + i + ':t', label: i ? 'no match' : '', lp: [130, 60 + i * 64] }, { from: 'c' + i + ':r', to: 'h' + i + ':l', label: 'match' })
+    })
+    nodes.x = { x: 10, y: 258, w: 170, h: 34, t: 'std::terminate()', cls: 'bad' }
+    edges.push({ from: 'c2:b', to: 'x:t', label: 'no catch(...) at all', lp: [196, 244], dash: true })
+    return blocks(410, 300, nodes, edges, { label: 'How a thrown value finds its catch block' })
+  },
+}

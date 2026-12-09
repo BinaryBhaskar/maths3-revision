@@ -4,7 +4,7 @@ import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 const site = new URL('..', import.meta.url).pathname, out = join(site, '..', 'hosted', 'dist')
 rmSync(out, { recursive: true, force: true }); mkdirSync(out, { recursive: true })
-for (const f of ['app.js', 'app.css', 'notes.json', 'hub.js', 'hub.css', 'md.js', 'sims.js', 'sims2.js']) cpSync(join(site, 'public', f), join(out, f))
+for (const f of ['app.js', 'app.css', 'notes.json', 'hub.js', 'hub.css', 'md.js', 'sims.js', 'sims2.js', 'circ.js', 'figs.js']) cpSync(join(site, 'public', f), join(out, f))
 writeFileSync(join(out, 'data.js'), readFileSync(join(site, 'public', 'data.js'), 'utf8').replace("'Review the mock with agy'", "'Review the mock'"))
 cpSync(join(site, 'public', 'content'), join(out, 'content'), { recursive: true })
 mkdirSync(join(out, 'vendor'), { recursive: true })
