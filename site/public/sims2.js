@@ -203,6 +203,8 @@ function counter(p) {
 // ───────── ADC / DAC ─────────
 function adc(p) {
   const n = int(p.bits, 4, 2, 10), vref = parseFloat(p.vref) || 10, vin = parseFloat(p.vin) || 0, step = vref / 2 ** n
+  if (p.kind === 'single' || p.kind === 'dual') return adcInt(p.kind, n, vref, vin)
+  if (p.kind === 'sigma') return adcSigma(n, vref, vin)
   const F = [], kind = p.kind === 'counter' ? 'counter' : 'sar'
   F.push({ v: formula([`Resolution (step) = V<sub>ref</sub> / 2<sup>n</sup> = ${vref} / ${2 ** n} = <b>${fmt(step)} V</b>`, `V<sub>in</sub> = ${vin} V`]), say: `${n}-bit ${kind === 'sar' ? 'successive-approximation' : 'counter (ramp)'} ADC with Vref = ${vref} V. Each code step is ${fmt(step)} V.` })
   let code = 0
@@ -397,7 +399,231 @@ function capacity(p) {
   return { head: ['Formula', 'Work', 'Result'], frames: F }
 }
 
+// ───────── DE: Boolean expressions ─────────
+function parseBool(src) {
+  const s = String(src || '').replace(/\s+/g, '').replace(/[’`′]/g, "'").replace(/[·*.&∧]/g, '').replace(/⊕/g, '^').replace(/[|∨]/g, '+')
+  if (!s) throw new Error('Enter an expression, e.g. xy + x\'z')
+  let i = 0; const vars = new Set()
+  const or = () => { let a = xor(); while (s[i] === '+') { i++; const b = xor(), x = a; a = (e) => x(e) | b(e) } return a }
+  const xor = () => { let a = and(); while (s[i] === '^') { i++; const b = and(), x = a; a = (e) => x(e) ^ b(e) } return a }
+  const and = () => { let a = un(); while (i < s.length && /[A-Za-z01(]/.test(s[i])) { const b = un(), x = a; a = (e) => x(e) & b(e) } return a }
+  const un = () => {
+    let a; const c = s[i]
+    if (c === '(') { i++; a = or(); if (s[i] !== ')') throw new Error('Missing )'); i++ }
+    else if (/[A-Za-z]/.test(c || '')) { i++; vars.add(c); a = (e) => e[c] }
+    else if (c === '0' || c === '1') { i++; const v = +c; a = () => v }
+    else throw new Error(`Unexpected "${c ?? 'end'}" in ${s}`)
+    while (s[i] === "'") { i++; const x = a; a = (e) => 1 - x(e) }
+    return a
+  }
+  const f = or(); if (i < s.length) throw new Error(`Unexpected "${s[i]}" in ${s}`)
+  return { f, vars, s }
+}
+const pretty = (s) => esc(s).replace(/\^/g, '⊕')
+function logic(p) {
+  const A = parseBool(p.e), B = String(p.e2 || '').trim() ? parseBool(p.e2) : null
+  const vars = [...new Set([...A.vars, ...(B ? B.vars : [])])].sort()
+  if (vars.length > 5) throw new Error('Use at most 5 variables')
+  const n = vars.length, F = [], mins = [], diff = [], rows = []
+  F.push({ v: formula([`F = ${pretty(A.s)}`, ...(B ? [`G = ${pretty(B.s)} (simplified answer to check)`] : []), `Variables: ${vars.join(', ') || 'none'} → ${2 ** n} rows`]), say: `Build the truth table: try every combination of ${vars.join(', ')} in binary order.${B ? ' If F and G agree on every row, the simplification is correct.' : ''}` })
+  for (let m = 0; m < 2 ** n; m++) {
+    const e = Object.fromEntries(vars.map((v, k) => [v, (m >> (n - 1 - k)) & 1])), fa = A.f(e), fb = B ? B.f(e) : null
+    if (fa) mins.push(m); if (B && fa !== fb) diff.push(m)
+    rows.push([m, ...vars.map((v) => e[v]), fa, ...(B ? [fb] : [])])
+    const cls = {}; rows.forEach((r, k) => { if (k === m) cls[k] = 'c-key'; else if (B && r.at(-1) !== r.at(-2)) cls[k] = 'c-swap' })
+    F.push({ v: table(['m', ...vars, 'F', ...(B ? ['G'] : [])], rows, cls), say: `Row m${m}: ${vars.map((v) => `${v}=${e[v]}`).join(', ')} → F = ${fa}${B ? `, G = ${fb}${fa === fb ? ' (same)' : ' (different!)'}` : ''}.`, row: [`m${m}`, vars.map((v) => e[v]).join(''), fa, ...(B ? [fb] : [])] })
+  }
+  const maxs = [...Array(2 ** n).keys()].filter((m) => !mins.includes(m))
+  const term = (m) => vars.map((v, k) => ((m >> (n - 1 - k)) & 1 ? v : v + "'")).join('')
+  F.push({ v: formula([`F = Σm(${mins.join(', ') || '—'})`, `F = ΠM(${maxs.join(', ') || '—'})`, mins.length && mins.length <= 8 ? `Canonical SOP: ${mins.map(term).join(' + ')}` : '', B ? (diff.length ? `<b>F ≠ G</b>: they differ on m${diff.join(', m')}` : '<b>F = G on every row: the simplification is correct</b>') : ''].filter(Boolean)), say: `Minterms are the rows where F = 1; maxterms are the rows where F = 0.${B ? (diff.length ? ' The two expressions are not equal; recheck the step that changed those rows.' : ' Both columns match, so the two expressions are equal.') : ''}` })
+  return { head: ['Row', vars.join('') || '—', 'F', ...(B ? ['G'] : [])], frames: F }
+}
+
+// ───────── DE: adders ─────────
+function adder(p) {
+  const kind = ['half', 'full', 'fullsub', 'ripple', 'cla', 'bcd', 'sub'].includes(p.kind) ? p.kind : 'full'
+  const F = [], b1 = (x) => +(bitsOf(x).slice(-1) || 0)
+  if (kind === 'half' || kind === 'full' || kind === 'fullsub') {
+    const a = b1(p.a), b = b1(p.b), c = kind === 'half' ? 0 : b1(p.cin)
+    const rows = []; for (let m = 0; m < (kind === 'half' ? 4 : 8); m++) { const [x, y, z] = kind === 'half' ? [m >> 1, m & 1, 0] : [m >> 2, (m >> 1) & 1, m & 1]; rows.push(kind === 'half' ? [x, y, x ^ y, x & y] : kind === 'full' ? [x, y, z, x ^ y ^ z, (x & y) | ((x ^ y) & z)] : [x, y, z, x ^ y ^ z, ((1 - x) & y) | ((1 - x) & z) | (y & z)]) }
+    const sel = kind === 'half' ? a * 2 + b : a * 4 + b * 2 + c
+    const head = kind === 'half' ? ['A', 'B', 'S', 'C'] : kind === 'full' ? ['A', 'B', 'Cin', 'S', 'Cout'] : ['A', 'B', 'Bin', 'D', 'Bout']
+    F.push({ v: table(head, rows), say: kind === 'half' ? 'Half adder adds two bits: S = A⊕B, C = AB.' : kind === 'full' ? 'Full adder adds three bits (A, B and the carry in). It is two half adders and an OR gate.' : 'Full subtractor computes A − B − Bin: D = A⊕B⊕Bin, Bout = A\'B + A\'Bin + B·Bin.' })
+    if (kind === 'half') F.push({ v: formula([`S = A⊕B = ${a}⊕${b} = <b>${a ^ b}</b>`, `C = A·B = ${a}·${b} = <b>${a & b}</b>`]), say: `A=${a}, B=${b}: sum ${a ^ b}, carry ${a & b}.`, row: ['HA', `${a}${b}`, a ^ b, a & b] })
+    else if (kind === 'full') {
+      const P = a ^ b
+      F.push({ v: formula([`First half adder: A⊕B = ${a}⊕${b} = <b>${P}</b>, carry AB = ${a & b}`]), say: 'First half adder adds A and B.', row: ['HA 1', `${a}${b}`, P, a & b] })
+      F.push({ v: formula([`Second half adder: S = (A⊕B)⊕Cin = ${P}⊕${c} = <b>${P ^ c}</b>, carry (A⊕B)·Cin = ${P & c}`]), say: 'Second half adder adds the carry in.', row: ['HA 2', `${P}${c}`, P ^ c, P & c] })
+      F.push({ v: table(head, rows, { [sel]: 'c-key' }) + formula([`Cout = (A⊕B)Cin + AB = ${P & c} + ${a & b} = <b>${(P & c) | (a & b)}</b>`]), say: `The OR gate combines the two carries. Result: S = ${P ^ c}, Cout = ${(P & c) | (a & b)}.`, row: ['OR', '', P ^ c, (P & c) | (a & b)] })
+    } else {
+      const d = a ^ b ^ c, bo = ((1 - a) & b) | ((1 - a) & c) | (b & c)
+      F.push({ v: table(head, rows, { [sel]: 'c-key' }) + formula([`D = A⊕B⊕Bin = ${a}⊕${b}⊕${c} = <b>${d}</b>`, `Bout = A'B + A'Bin + B·Bin = <b>${bo}</b>`]), say: `${a} − ${b} − ${c}: difference ${d}, borrow ${bo}.`, row: ['FS', `${a}${b}${c}`, d, bo] })
+    }
+    return { head: ['Stage', 'Inputs', kind === 'fullsub' ? 'D' : 'S', kind === 'fullsub' ? 'Bout' : 'C'], frames: F }
+  }
+  if (kind === 'bcd') {
+    const a = int(p.a, 7, 0, 9), b = int(p.b, 8, 0, 9), c = b1(p.cin), s = a + b + c
+    const Z = s & 15, K = s >> 4, z = (k) => (Z >> k) & 1
+    F.push({ v: formula([`${a} + ${b}${c ? ' + 1' : ''}: BCD ${bin(a, 4)} + ${bin(b, 4)}${c ? ' + 1' : ''}`, `Binary sum K Z8 Z4 Z2 Z1 = <b>${K} ${bin(Z, 4)}</b> (= ${s})`]), say: 'Step 1: add the two BCD digits with an ordinary 4-bit binary adder.', row: ['binary add', `${bin(a, 4)} + ${bin(b, 4)}`, `${K} ${bin(Z, 4)}`] })
+    const C = K | (z(3) & z(2)) | (z(3) & z(1))
+    F.push({ v: formula([`C = K + Z8·Z4 + Z8·Z2 = ${K} + ${z(3)}·${z(2)} + ${z(3)}·${z(1)} = <b>${C}</b>`]), say: C ? 'C = 1: the sum is more than 9, so it is not a valid BCD digit. Add 0110 (6) to correct it.' : 'C = 0: the sum is 9 or less, so it is already a valid BCD digit.', row: ['check', 'K + Z8Z4 + Z8Z2', C] })
+    const out = C ? (Z + 6) & 15 : Z
+    F.push({ v: boxes(`${C}${bin(out, 4)}`, { 0: 'c-key' }, ['carry', '8', '4', '2', '1']) + formula([C ? `${bin(Z, 4)} + 0110 = ${bin(Z + 6, 5)} → keep the low 4 bits` : 'No correction needed', `Result: carry ${C}, digit ${bin(out, 4)} = <b>${C ? 1 : ''}${out}</b> (decimal ${s})`]), say: `Answer ${s} in BCD: ${C ? '0001 ' : ''}${bin(out, 4)}.`, row: ['correct', C ? '+0110' : 'none', `${C} ${bin(out, 4)}`] })
+    return { head: ['Step', 'Work', 'Result'], frames: F }
+  }
+  // multi-bit: ripple, cla, sub
+  let A = bitsOf(p.a) || '1011', B = bitsOf(p.b) || '0110'; const n = Math.min(8, Math.max(A.length, B.length)); A = A.padStart(n, '0').slice(-n); B = B.padStart(n, '0').slice(-n)
+  const sub = kind === 'sub', Bx = sub ? [...B].map((x) => (x === '1' ? '0' : '1')).join('') : B
+  let c = sub ? 1 : b1(p.cin); const S = Array(n).fill('·'), Cs = [c]
+  if (sub) F.push({ v: formula([`A − B = A + B' + 1 (2's complement)`, `B = ${B} → B' = ${Bx} (XOR gates with M = 1), C0 = 1`]), say: 'For subtraction, M = 1 complements B through the XOR gates and sets the first carry to 1.' })
+  if (kind === 'cla') {
+    const a = (i) => +A[n - 1 - i], b = (i) => +Bx[n - 1 - i]
+    const P = [...Array(n).keys()].map((i) => a(i) ^ b(i)), G = [...Array(n).keys()].map((i) => a(i) & b(i))
+    F.push({ v: table(['i', ...[...Array(n).keys()].reverse()], [['A', ...[...A]], ['B', ...[...Bx]], ['P = A⊕B', ...P.slice().reverse()], ['G = AB', ...G.slice().reverse()]]), say: 'Carry look-ahead: work out every Propagate and Generate bit at once.' })
+    for (let i = 0; i < n; i++) {
+      const nx = G[i] | (P[i] & Cs[i]); Cs.push(nx)
+      F.push({ v: formula([`C${i + 1} = G${i} + P${i}·C${i} = ${G[i]} + ${P[i]}·${Cs[i]} = <b>${nx}</b>`, i < 3 ? ['', 'expanded: G1 + P1G0 + P1P0C0', 'expanded: G2 + P2G1 + P2P1G0 + P2P1P0C0'][i] || '' : '']), say: `C${i + 1} depends only on P, G and C0 (after expanding), so all carries come out together, not one after another.`, row: [`C${i + 1}`, `G${i}=${G[i]}, P${i}=${P[i]}`, nx] })
+    }
+    for (let i = 0; i < n; i++) S[n - 1 - i] = String(P[i] ^ Cs[i])
+    F.push({ v: boxes(Cs[n] + S.join(''), { 0: 'c-key' }, ['Cout', ...[...Array(n).keys()].reverse().map((i) => 'S' + i)]) + formula([`S<sub>i</sub> = P<sub>i</sub> ⊕ C<sub>i</sub> → <b>${Cs[n]} ${S.join('')}</b> = ${parseInt(Cs[n] + S.join(''), 2)}`]), say: `Sum ${A} + ${Bx}${sub ? ' + 1' : ''} = ${Cs[n]}${S.join('')}.`, row: ['S', 'P⊕C', `${Cs[n]} ${S.join('')}`] })
+    return { head: ['Carry', 'Uses', 'Value'], frames: F }
+  }
+  for (let i = 0; i < n; i++) {
+    const a = +A[n - 1 - i], b = +Bx[n - 1 - i], s = a ^ b ^ c, co = (a & b) | ((a ^ b) & c)
+    S[n - 1 - i] = String(s)
+    F.push({ v: boxes(S.join(''), { [n - 1 - i]: 'c-key' }, [...Array(n).keys()].reverse().map((k) => 'S' + k)) + formula([`FA${i}: ${a} + ${b} + C${i}=${c} → S${i} = <b>${s}</b>, C${i + 1} = <b>${co}</b>`]), say: `Full adder ${i} waits for carry C${i} from the stage before it${i ? '' : ' (C0 is the carry in)'}. This waiting is why the ripple adder is slow.`, row: [`FA${i}`, `${a} ${b} ${c}`, s, co] })
+    c = co
+  }
+  const res = S.join('')
+  F.push({ v: boxes(c + res, { 0: 'c-key' }, ['Cout', ...[...Array(n).keys()].reverse().map((k) => 'S' + k)]) + formula(sub ? [`A − B = <b>${res}</b>${c ? ' (end carry 1 is dropped: result is positive)' : ' (no end carry: result is negative, in 2\'s complement)'}`, `${parseInt(A, 2)} − ${parseInt(B, 2)} = ${parseInt(A, 2) - parseInt(B, 2)}`] : [`${A} + ${B} = <b>${c}${res}</b>`, `${parseInt(A, 2)} + ${parseInt(B, 2)} = ${parseInt(c + res, 2)}`]), say: `Done after ${n} full-adder delays.` })
+  return { head: ['Stage', 'A B Cin', 'S', 'Cout'], frames: F }
+}
+
+// ───────── DE: MUX, DEMUX, decoder, encoder, comparator, code converter ─────────
+function comb(p) {
+  const kind = ['mux', 'demux', 'decoder', 'encoder', 'comparator', 'xs3'].includes(p.kind) ? p.kind : 'mux', F = []
+  if (kind === 'mux') {
+    const I = (bitsOf(p.x) || '0110').padEnd(4, '0').slice(0, 4), s = (bitsOf(p.s) || '10').padStart(2, '0').slice(-2), k = parseInt(s, 2)
+    const terms = ["S1'S0'I0", "S1'S0·I1", "S1·S0'I2", 'S1·S0·I3']
+    F.push({ v: boxes(I, {}, ['I0', 'I1', 'I2', 'I3']) + formula(['Y = ' + terms.join(' + ')]), say: '4×1 MUX: four data inputs, two select lines, one output. Like picking a TV channel: the select lines choose which input reaches the output.' })
+    for (let j = 0; j < 4; j++) { const on = j === k; F.push({ v: boxes(I, { [j]: on ? 'c-key' : 'c-dim' }, ['I0', 'I1', 'I2', 'I3']) + formula([`AND gate ${j}: ${terms[j]} = ${on ? `1·I${j} = <b>${I[j]}</b>` : '0 (select lines do not match)'}`]), say: `S1S0 = ${s}: gate ${j} is ${on ? 'enabled and passes I' + j : 'disabled'}.`, row: [`gate ${j}`, bin(j, 2), on ? I[j] : 0] }) }
+    F.push({ v: formula([`S1S0 = ${s} = ${k} → <b>Y = I${k} = ${I[k]}</b>`]), say: `Output Y = I${k} = ${I[k]}.` })
+    return { head: ['AND gate', 'Selects', 'Output'], frames: F }
+  }
+  if (kind === 'demux' || kind === 'decoder') {
+    const sel = (bitsOf(kind === 'demux' ? p.s : p.x) || '101').padStart(3, '0').slice(-3), k = parseInt(sel, 2)
+    const d = /1/.test(bitsOf(kind === 'demux' ? p.x : p.s) || '1') ? 1 : 0
+    const lab = [...Array(8).keys()].map((i) => (kind === 'demux' ? 'Y' : 'D') + i)
+    F.push({ v: formula(kind === 'demux' ? [`1×8 DEMUX: data D = ${d}, select S2S1S0 = ${sel}`, 'Yi = D · (minterm i of S2S1S0)'] : [`3×8 decoder: input ABC = ${sel}, enable E = ${d}`, "Di = E · mᵢ, e.g. D0 = E·A'B'C', D5 = E·AB'C"]), say: kind === 'demux' ? 'DEMUX: one input sent to one of 8 outputs. It is a decoder whose enable carries the data.' : 'Decoder: small information to big information. n inputs make exactly one of 2ⁿ outputs 1.' })
+    const out = [...Array(8).keys()].map((i) => (i === k ? d : 0)).join('')
+    for (let i = 0; i < 8; i++) F.push({ v: boxes(out.slice(0, i + 1).padEnd(8, '·'), { [i]: i === k ? 'c-key' : 'c-dim' }, lab), say: `${lab[i]} = ${kind === 'demux' ? 'D' : 'E'} · m${i} (${bin(i, 3)}): ${i === k ? `matches ${sel}, so ${lab[i]} = ${d}` : 'no match, 0'}.`, row: [lab[i], bin(i, 3), out[i]] })
+    F.push({ v: boxes(out, { [k]: 'c-key' }, lab), say: d ? `Only ${lab[k]} is 1.` : kind === 'decoder' ? 'Enable is 0, so every output is 0.' : 'Data is 0, so every output is 0.' })
+    return { head: ['Output', 'Minterm', 'Value'], frames: F }
+  }
+  if (kind === 'encoder') {
+    const k = int(p.x, 5, 0, 7), D = [...Array(8).keys()].map((i) => (i === k ? '1' : '0')).join('')
+    F.push({ v: boxes(D, { [k]: 'c-key' }, [...Array(8).keys()].map((i) => 'D' + i)), say: `8×3 encoder (the reverse of a decoder): only D${k} is 1. Output is its number in binary.` })
+    const eq = [['Y2', [4, 5, 6, 7]], ['Y1', [2, 3, 6, 7]], ['Y0', [1, 3, 5, 7]]]
+    for (const [y, L] of eq) { const v = +L.includes(k); F.push({ v: formula([`${y} = ${L.map((i) => 'D' + i).join(' + ')} = <b>${v}</b>`]), say: `${y} is 1 when the active input's number has that bit set.`, row: [y, L.map((i) => 'D' + i).join('+'), v] }) }
+    F.push({ v: boxes(bin(k, 3), {}, ['Y2', 'Y1', 'Y0']), say: `Output ${bin(k, 3)} = ${k}.` })
+    return { head: ['Output', 'OR of', 'Value'], frames: F }
+  }
+  if (kind === 'comparator') {
+    const A = (bitsOf(p.x) || '1011').padStart(4, '0').slice(-4), B = (bitsOf(p.s) || '1001').padStart(4, '0').slice(-4)
+    const x = [...A].map((a, i) => +(a === B[i]))
+    F.push({ v: table(['', 'bit 3', 'bit 2', 'bit 1', 'bit 0'], [['A', ...A], ['B', ...B]]), say: '4-bit magnitude comparator: compare from the MSB down. The first bit that differs decides.' })
+    x.forEach((v, i) => F.push({ v: table(['', 'bit 3', 'bit 2', 'bit 1', 'bit 0'], [['A', ...A], ['B', ...B], ['x', ...x.slice(0, i + 1), ...Array(3 - i).fill('')]], { [`2,${i + 1}`]: v ? 'c-done' : 'c-swap' }), say: `x${3 - i} = A${3 - i}B${3 - i} + A${3 - i}'B${3 - i}' = ${v} (${v ? 'equal bits' : 'bits differ'}).`, row: [`x${3 - i}`, `${A[i]} vs ${B[i]}`, v] }))
+    const eq = x.every(Boolean), gt = parseInt(A, 2) > parseInt(B, 2)
+    F.push({ v: formula([`(A=B) = x3x2x1x0 = <b>${+eq}</b>`, `(A>B) = A3B3' + x3A2B2' + x3x2A1B1' + x3x2x1A0B0' = <b>${+(!eq && gt)}</b>`, `(A<B) = A3'B3 + x3A2'B2 + x3x2A1'B1 + x3x2x1A0'B0 = <b>${+(!eq && !gt)}</b>`]), say: `${parseInt(A, 2)} ${eq ? '=' : gt ? '>' : '<'} ${parseInt(B, 2)}.` })
+    return { head: ['xᵢ', 'Bits', 'Equal?'], frames: F }
+  }
+  const D = int(parseInt(bitsOf(p.x) || '0101', 2), 5, 0, 15), [a, b, c, d] = [...bin(D, 4)].map(Number)
+  F.push({ v: boxes(bin(D, 4), {}, ['A', 'B', 'C', 'D']), say: D > 9 ? `${bin(D, 4)} is not a BCD digit (10–15 are don't-cares in this converter).` : `BCD → Excess-3 adds 3: ${D} + 3 = ${D + 3}. The K-map equations do this with gates.` })
+  const eqs = [['w', 'A + BC + BD', a | (b & c) | (b & d)], ['x', "B'C + B'D + BC'D'", ((1 - b) & c) | ((1 - b) & d) | (b & (1 - c) & (1 - d))], ['y', "CD + C'D'", (c & d) | ((1 - c) & (1 - d))], ['z', "D'", 1 - d]]
+  for (const [o, e, v] of eqs) F.push({ v: formula([`${o} = ${e} = <b>${v}</b>`]), say: `Output ${o} from its K-map.`, row: [o, e, v] })
+  const out = eqs.map((e) => e[2]).join('')
+  F.push({ v: boxes(out, {}, ['w', 'x', 'y', 'z']), say: `Excess-3 code ${out}${D <= 9 ? ` = ${D} + 3 = ${D + 3}` : ''}.` })
+  return { head: ['Output', 'Equation', 'Value'], frames: F }
+}
+
+// ───────── DE: shift registers ─────────
+function shiftreg(p) {
+  const kind = ['siso', 'sipo', 'piso', 'pipo', 'transfer'].includes(p.kind) ? p.kind : 'siso'
+  const data = (bitsOf(p.data) || '1011').slice(0, 8), n = data.length, F = [], lab = [...Array(n).keys()].map((i) => 'Q' + (n - 1 - i))
+  let R = '0'.repeat(n)
+  const names = { siso: 'Serial in, serial out', sipo: 'Serial in, parallel out', piso: 'Parallel in, serial out', pipo: 'Parallel in, parallel out', transfer: 'Serial transfer A → B' }
+  if (kind === 'transfer') {
+    let A = data, B = '0'.repeat(n)
+    F.push({ v: formula(['Register A'] ) + boxes(A, {}, lab) + formula(['Register B']) + boxes(B, {}, lab), say: `Shift control = 1 for ${n} clock pulses (clock AND shift). A's serial output goes into B and back into A, so A keeps its data.` })
+    for (let k = 1; k <= n; k++) {
+      const out = A[n - 1]; A = out + A.slice(0, -1); B = out + B.slice(0, -1)
+      F.push({ v: formula(['Register A']) + boxes(A, { 0: 'c-key' }, lab) + formula(['Register B']) + boxes(B, { 0: 'c-key' }, lab), say: `Clock ${k}: bit ${out} leaves A, enters B and re-enters A.`, row: [k, out, A, B] })
+    }
+    F.push({ v: formula([`After ${n} clocks: A = ${A}, B = <b>${B}</b>`]), say: 'Shift goes back to 0: the clock no longer reaches the registers, and B holds a copy of A.' })
+    return { head: ['Clock', 'Bit moved', 'A', 'B'], frames: F }
+  }
+  F.push({ v: boxes(R, {}, lab), say: `${names[kind]} register, ${n} D flip-flops, input ${data}.` })
+  if (kind === 'pipo') { F.push({ v: boxes(data, Object.fromEntries([...data].map((_, i) => [i, 'c-key'])), lab), say: 'One clock: every bit loads at once and is read at once. The fastest register: one cycle.', row: [1, data, data, data] }); return { head: ['Clock', 'In', 'Register', 'Out'], frames: F } }
+  let out = ''
+  if (kind === 'piso') { R = data; F.push({ v: boxes(R, Object.fromEntries([...R].map((_, i) => [i, 'c-key'])), lab), say: 'Load: all bits enter in parallel on one clock.', row: ['load', data, R, '—'] }) }
+  const clocks = kind === 'sipo' ? n : kind === 'piso' ? n : 2 * n - 1
+  for (let k = 1; k <= clocks; k++) {
+    const inBit = kind === 'piso' ? '0' : data[n - k] ?? '0', o = R[n - 1]
+    R = inBit + R.slice(0, -1); if (kind !== 'sipo') out = o + out
+    F.push({ v: boxes(R, { 0: 'c-key' }, lab) + (kind !== 'sipo' ? formula([`Serial out so far: <b>${out}</b>`]) : ''), say: `Clock ${k}: ${kind === 'piso' ? '' : `bit ${inBit} enters Q${n - 1}; `}everything shifts one place right${kind !== 'sipo' ? `, ${o} comes out` : ''}.`, row: [k, kind === 'piso' ? '—' : inBit, R, kind === 'sipo' ? '—' : o] })
+  }
+  F.push({ v: boxes(kind === 'sipo' ? R : out.padStart(n, '·').slice(-n), {}, lab), say: kind === 'sipo' ? `After ${n} clocks all ${n} bits are read together from Q outputs: ${R}.` : kind === 'piso' ? `All bits out serially after ${n} clocks.` : `SISO needs ${n} clocks to load and ${n - 1} more to read out: ${2 * n - 1} in total. The slowest type.` })
+  return { head: ['Clock', 'In', 'Register', 'Out'], frames: F }
+}
+
+// ───────── DE: integrating and sigma-delta ADCs ─────────
+function adcPlot(pts, opts = {}) {
+  const W = 400, H = 160, xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1])
+  const xm = opts.xmax || Math.max(1, ...xs), ym = opts.ymax || Math.max(1e-9, ...ys)
+  const X = (x) => 34 + (x / xm) * (W - 46), Y = (y) => H - 22 - (y / ym) * (H - 40)
+  const path = pts.map((p, i) => `${i ? 'L' : 'M'}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join('')
+  return `<svg class="sv-graph" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.label || 'Integrator output')}">
+    <line class="eg" x1="34" y1="${H - 22}" x2="${W - 8}" y2="${H - 22}"/><line class="eg" x1="34" y1="10" x2="34" y2="${H - 22}"/>
+    ${(opts.hlines || []).map(([y, t]) => `<line class="eg" x1="34" y1="${Y(y)}" x2="${W - 8}" y2="${Y(y)}" stroke-dasharray="4 4"/><text class="ew" x="${W - 8 - t.length * 7}" y="${Y(y) - 4}">${esc(t)}</text>`).join('')}
+    ${(opts.vlines || []).map(([x, t]) => `<line class="eg" x1="${X(x)}" y1="10" x2="${X(x)}" y2="${H - 22}" stroke-dasharray="3 4"/><text class="ew" x="${X(x) + 3}" y="${H - 8}">${esc(t)}</text>`).join('')}
+    <text class="ew" x="2" y="16">${esc(opts.yl || 'V')}</text><text class="ew" x="${W - 40}" y="${H - 6}">${esc(opts.xl || 't')}</text>
+    ${pts.length > 1 ? `<path d="${path}" fill="none" stroke="var(--accent)" stroke-width="3"/>` : ''}</svg>`
+}
+function adcInt(kind, n, vref, vin) {
+  const F = [], N = 2 ** n, step = vref / N
+  if (kind === 'single') {
+    const code = Math.min(N - 1, Math.floor(vin / step + 1e-9)), every = Math.max(1, Math.ceil(code / 10))
+    F.push({ v: adcPlot([[0, 0]], { xmax: N, ymax: vref, hlines: [[vin, `Vin ${vin} V`]], yl: 'ramp' }), say: `Single-slope ADC: an integrator makes a ramp that rises ${fmt(step)} V per clock; a comparator stops the counter when the ramp reaches Vin.` })
+    for (let k = every; k <= code; k += every) F.push({ v: adcPlot([[0, 0], [k, k * step]], { xmax: N, ymax: vref, hlines: [[vin, `Vin ${vin} V`]], yl: 'ramp' }), say: `Count ${k}: ramp = ${fmt(k * step)} V, still below Vin.`, row: [k, bin(k, n), fmt(k * step), 'count'] })
+    F.push({ v: adcPlot([[0, 0], [code + 1, (code + 1) * step]], { xmax: N, ymax: vref, hlines: [[vin, `Vin ${vin} V`]], vlines: [[code + 1, 'stop']], yl: 'ramp' }) + formula([`Output = <b>${bin(code, n)}</b> = ${code}`, 'Count ∝ time T ∝ Vin, but the ramp slope is 1/RC: if R or C drifts, the answer drifts (the main drawback).']), say: `Ramp crosses Vin: comparator flips and the counter stops at ${code}.`, row: ['stop', bin(code, n), fmt((code + 1) * step), 'ramp > Vin'] })
+    return { head: ['Count', 'Code', 'Ramp V', 'Decision'], frames: F }
+  }
+  const T1 = N, T2 = Math.min(N, vin / vref * T1), pk = vin * T1 / N, code = Math.min(N - 1, Math.round(T2))
+  const pts1 = [[0, 0], [T1, pk]]
+  F.push({ v: adcPlot([[0, 0]], { xmax: T1 + N, ymax: vref, yl: '|Vo|' }), say: `Dual-slope ADC. Phase 1: integrate Vin for a fixed ${T1} clocks (the counter runs from 0 to its full count).` })
+  F.push({ v: adcPlot(pts1, { xmax: T1 + N, ymax: vref, vlines: [[T1, 'T1']], yl: '|Vo|' }) + formula([`Peak = Vin·T1/RC ∝ ${vin} × ${T1}`]), say: 'At the end of T1 the integrator output is proportional to Vin. The counter resets to 0.', row: ['phase 1', `${T1} clocks`, `∝ ${vin}·T1`] })
+  F.push({ v: adcPlot([...pts1, [T1 + T2, 0]], { xmax: T1 + N, ymax: vref, vlines: [[T1, 'T1'], [T1 + T2, 'T2 end']], yl: '|Vo|' }) + formula([`Phase 2: integrate −Vref until the output is back to 0`, `T2 = T1 · Vin / Vref = ${T1} × ${vin} / ${vref} = <b>${fmt(T2, 2)} clocks</b>`]), say: 'Phase 2: switch to −Vref. The slope is fixed by Vref, so the time back to zero measures Vin.', row: ['phase 2', `${fmt(T2, 2)} clocks`, 'back to 0'] })
+  F.push({ v: formula([`Digital output = count in T2 = <b>${bin(code, n)}</b> = ${code}`, 'RC appears in both slopes and cancels: the most accurate type, but slow (two full integration periods). Used in digital multimeters.']), say: `Result ${code} (${bin(code, n)}).` })
+  return { head: ['Phase', 'Time', 'Integrator'], frames: F }
+}
+function adcSigma(n, vref, vin) {
+  const x1 = Math.max(-1, Math.min(1, 2 * vin / vref - 1)), N = Math.min(32, Math.max(8, 2 ** n)), F = []
+  let x3 = 0, x5 = 0, ones = 0, stream = ''
+  F.push({ v: formula([`Input scaled to −1…+1: X1 = 2·Vin/Vref − 1 = <b>${fmt(x1, 3)}</b>`, 'Loop: X2 = X1 − X5 → integrator X3 += X2 → comparator X4 = (X3 > 0) → 1-bit DAC X5 = ±1']), say: 'Sigma-delta ADC: a difference amplifier, an integrator, a 1-bit comparator and a 1-bit DAC in a loop, run very fast.' })
+  for (let k = 1; k <= N; k++) {
+    const x2 = x1 - x5; x3 += x2; const x4 = x3 > 0 ? 1 : 0; x5 = x4 ? 1 : -1; ones += x4; stream += x4
+    F.push({ v: boxes(stream.slice(-16).padStart(Math.min(16, N), '·'), { [Math.min(16, N) - 1]: 'c-key' }) + formula([`X2 = ${fmt(x1, 3)} − (${fmt(x1 - x2, 0)}) = ${fmt(x2, 3)}, X3 = ${fmt(x3, 3)} → X4 = <b>${x4}</b>, X5 = ${x5 > 0 ? '+1' : '−1'}`]), say: `Clock ${k}: integrator ${x3 > 0 ? 'above' : 'at or below'} 0, so the output bit is ${x4}. Ones so far: ${ones}/${k}.`, row: [k, fmt(x2, 3), fmt(x3, 3), x4, x5 > 0 ? '+1' : '−1'] })
+  }
+  const d = ones / N
+  F.push({ v: formula([`Bit stream: ${stream}`, `Density of 1s = ${ones}/${N} = ${fmt(d, 3)}`, `Vin ≈ density × Vref = <b>${fmt(d * vref, 3)} V</b> (actual ${vin} V)`, 'A digital filter (decimator) averages the stream into an N-bit word; longer streams give finer resolution.']), say: 'The fraction of 1s follows the input. Averaging it gives the digital value.' })
+  return { head: ['Clock', 'X2', 'X3', 'X4', 'X5'], frames: F }
+}
+
 registerSims({
+  logic: { title: 'Boolean expression & truth table', inputs: [{ k: 'e', label: 'Expression F', def: "xy + x'y + xyz + xy'z" }, { k: 'e2', label: 'Simplified G (optional)', def: 'y + xz' }], build: logic },
+  adder: { title: 'Adders & subtractors', inputs: [{ k: 'kind', label: 'Circuit', def: 'ripple', opts: ['half', 'full', 'fullsub', 'ripple', 'cla', 'bcd', 'sub'] }, { k: 'a', label: 'A', def: '1011' }, { k: 'b', label: 'B', def: '0110' }, { k: 'cin', label: 'Carry / borrow in', def: '0' }], build: adder },
+  comb: { title: 'MUX, decoder & comparator', inputs: [{ k: 'kind', label: 'Circuit', def: 'mux', opts: ['mux', 'demux', 'decoder', 'encoder', 'comparator', 'xs3'] }, { k: 'x', label: 'Input (data / A / BCD)', def: '0110' }, { k: 's', label: 'Select / enable / B', def: '10' }], build: comb },
+  shiftreg: { title: 'Shift register', inputs: [{ k: 'kind', label: 'Type', def: 'siso', opts: ['siso', 'sipo', 'piso', 'pipo', 'transfer'] }, { k: 'data', label: 'Data bits', def: '1011' }], build: shiftreg },
   numsys: { title: 'Number system conversion', inputs: [{ k: 'n', label: 'Number', def: '45.625' }, { k: 'from', label: 'From base', def: '10', opts: ['2', '8', '10', '16'] }], build: numsys },
   kmap: { title: 'K-map minimisation', inputs: [{ k: 'vars', label: 'Variables', def: '4', opts: ['2', '3', '4'] }, { k: 'm', label: 'Minterms Σm', def: '1,3,7,11,15' }, { k: 'd', label: "Don't cares Σd", def: '0,2,5' }], build: kmap },
   hamming: { title: 'Hamming code', inputs: [{ k: 'data', label: 'Data bits', def: '1011' }, { k: 'parity', label: 'Parity', def: 'even', opts: ['even', 'odd'] }, { k: 'flip', label: 'Flip bit (0 = no error)', def: '0' }],
@@ -409,7 +635,7 @@ registerSims({
     build: hamming },
   flipflop: { title: 'Flip-flop', inputs: [{ k: 'type', label: 'Type', def: 'JK', opts: ['SR', 'JK', 'D', 'T'] }, { k: 'seq', label: 'Inputs per clock', def: '10, 00, 01, 11, 11' }, { k: 'q0', label: 'Initial Q', def: '0', opts: ['0', '1'] }], build: flipflop },
   counter: { title: 'Counter', inputs: [{ k: 'kind', label: 'Type', def: 'ripple', opts: ['ripple', 'sync', 'down', 'ring', 'johnson'] }, { k: 'bits', label: 'Flip-flops', def: '3' }, { k: 'mod', label: 'MOD (0 = 2ⁿ)', def: '0' }], build: counter },
-  adc: { title: 'ADC', inputs: [{ k: 'kind', label: 'Type', def: 'sar', opts: ['sar', 'counter'] }, { k: 'vin', label: 'Vin (V)', def: '5.3' }, { k: 'vref', label: 'Vref (V)', def: '10' }, { k: 'bits', label: 'Bits', def: '4' }], build: adc },
+  adc: { title: 'ADC', inputs: [{ k: 'kind', label: 'Type', def: 'sar', opts: ['sar', 'counter', 'single', 'dual', 'sigma'] }, { k: 'vin', label: 'Vin (V)', def: '5.3' }, { k: 'vref', label: 'Vref (V)', def: '10' }, { k: 'bits', label: 'Bits', def: '4' }], build: adc },
   dac: { title: 'DAC', inputs: [{ k: 'kind', label: 'Type', def: 'weighted', opts: ['weighted', 'r2r'] }, { k: 'd', label: 'Digital input', def: '1011' }, { k: 'vref', label: 'Vref (V)', def: '5' }], build: dac },
   booth: { title: "Booth's multiplication", inputs: [{ k: 'm', label: 'Multiplicand M', def: '7' }, { k: 'q', label: 'Multiplier Q', def: '-3' }, { k: 'bits', label: 'Bits', def: '4' }], build: booth },
   divide: { title: 'Binary division', inputs: [{ k: 'kind', label: 'Method', def: 'restoring', opts: ['restoring', 'nonrestoring'] }, { k: 'q', label: 'Dividend', def: '11' }, { k: 'm', label: 'Divisor', def: '3' }, { k: 'bits', label: 'Bits', def: '4' }],

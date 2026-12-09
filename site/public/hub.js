@@ -16,7 +16,7 @@ const SUBJ = [
   { id: 'maths', name: 'Maths', full: 'Engineering Mathematics-III', date: '2026-12-03', href: '/maths.html' },
   { id: 'dsa', name: 'DSA', full: 'Data Structures & Algorithms', date: '2026-12-08', files: ['notes-u1-3.md', 'notes-u4-5.md'],
     sims: ['sort', 'search', 'address', 'expr', 'stack', 'queue', 'list', 'bst', 'traverse', 'avl', 'heap', 'graph'] },
-  { id: 'de', name: 'DE', full: 'Digital Electronics', date: '2026-12-11', sims: ['numsys', 'kmap', 'hamming', 'flipflop', 'counter', 'adc', 'dac'] },
+  { id: 'de', name: 'DE', full: 'Digital Electronics', date: '2026-12-11', sims: ['logic', 'kmap', 'adder', 'comb', 'flipflop', 'shiftreg', 'counter', 'adc', 'dac', 'numsys', 'hamming'] },
   { id: 'oop', name: 'OOP', full: 'Object-Oriented Programming with C++', date: '2026-12-16', sims: [] },
   { id: 'coa', name: 'COA', full: 'Computer Organization & Architecture', date: '2026-12-21', sims: ['booth', 'divide', 'ieee754', 'cache', 'pipeline'] },
   { id: 'dc', name: 'DC', full: 'Data Communication', date: '2026-12-24', sims: ['linecode', 'crc', 'hamming', 'capacity'] },
@@ -151,6 +151,8 @@ function parseNotes(txt) {
   }
   for (const x of topics) {
     x.code = x.code.map((c) => ({ title: c.title, ...splitCode(c.raw) })).filter((c) => c.src)
+    const pr = x.body.match(/^> \*\*Priority:\*\*(.*)$/m)?.[1] || ''
+    x.prio = pr ? { rank: /top priority/i.test(pr) ? 3 : /high priority/i.test(pr) ? 2 : /not taught/i.test(pr) ? -1 : /low priority/i.test(pr) ? 0 : 1, marks: +(pr.match(/(\d+) marks/)?.[1] || 0) } : null
     x.videos = x.videos.split('\n').map((l) => l.match(/^\s*-\s*([\w-]{11})\s*\|\s*([^|]+?)\s*(?:\|\s*(.+?))?\s*$/)).filter(Boolean).map((m) => ({ id: m[1], title: m[2], ch: m[3] || '' }))
   }
   return { intro: intro.replace(/^#[^\n]*\n/, '').trim(), units: units.filter((x) => x.topics.length), topics, byId: Object.fromEntries(topics.map((x) => [x.id, x])) }
@@ -560,7 +562,11 @@ const SIM_NAMES = {
   kmap: (p) => `K-map, ${p.vars} variables: Σm(${p.m})${p.d ? ` + d(${p.d})` : ''}`,
   flipflop: (p) => `${p.type} flip-flop`,
   counter: (p) => ({ ripple: 'Ripple (asynchronous) counter', sync: 'Synchronous counter', down: 'Down counter', ring: 'Ring counter', johnson: 'Johnson counter' }[p.kind] || 'Counter') + `, ${p.bits}-bit`,
-  adc: (p) => ({ sar: 'Successive-approximation ADC', counter: 'Counter-type ADC' }[p.kind] || 'ADC') + `: ${p.vin} V in, ${p.bits} bits`,
+  logic: (p) => `Truth table: F = ${p.e}${p.e2 ? `, check = ${p.e2}` : ''}`,
+  adder: (p) => ({ half: 'Half adder', full: 'Full adder', fullsub: 'Full subtractor', ripple: '4-bit ripple-carry adder', cla: 'Carry look-ahead adder', bcd: 'BCD adder', sub: "2's-complement adder-subtractor" }[p.kind] || 'Adder') + (p.kind === 'bcd' ? `: ${p.a} + ${p.b}` : ['ripple', 'cla', 'sub'].includes(p.kind) ? `: ${p.a} ${p.kind === 'sub' ? '−' : '+'} ${p.b}` : ''),
+  comb: (p) => ({ mux: `4×1 multiplexer: select ${p.s}`, demux: `1×8 demultiplexer: select ${p.s}`, decoder: `3×8 decoder: input ${p.x}`, encoder: `8×3 encoder: D${p.x} active`, comparator: `4-bit comparator: ${p.x} vs ${p.s}`, xs3: `BCD → Excess-3: ${p.x}` }[p.kind] || 'Combinational circuit'),
+  shiftreg: (p) => ({ siso: 'SISO', sipo: 'SIPO', piso: 'PISO', pipo: 'PIPO', transfer: 'Serial transfer' }[p.kind] || '') + ` shift register: ${p.data}`,
+  adc: (p) => ({ sar: 'Successive-approximation ADC', counter: 'Counter-type ADC', single: 'Single-slope ADC', dual: 'Dual-slope ADC', sigma: 'Sigma-delta ADC' }[p.kind] || 'ADC') + `: ${p.vin} V in, ${p.bits} bits`,
   dac: (p) => ({ weighted: 'Weighted-resistor DAC', r2r: 'R-2R ladder DAC' }[p.kind] || 'DAC') + `: input ${p.d}`,
   booth: (p) => `Booth's multiplication: ${p.m} × ${p.q}`,
   divide: (p) => `${p.kind === 'nonrestoring' ? 'Non-restoring' : 'Restoring'} division: ${p.q} ÷ ${p.m}`,
@@ -626,7 +632,7 @@ function paintSim(id) {
   $('[data-act=sim-seek]', el).value = P.i
   $('.sim-n', el).textContent = `${P.i + 1} / ${F.length}`
   $('.sim-play', el).textContent = P.timer ? '⏸ Pause' : P.i >= F.length - 1 ? '↺ Replay' : '▶ Play'
-  const tb = $('tbody', el)
+  const tb = $('.sim-tab tbody', el)
   if (tb) {
     const rows = F.slice(0, P.i + 1).filter((x) => x.row)
     tb.innerHTML = rows.map((x, k) => `<tr class="${k === rows.length - 1 && f.row ? 'now' : ''}">${x.row.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')
@@ -654,14 +660,17 @@ function vizHtml(s, C, r) {
   const free = s.sims.filter((x) => SIMS[x])
   const fromTopics = C.topics.flatMap((t) => t.sims.map((ref) => ({ t, ref })))
   if (!free.length && !fromTopics.length) return `<h1>Visualize</h1><p class="callout">No step-by-step visualisers for ${esc(s.name)} yet${s.id === 'oop' ? ' — OOP is about writing programs, so use the runnable programs in each topic instead' : ''}.</p>`
-  let cur = r.b && SIMS[r.b] ? { name: r.b, q: Object.fromEntries(new URLSearchParams(r.qs)) } : fromTopics[0]?.ref || { name: free[0], q: {} }
+  const first = C.topics.filter((t) => t.prio?.rank >= 2 && t.sims.length).sort((a, b) => b.prio.rank - a.prio.rank || b.prio.marks - a.prio.marks)
+  let cur = r.b && SIMS[r.b] ? { name: r.b, q: Object.fromEntries(new URLSearchParams(r.qs)) } : first[0]?.sims[0] || fromTopics[0]?.ref || { name: free[0], q: {} }
+  const li = ({ t, ref }, note) => { const rs = refStr(ref); return `<li ${rs === curStr ? 'class="on"' : ''}><a class="vx" href="#${s.id}/viz/${rs}" ${rs === curStr ? 'aria-current="page"' : ''}>${esc(simLabel(ref))}</a><a class="tp" href="#${s.id}/${esc(t.id)}" title="Open this topic">${esc(t.title)}${note ? ` · ${note}` : ''} →</a></li>` }
   const curStr = refStr(cur)
   const curT = fromTopics.find((x) => refStr(x.ref) === curStr)?.t
   return `<h1>Visualize</h1>
     <div class="viz">
       <nav class="viz-list" aria-label="Visualisers">
+        ${first.length ? `<div class="eyebrow">Do these first: taught in class and most asked</div><ul class="viz-first">${first.map((t) => `<li class="viz-topic"><a href="#${s.id}/${esc(t.id)}">${esc(t.title)}</a> <span class="chip">${t.prio.rank === 3 ? 'Top' : 'High'} · ${t.prio.marks} marks</span></li>${t.sims.map((ref) => li({ t, ref }, '')).join('')}`).join('')}</ul>` : ''}
         ${free.length ? `<div class="eyebrow">Free play</div><div class="row">${free.map((x) => `<a class="btn sm" href="#${s.id}/viz/${x}" ${cur.name === x && !Object.keys(cur.q).length ? 'aria-current="page"' : ''}>${esc(SIMS[x].title)}</a>`).join('')}</div>` : ''}
-        ${C.units.map((u) => { const items = u.topics.flatMap((t) => t.sims.map((ref) => ({ t, ref }))); return items.length ? `<div class="eyebrow">Unit ${u.n} examples</div><ul>${items.map(({ t, ref }) => { const rs = refStr(ref); return `<li ${rs === curStr ? 'class="on"' : ''}><a class="vx" href="#${s.id}/viz/${rs}" ${rs === curStr ? 'aria-current="page"' : ''}>${esc(simLabel(ref))}</a><a class="tp" href="#${s.id}/${esc(t.id)}" title="Open this topic">${esc(t.title)} →</a></li>` }).join('')}</ul>` : '' }).join('')}
+        ${C.units.map((u) => { const items = u.topics.flatMap((t) => t.sims.map((ref) => ({ t, ref }))); return items.length ? `<div class="eyebrow">Unit ${u.n} examples</div><ul>${items.map((x) => li(x, x.t.prio?.rank === -1 ? 'not taught' : '')).join('')}</ul>` : '' }).join('')}
       </nav>
       <div class="viz-main">${curT ? `<p class="viz-from">Example from the topic <a href="#${s.id}/${esc(curT.id)}">${esc(curT.title)}</a></p>` : ''}${simHtml(cur)}</div>
     </div>`

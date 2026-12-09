@@ -2,7 +2,7 @@
 
 # Unit 1 | Fundamentals of Digital systems and logic families
 
-## t-gates | Digital signals, logic gates & universal gates | sims:
+## t-gates | Digital signals, logic gates & universal gates | sims: logic?e=x'y+xy'+xz'&e2=(x^y)+xz'&label=Σ(2,3,4,5,6)%20=%20(x⊕y)%20+%20xz'%20(class)
 > **Priority:** **Taught in class** · 13 marks across past papers
 
 Digital systems process discrete **digital signals** representing two binary logic levels: HIGH (`1`, typically $+5\text{ V}$ or $+3.3\text{ V}$) and LOW (`0`, $0\text{ V}$). Unlike analog signals, which vary continuously, digital circuits offer high noise immunity, easy storage, and programmable operation.
@@ -63,7 +63,7 @@ D --|__/
 
 **Popular 74-series IC Gates:** 7400 (Quad 2-in NAND), 7402 (Quad 2-in NOR), 7404 (Hex Inverter), 7408 (Quad 2-in AND), 7432 (Quad 2-in OR), 7486 (Quad 2-in XOR).
 
-## t-boolean | Boolean algebra, theorems & canonical forms | sims:
+## t-boolean | Boolean algebra, theorems & canonical forms | sims: logic?e=xy+x'y+xyz+xy'z&e2=y+xz&label=xy%20+%20x'y%20+%20xyz%20+%20xy'z%20=%20y%20+%20xz%20(class) ; logic?e=(x+y)(x+y')&e2=x&label=(x+y)(x+y')%20=%20x%20(class) ; logic?e=(x+y)(xy'+xz)(x'z+y')&e2=xy'&label=(x+y)(xy'+xz)(x'z+y')%20=%20xy'%20(class) ; logic?e=xy'+x'z'+xy'z+x'yz&e2=&label=xy'%20+%20x'z'%20+%20xy'z%20+%20x'yz%20→%20Σm%20and%20ΠM%20(class)
 > **Priority:** **Taught in class** · 36 marks across past papers · high priority
 
 Boolean algebra operates on the set $\{0, 1\}$ with operators $+$ (OR), $\cdot$ (AND), and $'$ (NOT). **Huntington's Postulates** define closure, identity ($A+0=A$, $A\cdot 1=A$), commutativity, distributivity ($A(B+C)=AB+AC$ and $A+BC=(A+B)(A+C)$), and complement ($A+A'=1$, $A\cdot A'=0$).
@@ -250,7 +250,7 @@ Tri-state buffers isolate inactive outputs from a shared bus so only one driver 
 
 # Unit 2 | Combinational Digital Circuits
 
-## t-kmap | K-map simplification & don't-care conditions | sims: kmap?vars=4&m=1,3,7&d=2
+## t-kmap | K-map simplification & don't-care conditions | sims: kmap?vars=3&m=0,3,6,7&d=&label=Σ(0,3,6,7),%203%20variables%20(class) ; kmap?vars=3&m=0,2,3,4,5&d=&label=Σ(0,2,3,4,5),%203%20variables%20(class) ; kmap?vars=4&m=0,2,4,5,7,9,11,14,15&d=&label=Σ(0,2,4,5,7,9,11,14,15)%20(class) ; kmap?vars=4&m=0,3,5,9,11,13,14&d=1,4,6,12&label=Σ(0,3,5,9,11,13,14)%20+%20d(1,4,6,12)%20(class) ; kmap?vars=4&m=0,2,4,6,8,10,12,14&d=1,5,15&label=all%20even%20cells%20+%20d(1,5,15)%20(class) ; kmap?vars=4&m=3,4,5,6,7,12,13&d=2,9,10&label=Σ(3,4,5,6,7,12,13)%20+%20d(2,9,10)
 > **Priority:** **Taught in class** · 39 marks across past papers · high priority
 
 A **Karnaugh Map (K-map)** is a graphical truth table arranged in Gray code order (`00, 01, 11, 10`) so physically adjacent cells (including wrap-around edges and corners) differ by exactly one variable. For $n$ variables, a K-map has $2^n$ cells.
@@ -331,7 +331,7 @@ QM method exam mein aaye toh tabular columns saaf-saaf banana aur har combined t
 Columns `0, 8` are covered only by $x'y'$ (EPI), and `7, 15` only by $yz$ (EPI). Together $x'y'$ and $yz$ cover all minterms!
 **Result:** $F(w,x,y,z) = x'y' + yz$.
 
-## t-adders | Adders, subtractors, carry propagation & ALU | sims:
+## t-adders | Adders, subtractors, carry propagation & ALU | sims: adder?kind=half&a=1&b=1&cin=0 ; adder?kind=full&a=1&b=0&cin=1 ; adder?kind=fullsub&a=0&b=1&cin=1 ; adder?kind=ripple&a=1011&b=0110&cin=0 ; adder?kind=cla&a=1011&b=0110&cin=0&label=carry%20look-ahead%20C1–C4%20(class) ; adder?kind=sub&a=1011&b=0110&cin=0 ; adder?kind=bcd&a=7&b=8&cin=0 ; adder?kind=bcd&a=4&b=3&cin=0
 > **Priority:** **Taught in class** · 47 marks across past papers · top priority
 
 **Combinational Design Procedure:** (1) State problem & identify inputs/outputs, (2) Build truth table, (3) Simplify output functions via K-map, (4) Draw logic diagram.
@@ -388,7 +388,7 @@ B ---+      |              |
 **Carry Look-Ahead Concept:** Define $P_i = A_i \oplus B_i$ and $G_i = A_i B_i$. Then:
 $C_1 = G_0 + P_0 C_0$, $C_2 = G_1 + P_1 G_0 + P_1 P_0 C_0$, $C_3 = G_2 + P_2 G_1 + P_2 P_1 G_0 + P_2 P_1 P_0 C_0$. All carries evaluate in just 2 gate levels regardless of bit width.
 
-## t-mux-dec | Multiplexers, demultiplexers, decoders & encoders | sims:
+## t-mux-dec | Multiplexers, demultiplexers, decoders & encoders | sims: comb?kind=mux&x=0110&s=10 ; comb?kind=demux&x=1&s=101 ; comb?kind=decoder&x=101&s=1 ; comb?kind=encoder&x=5&s=
 > **Priority:** **Taught in class** · 21 marks across past papers
 
 - **Multiplexer (MUX — Data Selector):** A $2^n \times 1$ MUX selects one of $2^n$ input lines ($I_0 \dots I_{2^n-1}$) onto a single output $Y$ using $n$ select lines ($S_{n-1} \dots S_0$). E.g., 4:1 MUX: $Y = S_1'S_0'I_0 + S_1'S_0 I_1 + S_1 S_0' I_2 + S_1 S_0 I_3$. Used for parallel-to-serial conversion, data routing, and Boolean function realization (IC 74151 / 74153).
@@ -415,7 +415,7 @@ MUX = "Many to One" (data selector), DEMUX = "One to Many". Decoder mein input $
 - **Decoder:** Takes 3 inputs $(A, B, C)$ and activates exactly one of 8 outputs $D_0 \dots D_7$ where $D_i = m_i$. Used in memory address decoding and instruction decoding.
 - **Encoder:** Takes 8 mutually exclusive inputs $Y_0 \dots Y_7$ and outputs 3-bit code: $A_2 = Y_4+Y_5+Y_6+Y_7$, $A_1 = Y_2+Y_3+Y_6+Y_7$, $A_0 = Y_1+Y_3+Y_5+Y_7$.
 
-## t-comp-code | Comparators, parity, code converters & display drivers | sims:
+## t-comp-code | Comparators, parity, code converters & display drivers | sims: comb?kind=comparator&x=1011&s=1001&label=4-bit%20comparator,%201011%20vs%201001%20(class) ; comb?kind=comparator&x=0110&s=0110&label=4-bit%20comparator,%20equal%20inputs ; comb?kind=xs3&x=0101&s=&label=BCD%200101%20→%20Excess-3%20(class)
 > **Priority:** **Taught in class** (comparator, BCD→Excess-3); parity and display drivers were not · 17 marks across past papers
 
 - **Magnitude Comparator:** Compares two $n$-bit numbers $A$ and $B$ and produces three outputs: $A>B$, $A=B$, and $A<B$. For 1-bit: $(A>B) = AB'$, $(A<B) = A'B$, $(A=B) = (A\oplus B)' = A'B'+AB$. A 4-bit comparator (IC 7485) compares from MSB ($A_3, B_3$) down to LSB: $(A=B) = x_3 x_2 x_1 x_0$ where $x_i = (A_i \oplus B_i)'$.
@@ -505,7 +505,7 @@ Characteristic table batata hai "Inputs diye hain, next state kya hogi?" aur Exc
 
 **Applications:** 1-bit binary storage, frequency division ($\div 2^n$), shift registers, counters, switch debouncing, and state machines.
 
-## t-registers | Shift registers & serial data transfer | sims:
+## t-registers | Shift registers & serial data transfer | sims: shiftreg?kind=siso&data=1011 ; shiftreg?kind=sipo&data=1011 ; shiftreg?kind=piso&data=1011 ; shiftreg?kind=pipo&data=1011 ; shiftreg?kind=transfer&data=1011&label=serial%20transfer%20A%20→%20B%20(class)
 > **Priority:** **Taught in class** · 8 marks across past papers
 
 A **register** is a group of $n$ D flip-flops sharing a common clock to store an $n$-bit word. A **shift register** connects each flip-flop output to the next flip-flop's input so data shifts one bit per clock pulse.
@@ -543,7 +543,7 @@ Char types yaad rakhna: SISO, SIPO, PISO, PIPO. Serial-to-parallel converter mat
 
 **Applications of Shift Registers:** Serial-to-parallel & parallel-to-serial conversion, digital time delay, ring/Johnson counters, multiplication/division by 2, and pseudo-random sequence generation.
 
-## t-counters | Ripple, synchronous, up-down & ring counters | sims: counter?kind=ripple&bits=3 ; counter?kind=sync&bits=3 ; counter?kind=ring&bits=3 ; counter?kind=johnson&bits=3
+## t-counters | Ripple, synchronous, up-down & ring counters | sims: counter?kind=ripple&bits=4&mod=10&label=BCD%20(MOD-10)%20ripple%20counter%20(class) ; counter?kind=sync&bits=4&mod=0&label=4-bit%20synchronous%20up%20counter%20(class) ; counter?kind=down&bits=3&mod=0 ; counter?kind=ripple&bits=3&mod=0 ; counter?kind=ring&bits=3&mod=0 ; counter?kind=johnson&bits=3&mod=0
 > **Priority:** **Taught in class** (ripple, BCD, synchronous up and up-down); ring/Johnson were not · 32 marks across past papers · high priority
 
 A **counter** cycles through a predetermined sequence of states on clock pulses. An $n$-bit counter has at most $2^n$ states (**MOD-$2^n$**).
@@ -629,7 +629,7 @@ $$V_{out} = V_{ref}\frac{R_f}{R}\left(b_3 + \frac{b_2}{2} + \frac{b_1}{4} + \fra
 
 **R-2R Ladder DAC:** Uses only $R$ and $2R$ resistors, gives constant input impedance, and is easily fabricated in ICs like DAC0808.
 
-## t-adc | Sample-and-hold & analog-to-digital converters (ADC) | sims: adc?kind=sar&vin=5.3&vref=10&bits=4
+## t-adc | Sample-and-hold & analog-to-digital converters (ADC) | sims: adc?kind=single&vin=3.2&vref=5&bits=4 ; adc?kind=dual&vin=3.2&vref=5&bits=4 ; adc?kind=sar&vin=5.3&vref=10&bits=4 ; adc?kind=sigma&vin=3.2&vref=5&bits=4 ; adc?kind=counter&vin=5.3&vref=10&bits=4
 > **Priority:** **Taught in class** well · 40 marks across past papers · top priority
 
 **ADC Process:** Converting a continuous analog voltage into an $n$-bit digital word takes three steps:

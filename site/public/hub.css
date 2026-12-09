@@ -184,6 +184,10 @@ body.side-collapsed .pane-body { margin-inline: auto; }
 .viz-list li.on a.vx { color: var(--accent); }
 .viz-list li a.tp { text-decoration: none; color: var(--muted); font-size: .76rem; }
 .viz-list li a.tp:hover, .viz-from a:hover { text-decoration: underline; color: var(--accent); }
+.viz-list li.viz-topic { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 8px; flex-wrap: wrap; padding: .5rem .5rem .1rem; font-weight: 700; font-size: .9rem; }
+.viz-list li.viz-topic:hover { background: none; }
+.viz-list li.viz-topic a { color: var(--ink); text-decoration: none; }
+.viz-list .viz-first li a.tp { display: none; }
 .viz-from { margin: 0 0 8px; font-size: .85rem; color: var(--muted); }
 .viz-from a { color: var(--accent); font-weight: 600; text-decoration: none; }
 
