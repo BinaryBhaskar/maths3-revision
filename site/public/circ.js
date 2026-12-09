@@ -58,9 +58,12 @@ export class Sch {
       const [cx, ty] = o.down
       this.G.push(`<g transform="translate(${cx - (-0)} ${ty}) rotate(90) translate(${-x} ${-yc})">${svg}</g>`)
       const map = ([px2, py2]) => [cx - (py2 - yc), ty + (px2 - x)]
-      return { ins: ins.map(map), out: map([ox, yc]), h, W: ox - x }
+      const out = map([ox, yc])
+      if (v !== null && v !== undefined && !o.noVal) this.text(out[0] + 7, out[1] + 12, String(+v), { cls: 'bv gv ' + tc(v) })
+      return { ins: ins.map(map), out, h, W: ox - x }
     }
     this.G.push(svg)
+    if (v !== null && v !== undefined && !o.noVal) this.text(ox + 4, yc - 6, String(+v), { cls: 'bv gv ' + tc(v) })
     if (o.label) this.text(x + W / 2, top - 5, o.label, { cls: 'gl', a: 'middle' })
     return { ins, out: [ox, yc], h, W: ox - x }
   }
@@ -87,7 +90,7 @@ export class Sch {
   }
   svg(W, H, label = 'Circuit diagram', cls = '') {
     const defs = this.defs.has('ah') ? '<defs><marker id="cx-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker></defs>' : ''
-    return `<svg class="cx${cls ? ' ' + cls : ''}" viewBox="0 0 ${r1(W)} ${r1(H)}" style="max-width:${Math.round(W * 1.4)}px" role="img" aria-label="${esc(label)}">${defs}${this.W.join('')}${this.G.join('')}${this.T.join('')}</svg>`
+    return `<svg class="cx${cls ? ' ' + cls : ''}" viewBox="0 0 ${r1(W)} ${r1(H)}" style="--w:${Math.round(W * 1.9)}px" role="img" aria-label="${esc(label)}">${defs}${this.W.join('')}${this.G.join('')}${this.T.join('')}</svg>`
   }
 }
 const at = (t, k) => ({ known: t <= k, now: t === k })
@@ -499,4 +502,17 @@ export function blocks(W, H, nodes, edges = [], o = {}) {
   }
   S.W.unshift(...under)
   return S.svg(W, H, o.label || 'Diagram', 'fig' + (o.cls ? ' ' + o.cls : ''))
+}
+
+// zoom controls around a schematic; the level lives on the sim (or figure) so it survives frame changes
+export const zoomable = (svg) => svg ? `<div class="cxz"><div class="cz" role="group" aria-label="Zoom diagram"><button type="button" data-cz="-1" aria-label="Zoom out">−</button><button type="button" data-cz="0" aria-label="Reset zoom">Fit</button><button type="button" data-cz="1" aria-label="Zoom in">+</button></div><div class="cz-sc">${svg}</div></div>` : ''
+if (typeof document !== 'undefined' && !globalThis.__czOn) {
+  globalThis.__czOn = 1
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest?.('[data-cz]'); if (!b) return
+    const host = b.closest('[data-sim], .fig-svg') || b.closest('.cxz')
+    const z = parseFloat(host.style.getPropertyValue('--z')) || 1, d = +b.dataset.cz
+    const nz = d === 0 ? 1 : Math.min(4, Math.max(0.5, Math.round((z * (d > 0 ? 1.25 : 0.8)) * 100) / 100))
+    host.style.setProperty('--z', nz)
+  })
 }

@@ -1,7 +1,7 @@
 // Step-by-step visualisers for DE, COA and DC. Same contract as sims.js:
 // build(p) → { head: [...], frames: [{ v: html, say: text, row?: [cells] }] }.
 import { registerSims } from './sims.js'
-import { exprSvg, parseAst, clone, V, AND, OR, XOR, XNOR, NOT, haSvg, faSvg, rippleSvg, claSvg, bcdSvg, busSvg, regSvg, transferSvg, counterSvg, ffSvg, sarSvg, dacSvg, blocks } from './circ.js'
+import { exprSvg, parseAst, clone, V, AND, OR, XOR, XNOR, NOT, haSvg, faSvg, rippleSvg, claSvg, bcdSvg, busSvg, regSvg, transferSvg, counterSvg, ffSvg, sarSvg, dacSvg, blocks, zoomable } from './circ.js'
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 const nums = (s) => String(s ?? '').split(/[\s,]+/).filter(Boolean).map(Number).filter((n) => !Number.isNaN(n))
@@ -14,7 +14,7 @@ const fmt = (x, d = 4) => (Math.round(x * 10 ** d) / 10 ** d).toString()
 const boxes = (str, mark = {}, labels = null) => `<div class="sv-arr slots${[...str].length > 14 ? ' compact' : ''}">${[...str].map((c, i) => `<div class="cell ${mark[i] || ''}"><b>${esc(c)}</b>${labels ? `<span class="ix">${esc(labels[i])}</span>` : ''}</div>`).join('')}</div>`
 const formula = (lines) => `<div class="sv-formula">${lines.join('<br>')}</div>`
 // a circuit drawing above the step's numbers
-const circ = (svg) => `<div class="sv-circ">${svg}</div>`
+const circ = (svg) => `<div class="sv-circ">${zoomable(svg)}</div>`
 const depth = (nd) => (nd.kids ? 1 + Math.max(...nd.kids.map(depth)) : 0)
 const nLeaves = (nd) => (nd.kids ? nd.kids.reduce((a, k) => a + nLeaves(k), 0) : 1)
 const setT = (nd, t) => { if (nd.kids) { nd.t = t; nd.kids.forEach((k) => setT(k, t)) } return nd }
