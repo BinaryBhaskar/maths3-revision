@@ -1,6 +1,10 @@
+> **How these notes are prioritised:** class notes ≈ past papers ≫ syllabus. Every topic opens with whether it was taught in class, left for self-study or not taught, plus the marks it has carried in past papers. "From class" sections add the worked examples done in lectures.
+
 # Unit 1 | Fundamentals of Digital systems and logic families
 
 ## t-gates | Digital signals, logic gates & universal gates | sims:
+> **Priority:** **Taught in class** · 13 marks across past papers
+
 Digital systems process discrete **digital signals** representing two binary logic levels: HIGH (`1`, typically $+5\text{ V}$ or $+3.3\text{ V}$) and LOW (`0`, $0\text{ V}$). Unlike analog signals, which vary continuously, digital circuits offer high noise immunity, easy storage, and programmable operation.
 
 Basic logic gates implement Boolean operations:
@@ -20,6 +24,13 @@ Basic logic gates implement Boolean operations:
 | XOR | $A\oplus B$ | 4 | 5 |
 
 **NAND Implementation Rule:** Express the function in SOP form, draw AND-OR logic, and replace every AND and OR gate with a NAND gate (add a 1-input NAND inverter for any single literal going directly into the final OR level).
+
+#### From class
+- **Positive logic:** 0–1.5 V reads as `0`, 3.5–5 V reads as `1` (the band between is undefined). **Negative logic** swaps them: the lower voltage is `1`.
+- **Buffer:** $Y = A$; it adds no logic, only drive. Every gate has a **propagation delay**: the output changes a little after the input.
+- **Tri-state (controlled) buffer:** an enable input. Enabled → $Y = A$; disabled → output is **high-impedance (Z)**, as if disconnected, so many outputs can share one bus. **Active-high** enable works on `1`, **active-low** (bubble) on `0`; active-low is the common choice because it is easier to keep disabled.
+- **De Morgan:** $(x+y)' = x'y'$ and $(xy)' = x'+y'$. **To convert a circuit to all-NAND,** go layer by layer: AND → NAND + inverter, OR → inverted inputs into a NAND, and two inverters in a row cancel. For all-NOR, use the dual.
+- **Class assignment:** draw $F = xy'z + xz' + x'yz' + x'y$, simplify it, then build it with NOR gates only. (Minterms $\Sigma(2,3,4,5,6)$; it simplifies to $F = x'y + xy' + xz' = (x \oplus y) + xz'$. Then apply the NOR rules.)
 
 ### Hinglish
 Universal gate matlab "sabka baap" — exam mein agar sirf NAND (7400) ya sirf NOR (7402) bola jaaye, toh bubble-pushing yaad rakho: AND+OR = NAND+NAND, aur OR+AND = NOR+NOR. XOR ke liye 4 NAND lagte hain aur 5 NOR, yeh MCQ mein seedha aata hai!
@@ -53,6 +64,8 @@ D --|__/
 **Popular 74-series IC Gates:** 7400 (Quad 2-in NAND), 7402 (Quad 2-in NOR), 7404 (Hex Inverter), 7408 (Quad 2-in AND), 7432 (Quad 2-in OR), 7486 (Quad 2-in XOR).
 
 ## t-boolean | Boolean algebra, theorems & canonical forms | sims:
+> **Priority:** **Taught in class** · 36 marks across past papers · high priority
+
 Boolean algebra operates on the set $\{0, 1\}$ with operators $+$ (OR), $\cdot$ (AND), and $'$ (NOT). **Huntington's Postulates** define closure, identity ($A+0=A$, $A\cdot 1=A$), commutativity, distributivity ($A(B+C)=AB+AC$ and $A+BC=(A+B)(A+C)$), and complement ($A+A'=1$, $A\cdot A'=0$).
 
 **Key Boolean Theorems:**
@@ -70,6 +83,16 @@ Boolean algebra operates on the set $\{0, 1\}$ with operators $+$ (OR), $\cdot$ 
 - **Maxterm ($M_i$):** A sum term containing all $n$ variables (uncomplemented if bit is `0`, complemented if bit is `1`). Product of Maxterms is **Canonical POS**: $F = \prod M(\dots)$.
 
 To convert any expression to Canonical SOP, multiply each term by $(x + x')$ for every missing variable $x$.
+
+#### From class: worked examples
+- **Properties and postulates:** closure, identity ($x+0=x$, $x\cdot1=x$), commutative, associative, distributive in both forms, complement. Shown on a Venn diagram. **Theorems:** $x+x=x$, $x+1=1$, $(x')'=x$.
+- $(x+y)(x+y') = x + yy' = x$
+- $(x+y)(xy'+xz)(x'z+y')$: first $(x+y)(xy'+xz) = xy' + xz + xyz = xy' + xz$; then $(xy'+xz)(x'z+y') = xy' + xy'z = \mathbf{xy'}$
+- $xy + x'y + xyz + xy'z = y + xy'z = \mathbf{y + xz}$ (using $A + A'B = A + B$)
+- **Canonical SOP:** $z + x'y + x'y'z'$ → $z$ gives $m_1,m_3,m_5,m_7$, $x'y$ gives $m_2,m_3$, $x'y'z'$ gives $m_0$, so $F = \Sigma(0,1,2,3,5,7)$.
+- **Trick case:** $(wxy)' + x' + y = w' + x' + y' + x' + y = 1$ (since $y + y' = 1$), so $F = \Sigma(0 \ldots 15)$.
+- **Canonical POS:** $x'(y+z')(x+z)$: $x'$ gives $M_4,M_5,M_6,M_7$, $(y+z')$ gives $M_1,M_5$, $(x+z)$ gives $M_0,M_2$, so $F = \Pi(0,1,2,4,5,6,7) = m_3$.
+- **SOP ↔ POS:** the missing indices swap over: $\Sigma(1,2,5,6) = \Pi(0,3,4,7)$. To get a POS from an SOP, write $F'$ from the 0s and complement it with De Morgan.
 
 ### Hinglish
 De Morgan's law mein log hamesha galti karte hain: "Break the line, change the sign" — matlab $(AB)' = A' + B'$. Aur minterm vs maxterm mein ulta hota hai: minterm mein `1` = normal variable ($A$), maxterm mein `0` = normal variable ($A$).
@@ -91,6 +114,8 @@ De Morgan's law mein log hamesha galti karte hain: "Break the line, change the s
 3. Combine unique terms: $F = A'B'C + AB'C' + AB'C + ABC' + ABC = \sum m(1, 4, 5, 6, 7)$.
 
 ## t-numsys | Number systems, complements & binary arithmetic | sims: numsys?n=45.625&from=10
+> **Priority:** **Self-study** (left for us to read) · but 34 marks across past papers · high priority
+
 Positional number systems represent numbers using radix $r$: **Decimal** ($r=10$), **Binary** ($r=2$), **Octal** ($r=8$, 3-bit groups), and **Hexadecimal** ($r=16$, 4-bit groups, digits `0–9, A–F`).
 
 **Conversions:**
@@ -102,6 +127,9 @@ Positional number systems represent numbers using radix $r$: **Decimal** ($r=10$
 - **1's Complement:** Flip every bit (`0` $\leftrightarrow$ `1`). Has two zeros (`+0` and `-0`).
 - **2's Complement:** Take 1's complement and add `1` (or copy bits from right up to first `1`, then flip remaining bits). Range for $n$ bits: $-2^{n-1}$ to $+(2^{n-1}-1)$.
 - **Subtraction using 2's Complement ($A - B$):** Compute $A + (\text{2's comp of } B)$. If end-carry $= 1$, discard carry (result is positive). If end-carry $= 0$, result is negative in 2's complement form.
+
+#### Class note
+The teacher left number systems to self-study, but they carry 34 marks across past papers. Practise base conversions, 1's and 2's complement subtraction and BCD (for example $(27)_{10} = 11011_2 = 0010\ 0111_{BCD}$). The converter below lets you check your answers.
 
 ### Hinglish
 2's complement nikalne ka fastest trick: right side se chalte jaao, pehle `1` tak sab same rakho, uske baad ke saare bits flip kar do! Aur Octal se Hex direct mat karo — pehle 3-bit binary banao, phir right se 4-bit group bana ke Hex likho, zero galti hogi.
@@ -154,6 +182,8 @@ int main() {
 ```
 
 ## t-codes | Binary codes & error detecting/correcting codes | sims: hamming?data=1011&flip=0&label=No%20error ; hamming?data=1011&flip=6&label=1-bit%20error%20(bit%206)
+> **Priority:** **Self-study** · 4 marks across past papers · low priority
+
 Binary codes encode decimal digits, characters, or control states using bit patterns:
 - **BCD (8421 Code):** Weighted code representing each decimal digit (`0–9`) with 4 bits (`0000` to `1001`). Codes `1010–1111` are invalid. Two BCD digits pack into one 8-bit byte.
 - **Excess-3 Code:** Unweighted, **self-complementing** code formed by adding `0011` ($3$) to each BCD digit (`9`'s complement is obtained by bitwise 1's complement).
@@ -180,6 +210,8 @@ Each decimal digit `0–9` is represented by its 4-bit binary equivalent. Exampl
 4. Transmitted 7-bit Hamming word: `0110011`.
 
 ## t-families | Digital IC characteristics, logic families & tri-state | sims:
+> **Priority:** **Self-study** · 3 marks across past papers · low priority
+
 **IC Characteristics:**
 - **Propagation Delay ($t_{pd}$):** Average time for input change to reach output, $\frac{t_{PHL} + t_{PLH}}{2}$ (ns).
 - **Power Dissipation ($P_D$):** DC power consumed per gate (mW). **Figure of Merit** = $P_D \times t_{pd}$ (pJ; lower is better).
@@ -219,6 +251,8 @@ Tri-state buffers isolate inactive outputs from a shared bus so only one driver 
 # Unit 2 | Combinational Digital Circuits
 
 ## t-kmap | K-map simplification & don't-care conditions | sims: kmap?vars=4&m=1,3,7&d=2
+> **Priority:** **Taught in class** · 39 marks across past papers · high priority
+
 A **Karnaugh Map (K-map)** is a graphical truth table arranged in Gray code order (`00, 01, 11, 10`) so physically adjacent cells (including wrap-around edges and corners) differ by exactly one variable. For $n$ variables, a K-map has $2^n$ cells.
 
 **Grouping Rules (SOP minimization):**
@@ -227,6 +261,15 @@ A **Karnaugh Map (K-map)** is a graphical truth table arranged in Gray code orde
 - In a 4-variable K-map: a **pair** (2 cells) eliminates 1 variable (3-var term), a **quad** (4 cells) eliminates 2 variables (2-var term), and an **octet** (8 cells) eliminates 3 variables (single-var term).
 
 **Don't-Care Conditions ($d$):** Input combinations that never occur (e.g. `1010–1111` in BCD) or whose output does not matter are marked `X` in the K-map. Treat `X` as `1` only when it helps form a larger group of `1`s; otherwise treat `X` as `0`.
+
+#### From class: worked examples
+- **Rule from class:** number of groups + number of single 1s = number of terms. A 3-variable map wraps like a cylinder; a 4-variable map wraps on all four edges, corners included.
+- $\Sigma(0,3,6,7)$ (3 variables): $F = x'y'z' + yz + xy$.
+- $xy' + x'z' + xy'z + x'yz = \Sigma(0,2,3,4,5)$ → $F = x'y + xy' + x'z'$.
+- $\Sigma(0,2,4,5,7,9,11,14,15)$ (4 variables $wxyz$): essential groups $w'x'z'$ ($m_0,m_2$), $wxy$ ($m_{14},m_{15}$) and $wx'z$ ($m_9,m_{11}$), then $w'xy' + w'xz$ for $m_4,m_5,m_7$. $F = w'x'z' + wxy + wx'z + w'xy' + w'xz$.
+- **With don't-cares:** $F = \Sigma(0,3,5,9,11,13,14)$, $d = \Sigma(1,4,6,12)$ → $F = w'y' + x'z + xz' + y'z$.
+- $F = \Sigma(0,2,4,6,8,10,12,14)$, $d = \Sigma(1,5,15)$: all the even cells make one octet, so $F = z'$ (no don't-care is needed).
+- **5-variable K-map:** two 4×4 maps, one for $A=0$ and one for $A=1$. A cell is also adjacent to the same cell in the other map. Beyond 5 variables, use the QM method instead.
 
 ### Hinglish
 K-map mein `00, 01, 11, 10` ka order bhoolna mat — `10` ke baad `11` nahi, pehle `11` phir `10`! Aur `X` (don't care) ko zabardasti cover nahi karna hai; sirf tab lo jab woh kisi `1` ka group bada kar raha ho.
@@ -250,6 +293,8 @@ AB \   00  01  11  10
 4. Simplified expression: $F = A'C + BC'$.
 
 ## t-qm | Quine-McCluskey (QM) tabulation method | sims:
+> **Priority:** **Taught in class** (one full example) · 3 marks across past papers
+
 When the number of variables exceeds 4 or 5, visual K-maps become error-prone. The **Quine-McCluskey (QM) tabulation method** is a systematic, algorithmic procedure to find all **Prime Implicants (PIs)** and select a minimal cover.
 
 **Steps:**
@@ -257,6 +302,9 @@ When the number of variables exceeds 4 or 5, visual K-maps become error-prone. T
 2. Compare minterms in adjacent groups differing in exactly 1 bit position; combine them into a term with a `-` (dash) at the differing bit. Check off combined terms.
 3. Repeat combining pairs of terms that have `-` in the same position and differ in 1 bit, until no further combinations are possible. All unchecked terms are **Prime Implicants**.
 4. Build a **Prime Implicant Chart** with required minterms as columns (exclude don't-cares) and PIs as rows. Identify **Essential Prime Implicants (EPIs)** (columns with a single `X`), then cover remaining columns minimally.
+
+#### From class: worked example
+$F = \Sigma(0,1,2,8,10,11,14,15)$. Group the minterms by their number of 1s, combine terms that differ in one bit (marking the bit `-`), and repeat until nothing combines. Then pick the essential prime implicants from the chart: $F = w'x'y' + x'z' + wy$.
 
 ### Hinglish
 QM method exam mein aaye toh tabular columns saaf-saaf banana aur har combined term pe tick ($\checkmark$) zaroor lagana — jo bina tick ke bache, wahi Prime Implicants hain! Don't-cares ko Step 1–3 mein lena hai, par Step 4 ke PI chart columns mein nahi rakhna hai.
@@ -284,6 +332,8 @@ Columns `0, 8` are covered only by $x'y'$ (EPI), and `7, 15` only by $yz$ (EPI).
 **Result:** $F(w,x,y,z) = x'y' + yz$.
 
 ## t-adders | Adders, subtractors, carry propagation & ALU | sims:
+> **Priority:** **Taught in class** · 47 marks across past papers · top priority
+
 **Combinational Design Procedure:** (1) State problem & identify inputs/outputs, (2) Build truth table, (3) Simplify output functions via K-map, (4) Draw logic diagram.
 
 - **Half Adder (HA):** Adds 2 bits ($A, B$). $S = A \oplus B$, $C = AB$.
@@ -294,6 +344,18 @@ Columns `0, 8` are covered only by $x'y'$ (EPI), and `7, 15` only by $yz$ (EPI).
 - **BCD Adder:** Adds two 4-bit BCD digits. If binary sum $> 9$ ($1001$) or $C_{out} = 1$, detected by $K = C_{out} + S_8 S_4 + S_8 S_2$, add `0110` ($6$) using a second 4-bit adder.
 - **Serial Adder:** Adds bits sequentially using one Full Adder, two shift registers, and a D flip-flop for carry storage.
 - **Elementary ALU (e.g., 74181):** Combines arithmetic (add, subtract, increment) and logic (AND, OR, XOR, NOT) units selected by mode $M$ and function select lines $S_1 S_0$ via multiplexers.
+
+#### From class
+- **Design steps:** (1) state the problem, (2) name the inputs and outputs, (3) truth table, (4) K-map each output, (5) write the expressions, (6) draw the circuit. **Analysis** goes the other way: label every gate output ($L_{11}, L_{12}, \ldots$ level by level) and write each one in terms of the inputs until you reach $F$.
+- **Full adder = two half adders + OR:** $S = (A\oplus B)\oplus C_{in}$, $C_{out} = (A\oplus B)C_{in} + AB$.
+- **Assignment: full subtractor:** $D = A\oplus B\oplus B_{in}$, $B_{out} = A'B + A'B_{in} + BB_{in}$.
+- **4-bit parallel adder:** four FAs; each carry-out feeds the next carry-in. All bits are added at the same time ("parallel").
+- **Carry look-ahead** with $P_i = A_i \oplus B_i$, $G_i = A_iB_i$ and $S_i = P_i \oplus C_i$:
+  - $C_1 = G_0 + P_0C_0$
+  - $C_2 = G_1 + P_1G_0 + P_1P_0C_0$
+  - $C_3 = G_2 + P_2G_1 + P_2P_1G_0 + P_2P_1P_0C_0$
+  - $C_4 = G_3 + P_3G_2 + P_3P_2G_1 + P_3P_2P_1G_0 + P_3P_2P_1P_0C_0$
+- **BCD adder:** add the two digits in binary ($K\,Z_8Z_4Z_2Z_1$). If $C = K + Z_8Z_4 + Z_8Z_2 = 1$, add `0110` and that $C$ is the decimal carry.
 
 ### Hinglish
 Full Adder mein 2 Half Adder + 1 OR gate lagta hai, yeh yaad rakho! Aur Ripple Carry Adder slow hota hai kyunki carry ek-ek karke aage badhti hai — isi ko fast karne ke liye Carry Look-Ahead Adder ($G_i = A_i B_i$, $P_i = A_i \oplus B_i$) aata hai.
@@ -327,10 +389,18 @@ B ---+      |              |
 $C_1 = G_0 + P_0 C_0$, $C_2 = G_1 + P_1 G_0 + P_1 P_0 C_0$, $C_3 = G_2 + P_2 G_1 + P_2 P_1 G_0 + P_2 P_1 P_0 C_0$. All carries evaluate in just 2 gate levels regardless of bit width.
 
 ## t-mux-dec | Multiplexers, demultiplexers, decoders & encoders | sims:
+> **Priority:** **Taught in class** · 21 marks across past papers
+
 - **Multiplexer (MUX — Data Selector):** A $2^n \times 1$ MUX selects one of $2^n$ input lines ($I_0 \dots I_{2^n-1}$) onto a single output $Y$ using $n$ select lines ($S_{n-1} \dots S_0$). E.g., 4:1 MUX: $Y = S_1'S_0'I_0 + S_1'S_0 I_1 + S_1 S_0' I_2 + S_1 S_0 I_3$. Used for parallel-to-serial conversion, data routing, and Boolean function realization (IC 74151 / 74153).
 - **Demultiplexer (DEMUX):** $1 \times 2^n$ circuit routing 1 data input to one of $2^n$ outputs selected by $n$ lines (serial-to-parallel conversion).
 - **Decoder:** Converts an $n$-bit binary input into at most $2^n$ unique active output lines (each output corresponds to one minterm). With an Enable pin, a $n \times 2^n$ decoder acts as a $1 \times 2^n$ DEMUX. Popular IC: 74138 (3:8 decoder).
 - **Encoder & Priority Encoder:** Converts $2^n$ input lines into an $n$-bit binary code. A **Priority Encoder** (e.g., 74148) resolves simultaneous active inputs by outputting the code of the highest-priority input, plus a Valid (`V`) bit.
+
+#### From class
+- **Decoder:** small information to big information, $n$ inputs to $2^n$ outputs. **3×8 decoder:** exactly one output $D_i = 1$ for input $i$. An **enable / chip select** turns it on (active-high or active-low).
+- **DEMUX 1×8:** one data line routed to one of 8 outputs by select lines $S_2S_1S_0$. It is a decoder whose enable is the data input.
+- **Encoder 8×3** (the reverse): $Y_2 = D_4+D_5+D_6+D_7$, $Y_1 = D_2+D_3+D_6+D_7$, $Y_0 = D_1+D_3+D_5+D_7$.
+- **MUX 4×1** (like picking a TV channel): $Y = S_1'S_0'I_0 + S_1'S_0I_1 + S_1S_0'I_2 + S_1S_0I_3$.
 
 ### Hinglish
 MUX = "Many to One" (data selector), DEMUX = "One to Many". Decoder mein input $n$ aur output $2^n$ (binary to minterm), jabki Encoder uska ulta ($2^n$ input, $n$ output)! Agar two 16:1 MUX se 32:1 MUX banana ho, toh ek extra select line ko Enable pe laga ke OR kar dete hain.
@@ -346,10 +416,19 @@ MUX = "Many to One" (data selector), DEMUX = "One to Many". Decoder mein input $
 - **Encoder:** Takes 8 mutually exclusive inputs $Y_0 \dots Y_7$ and outputs 3-bit code: $A_2 = Y_4+Y_5+Y_6+Y_7$, $A_1 = Y_2+Y_3+Y_6+Y_7$, $A_0 = Y_1+Y_3+Y_5+Y_7$.
 
 ## t-comp-code | Comparators, parity, code converters & display drivers | sims:
+> **Priority:** **Taught in class** (comparator, BCD→Excess-3); parity and display drivers were not · 17 marks across past papers
+
 - **Magnitude Comparator:** Compares two $n$-bit numbers $A$ and $B$ and produces three outputs: $A>B$, $A=B$, and $A<B$. For 1-bit: $(A>B) = AB'$, $(A<B) = A'B$, $(A=B) = (A\oplus B)' = A'B'+AB$. A 4-bit comparator (IC 7485) compares from MSB ($A_3, B_3$) down to LSB: $(A=B) = x_3 x_2 x_1 x_0$ where $x_i = (A_i \oplus B_i)'$.
 - **Parity Generator / Checker (IC 74180):** Uses XOR trees. Even parity bit $P = D_0 \oplus D_1 \oplus \dots \oplus D_{n-1}$. At the receiver, the same XOR tree outputs `0` if parity holds and `1` on a single-bit error.
 - **Code Converters (BCD to Excess-3):** Adds `0011` to valid BCD (`0000–1001`); inputs `1010–1111` are don't-cares.
 - **Display Driver (BCD to 7-Segment, IC 7447):** Decodes a 4-bit BCD digit (`0–9`) into 7 segment lines (`a–g`) to drive common-anode or common-cathode LED displays.
+
+#### From class
+- **4-bit comparator:** $x_i = A_iB_i + A_i'B_i'$ (XNOR, so 1 when the bits are equal).
+  - $(A=B) = x_3x_2x_1x_0$
+  - $(A>B) = A_3B_3' + x_3A_2B_2' + x_3x_2A_1B_1' + x_3x_2x_1A_0B_0'$
+  - $(A<B)$ is the same with $A$ and $B$ swapped.
+- **BCD → Excess-3 converter** (add 3). Inputs $ABCD$; 1010–1111 are don't-cares. The four K-maps give $w = A + BC + BD$, $x = B'C + B'D + BC'D'$, $y = CD + C'D'$, $z = D'$.
 
 ### Hinglish
 Comparator mein $A=B$ check karne ke liye XNOR gate use hota hai, kyunki XNOR tabhi `1` deta hai jab dono bits barabar hon! Aur BCD to Excess-3 ke K-map mein 10 se 15 tak sab `X` (don't care) daalna mat bhoolna.
@@ -372,6 +451,8 @@ Simplifying via 4-variable K-map gives:
 # Unit 3 | Sequential circuits and systems
 
 ## t-flipflops | Latches, flip-flops & excitation tables | sims: flipflop?type=SR ; flipflop?type=JK ; flipflop?type=D ; flipflop?type=T
+> **Priority:** **Taught in class** · 44 marks across past papers · top priority
+
 A **1-bit memory (Bi-stable latch)** uses cross-coupled NOR or NAND gates with two stable states ($Q=0$ and $Q=1$). Latches are **level-triggered** (transparent while Enable is active), whereas **Flip-Flops** add a clock/edge detector and change state only on a **clock edge** (positive or negative), preventing timing races.
 
 - **SR Flip-Flop:** Built by adding two 2-input AND gates before a NOR SR latch. $S=1, R=0 \to$ Set (`1`); $S=0, R=1 \to$ Reset (`0`); $S=0, R=0 \to$ Hold; $S=1, R=1 \to$ **Invalid/Forbidden**.
@@ -380,6 +461,26 @@ A **1-bit memory (Bi-stable latch)** uses cross-coupled NOR or NAND gates with t
 - **T (Toggle) Flip-Flop:** $J=K=T$; $Q_{n+1} = T \oplus Q_n$. Divides clock frequency by 2 when $T=1$.
 
 **Excitation Table:** Lists the required inputs for a desired transition $Q_n \to Q_{n+1}$ (used in counter design).
+
+#### From class
+- **Combinational vs sequential:** a sequential circuit's output depends on the inputs *and* the stored past output (feedback), which is why it has memory.
+- **SR latch from 2 NOR gates:** S=1 sets, R=1 resets, 00 holds. **S=R=1 is invalid**: both outputs go to 0, and when both inputs return to 0 the result is unpredictable.
+- **Clocked SR:** S and R pass through AND gates with the clock, so the latch only listens while the clock is 1. Characteristic table: 00 → $Q_t$, 01 → 0, 10 → 1, 11 → indeterminate.
+- **Edge triggering:** an **RC differentiator** (series C, R to ground) turns each clock pulse into a sharp positive spike at the rising edge and a negative spike at the falling edge, so the flip-flop changes only at an edge. A **latch** is level-triggered; a **flip-flop** is edge-triggered.
+- **Preset / Clear:** asynchronous inputs that force $Q = 1$ or $Q = 0$ regardless of the clock.
+- **D flip-flop:** one input; an inverter makes $R = S'$, so the invalid state cannot happen and $Q_{t+1} = D$. It is the 1-bit **memory element**, and registers are built from D flip-flops.
+- **JK:** feeding $Q$ and $Q'$ back into the input gates makes J=K=1 **toggle** ($Q_{t+1} = Q_t'$) instead of being invalid. **T flip-flop:** JK with J and K tied together.
+- **Master–slave:** two flip-flops; the master gets the clock and the slave gets the inverted clock. The master works in the first half of the pulse and the slave copies it in the second half.
+- **Excitation tables** (what input causes $Q_t \to Q_{t+1}$):
+
+| $Q_t \to Q_{t+1}$ | S R | J K | D | T |
+|---|---|---|---|---|
+| 0 → 0 | 0 X | 0 X | 0 | 0 |
+| 0 → 1 | 1 0 | 1 X | 1 | 1 |
+| 1 → 0 | 0 1 | X 1 | 0 | 1 |
+| 1 → 1 | X 0 | X 0 | 1 | 0 |
+
+- **Assignment: characteristic equations from the K-map:** SR $Q_{t+1} = S + R'Q_t$ (with $SR = 0$), JK $Q_{t+1} = JQ_t' + K'Q_t$, D $Q_{t+1} = D$, T $Q_{t+1} = T \oplus Q_t$.
 
 ### Hinglish
 Characteristic table batata hai "Inputs diye hain, next state kya hogi?" aur Excitation table batata hai "$Q_n$ se $Q_{n+1}$ jaana hai, toh inputs kya dein?". JK mein `J=K=1` pe toggle hota hai, par agar clock pulse zyada der HIGH rahi toh race-around ho jaata hai — iska ilaaj hai Master-Slave ya Edge-triggering!
@@ -405,6 +506,8 @@ Characteristic table batata hai "Inputs diye hain, next state kya hogi?" aur Exc
 **Applications:** 1-bit binary storage, frequency division ($\div 2^n$), shift registers, counters, switch debouncing, and state machines.
 
 ## t-registers | Shift registers & serial data transfer | sims:
+> **Priority:** **Taught in class** · 8 marks across past papers
+
 A **register** is a group of $n$ D flip-flops sharing a common clock to store an $n$-bit word. A **shift register** connects each flip-flop output to the next flip-flop's input so data shifts one bit per clock pulse.
 
 **Four Modes of Shift Registers (e.g., IC 7495 / 74194 universal):**
@@ -416,6 +519,13 @@ A **register** is a group of $n$ D flip-flops sharing a common clock to store an
 **Serial Data Transfer between Registers:** To transfer an $n$-bit word from Register A to Register B using one wire, shift `SO` of A into `SI` of B for $n$ clock pulses (often feeding A's output back to A's input to preserve A's data).
 
 **Sequence Generator:** Uses a shift register with feedback logic (e.g., LFSR with XOR feedback) to generate a desired periodic bit sequence.
+
+#### From class
+- **Register:** a group of flip-flops sharing one clock. All of them are the same type and from the same logic family.
+- **Load / store:** *load* = memory → processor; *store* = processor → memory; *read/fetch* = the processor reads an instruction or data from memory.
+- **Register with (parallel) load:** with Load = 1 each input $I_i$ is clocked into its flip-flop ($S = I\cdot\text{Load}$, $R = I'\cdot\text{Load}$). With Load = 0, $S = R = 0$ and the register holds its value.
+- **Serial transfer A → B:** the clock is ANDed with a **Shift** control. While Shift = 1 (for $n$ pulses on an $n$-bit register), A's serial output enters B, and is also fed back into A so A keeps its data.
+- **Four shift registers:** SISO, SIPO, PISO, PIPO. **PIPO is the fastest** because it needs only one clock cycle.
 
 ### Hinglish
 Char types yaad rakhna: SISO, SIPO, PISO, PIPO. Serial-to-parallel converter matlab SIPO, aur Parallel-to-serial matlab PISO. Serial transfer mein wire sirf 1 lagti hai par $n$ clock pulses kharch hote hain; parallel transfer mein $n$ wires lagti hain par 1 clock mein kaam khatam!
@@ -434,6 +544,8 @@ Char types yaad rakhna: SISO, SIPO, PISO, PIPO. Serial-to-parallel converter mat
 **Applications of Shift Registers:** Serial-to-parallel & parallel-to-serial conversion, digital time delay, ring/Johnson counters, multiplication/division by 2, and pseudo-random sequence generation.
 
 ## t-counters | Ripple, synchronous, up-down & ring counters | sims: counter?kind=ripple&bits=3 ; counter?kind=sync&bits=3 ; counter?kind=ring&bits=3 ; counter?kind=johnson&bits=3
+> **Priority:** **Taught in class** (ripple, BCD, synchronous up and up-down); ring/Johnson were not · 32 marks across past papers · high priority
+
 A **counter** cycles through a predetermined sequence of states on clock pulses. An $n$-bit counter has at most $2^n$ states (**MOD-$2^n$**).
 
 - **Ripple (Asynchronous) Counter:** Only the LSB flip-flop receives the external `CLK`; each subsequent flip-flop is clocked by the previous flip-flop's $Q$ (down-count on +ve edge / up-count on -ve edge) or $Q'$. Simple hardware, but cumulative propagation delay ($n \cdot t_{pd}$) causes decoding spikes and limits max clock frequency.
@@ -442,6 +554,13 @@ A **counter** cycles through a predetermined sequence of states on clock pulses.
 - **Ring Counter:** $n$-bit SIPO shift register with $Q_{n-1}$ fed back to $D_0$, initialized to `100...0`. Gives $n$ states (MOD-$n$).
 - **Johnson (Twisted Ring) Counter:** Feeds $Q'_{n-1}$ back to $D_0$. Gives $2n$ glitch-free states (MOD-$2n$).
 - **Special Counter ICs:** 7490 (Decade/MOD-10), 7493 (4-bit ripple), 74163 (4-bit synchronous).
+
+#### From class
+- **Counter:** counts clock pulses. A 4-bit counter needs 4 flip-flops (0000 → 1111). A clock going 1 → 0 is the **negative edge**.
+- **Ripple (asynchronous) counter:** JK flip-flops with J=K=1. Only the first gets the clock; each next one is clocked by the previous $Q$. Each stage depends on the one before, so delays add up.
+- **BCD (mod-10) ripple counter:** counts 0000 → 1001, then goes back to 0000 instead of reaching 1010 (feedback from $Q_8$ and $Q_2$ resets it).
+- **Synchronous up counter (T flip-flops):** all flip-flops share the clock. $T_0 = 1$, $T_1 = Q_0$, $T_2 = Q_0Q_1$, $T_3 = Q_0Q_1Q_2$ (a bit toggles when all lower bits are 1).
+- **Up–down counter:** $T_i = \text{Up}\cdot(Q_0\cdots Q_{i-1}) + \text{Down}\cdot(Q_0'\cdots Q_{i-1}')$. Counting down, a bit toggles when all lower bits are 0 (0000 → 1111 → 1110 …).
 
 ### Hinglish
 Ripple counter mein clock sirf pehle flip-flop ko milti hai (baaki peeche wale ke $Q$ se chalte hain — isliye delay badhta hai), jabki Synchronous counter mein sabko ek saath common clock milti hai! Ring counter mein $n$ states hoti hain, Johnson mein $2n$ states.
@@ -469,6 +588,8 @@ Count sequence: `000 -> 001 -> 010 -> 011 -> 100 -> 101 -> 110 -> 111 -> 000`.
 # Unit 4 | A/D and D/A converters
 
 ## t-dac | Digital-to-analog converters (DAC) & specifications | sims: dac?kind=weighted&bits=4&d=1011 ; dac?kind=r2r&bits=4&d=1011
+> **Priority:** **Taught in class** well · 19 marks across past papers
+
 A **Digital-to-Analog Converter (DAC)** converts an $n$-bit binary code $D = b_{n-1}\dots b_0$ into a proportional analog voltage or current:
 $$V_{out} = V_{FS} \cdot \sum_{i=0}^{n-1} b_i 2^{i-n}$$
 where $V_{FS}$ is the reference/full-scale weight.
@@ -483,6 +604,10 @@ $$V_{out} = -V_{ref} \frac{R_f}{R} \left(b_{n-1} + \frac{b_{n-2}}{2} + \dots + \
 - **Resolution:** $\frac{1}{2^n}$ or step size $\Delta V = \frac{V_{ref}}{2^n}$ (or $\frac{V_{FS}}{2^n - 1}$).
 - **Accuracy & Linearity (INL/DNL):** Deviation from the ideal straight line; **Monotonicity** guarantees $V_{out}$ never decreases as digital input increases.
 - **Settling Time:** Time for output to settle within $\pm \frac{1}{2}\text{ LSB}$ after an input change.
+
+#### From class
+- **Resolution (step size):** $\Delta V = \dfrac{V_R}{2^N}$ for an $N$-bit converter. More bits give a smaller step and a finer output.
+- **Op-amp basics used in both converters:** an inverting amplifier gives $V_o = -\dfrac{R_f}{R_{in}}V_{in}$ (the − input is a virtual ground). An inverting **summing** amplifier adds weighted currents, which is exactly what a weighted-resistor or R-2R DAC does.
 
 ### Hinglish
 Binary Weighted DAC mein har bit ke liye resistor double hota jaata hai ($R, 2R, 4R, 8R\dots$), isliye 8–12 bit mein fabrication mushkil ho jaati hai. R-2R Ladder mein sirf do hi values ($R$ aur $2R$) chahiye — isliye real ICs mein R-2R hi use hota hai!
@@ -505,6 +630,8 @@ $$V_{out} = V_{ref}\frac{R_f}{R}\left(b_3 + \frac{b_2}{2} + \frac{b_1}{4} + \fra
 **R-2R Ladder DAC:** Uses only $R$ and $2R$ resistors, gives constant input impedance, and is easily fabricated in ICs like DAC0808.
 
 ## t-adc | Sample-and-hold & analog-to-digital converters (ADC) | sims: adc?kind=sar&vin=5.3&vref=10&bits=4
+> **Priority:** **Taught in class** well · 40 marks across past papers · top priority
+
 **ADC Process:** Converting a continuous analog voltage into an $n$-bit digital word takes three steps:
 1. **Sampling** (via a **Sample-and-Hold** circuit using an analog switch + holding capacitor $C_H$ + buffer op-amp to keep $V_{in}$ constant during conversion, obeying Nyquist rate $f_s \ge 2f_{\max}$).
 2. **Quantization:** Rounding the held voltage into one of $2^n$ discrete levels (step size $Q = \frac{V_{ref}}{2^n}$, quantization error $\le \pm Q/2$).
@@ -516,6 +643,21 @@ $$V_{out} = V_{ref}\frac{R_f}{R}\left(b_3 + \frac{b_2}{2} + \frac{b_1}{4} + \fra
 - **Counter (Ramp) ADC:** Increments a binary counter driving a DAC until $V_{DAC} \ge V_{in}$; takes up to $2^n$ clocks.
 - **Dual-Slope ADC:** Integrates $V_{in}$ for fixed time $T_1$, then de-integrates $-V_{ref}$ for measured time $T_2 = T_1 \frac{V_{in}}{V_{ref}}$. Slowest, but cancels $RC$ drift and rejects 50/60 Hz AC noise (used in digital multimeters).
 - **V-to-F / V-to-T ADCs:** Convert $V_{in}$ to proportional frequency or pulse width and count pulses over a gate period.
+
+#### From class
+- **Block diagram:** analog in → **sample & hold** → **quantization & encoding** → digital out. Resolution $\Delta V = V_R/2^N$.
+- **Single-slope ADC:** an integrator makes a ramp, a comparator watches it, and a counter counts clock pulses until the ramp reaches $V_i$. Count $\propto T \propto V_i$. **Drawback:** the ramp slope depends on $RC$, which drifts with temperature and ageing.
+- **Dual-slope ADC:** integrate $V_i$ for a fixed time $T_1$, then integrate $-V_R$ back to zero and measure $T_2$: $T_2 = T_1\dfrac{V_i}{V_R}$. $RC$ cancels out, so it is the **most accurate but slow**. Used in measuring instruments (digital multimeters).
+- **SAR ADC (binary search):** for 4 bits, try 1000. If $V_{in} \ge V_{DAC}$ keep the 1, otherwise clear it, then try the next bit (0100 or 1100) and so on. After $N$ clocks all bits are decided.
+
+#### Sigma-delta (Σ-Δ) ADC (taught in class; not in the syllabus or past papers)
+A loop of four blocks, repeated every clock:
+1. **Difference:** $X_2 = X_1 - X_5$ (input minus feedback).
+2. **Integrator:** adds $X_2$ to its running total ($X_3$).
+3. **Comparator (1-bit quantiser):** $X_4 = 1$ if $X_3 > 0$, else 0.
+4. **1-bit DAC:** feeds back $X_5 = +1$ or $-1$.
+
+The output is a fast stream of 1s and 0s whose **density of 1s is proportional to the input**. A digital filter (decimator) averages it into an N-bit result. It gives high resolution from very simple analog parts.
 
 ### Hinglish
 3 ADCs ka golden comparison yaad rakho: **Flash** = sabse fast ($2^n-1$ comparators, e.g. 8-bit mein $255$), **SAR** = balanced binary search ($n$ clocks), aur **Dual-Slope** = sabse accurate & noise-free (multimeters mein).
@@ -540,6 +682,8 @@ Vin --->(+) Comparator ---> [ SAR Logic ] ---> Digital Out
 # Unit 5 | Semiconductor memories and Programmable logic devices
 
 ## t-memory | Memory organization, hierarchy & RAM/ROM/CAM/CCD | sims:
+> **Priority:** **Basics only in class** (what RAM, ROM and its types are) · 23 marks across past papers
+
 **Memory Organization:** A memory of size $2^k \times m$ stores $2^k$ words of $m$ bits each using $k$ address lines, $m$ data lines, and `RD`/`WR`/`CS` control signals.
 - **Expanding Memory:** To increase **word size** ($m \to 2m$), connect chips in parallel sharing address lines. To increase **capacity** ($2^k \to 2^{k+p}$), connect chips with lower $k$ address lines shared and upper $p$ address lines fed to a $p \times 2^p$ decoder driving Chip Select (`CS`).
 
@@ -550,6 +694,9 @@ Vin --->(+) Comparator ---> [ SAR Logic ] ---> Digital Out
 - **ROM (Non-volatile):** **Masked ROM** (factory programmed), **PROM** (one-time fuse programmable), **EPROM** (UV-light erasable), **EEPROM / Flash** (electrically erasable).
 - **Sequential Memories:** Data accessed sequentially rather than randomly, e.g., **CCD (Charge Coupled Device)** shift-register-like storage and magnetic tape.
 - **CAM (Content Addressable Memory / Associative):** Searched by **data content** in parallel rather than by address; returns match location in 1 cycle (used in TLBs and cache tags).
+
+#### From class
+Only definitions were covered: **ROM** (non-volatile; read only in normal use) and its types **Mask ROM** (programmed at the factory), **PROM** (programmed once by the user), **EPROM** (erased with UV light), **EEPROM** (erased electrically, byte by byte) and **Flash** (erased electrically in blocks), plus **RAM** (read/write, volatile). Learn the definitions well; memory organisation and expansion come from past papers, so practise those answers.
 
 ### Hinglish
 Memory hierarchy ka simple rule: jitna tez memory (access time kam), utna mehenga (cost zyada)! SRAM flip-flop se banta hai (tez, no refresh), DRAM capacitor se (sasta, refresh zaroori). Aur CAM mein address nahi dete — content daalte hain aur matching address mil jaata hai!
@@ -570,6 +717,8 @@ Use 4 chips. Connect lower 10 address lines ($A_9\text{–}A_0$) to all 4 chips 
 **Key Memory Types:** ROM (non-volatile, stores firmware/BIOS), SRAM/DRAM (volatile main/cache memory), CAM (parallel content-based search), CCD (serial charge-packet memory).
 
 ## t-pld | Programmable logic devices (ROM, PLA, PAL, CPLD, FPGA) | sims:
+> **Priority:** **Not taught in class** · 32 marks across past papers; learn the past-paper answers only
+
 **Programmable Logic Devices (PLDs)** are ICs containing uncommitted arrays of AND and OR gates (or programmable logic blocks) customized for a user's Boolean functions.
 
 **Three Classic Sum-of-Products PLDs:**
@@ -580,6 +729,9 @@ Use 4 chips. Connect lower 10 address lines ($A_9\text{–}A_0$) to all 4 chips 
 **High-Density PLDs:**
 - **CPLD (Complex PLD):** Integrates multiple PAL-like macrocell blocks on one chip connected via a **Programmable Interconnect Array (PIA)**; non-volatile (EEPROM/Flash based), predictable timing.
 - **FPGA (Field Programmable Gate Array):** Array of **Configurable Logic Blocks (CLBs)** (using Look-Up Tables + flip-flops), programmable routing channels, and I/O blocks. SRAM-based (volatile, needs boot PROM), supports massive gate counts (millions of gates) and complex sequential designs.
+
+#### Class note
+PLDs were not taught. Past papers still give them 32 marks, so learn the definitions and the PLA/PAL comparison from the past-paper answers.
 
 ### Hinglish
 Teeno simple PLDs ka chart yaad rakhna: **PROM** = Fixed AND + Prog OR, **PAL** = Prog AND + Fixed OR, **PLA** = Dono Programmable! Aur bade bhaiyon mein: **CPLD** = PAL blocks + non-volatile, **FPGA** = CLBs (LUTs) + SRAM-based + huge logic capacity.
