@@ -679,7 +679,7 @@ Vin --->(+) Comparator ---> [ SAR Logic ] ---> Digital Out
 
 **Dual-Slope ADC:** Integrates $V_{in}$ for $2^n$ counts ($T_1$), then integrates $-V_{ref}$ until integrator crosses $0\text{ V}$ ($T_2$). Since $V_{in} = V_{ref}(T_2/T_1)$, accuracy is independent of $R, C$, and clock drift.
 
-# Unit 5 | Semiconductor memories and Programmable logic devices
+# Unit 5 | Semiconductor memories
 
 ## t-memory | Memory organization, hierarchy & RAM/ROM/CAM/CCD | sims:
 > **Priority:** **Basics only in class** (what RAM, ROM and its types are) · 23 marks across past papers
@@ -715,6 +715,8 @@ As access time decreases, cost per bit increases and storage capacity decreases.
 Use 4 chips. Connect lower 10 address lines ($A_9\text{–}A_0$) to all 4 chips in parallel; feed upper 2 address lines ($A_{11}, A_{10}$) to a 2:4 decoder whose outputs enable the `CS` pin of one chip at a time.
 
 **Key Memory Types:** ROM (non-volatile, stores firmware/BIOS), SRAM/DRAM (volatile main/cache memory), CAM (parallel content-based search), CCD (serial charge-packet memory).
+
+# Extra | Not taught in class
 
 ## t-pld | Programmable logic devices (ROM, PLA, PAL, CPLD, FPGA) | sims:
 > **Priority:** **Not taught in class** · 32 marks across past papers; learn the past-paper answers only

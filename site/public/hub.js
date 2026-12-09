@@ -110,6 +110,7 @@ function toast(msg) {
 }
 
 // ───────── content parsing ─────────
+const uLab = (u) => (u.extra ? 'Extra' : `Unit ${u.n}`), uShort = (u) => (u.extra ? 'Extra' : `U${u.n}`)
 const isFence = (l) => /^ {0,3}(```|~~~)/.test(l)
 function parseRef(s) {
   s = (s || '').trim(); if (!s) return null
@@ -134,6 +135,7 @@ function parseNotes(txt) {
     if (!fence && !f) {
       let m
       if ((m = line.match(/^# Unit\s*(\d+)\s*[|:–—-]\s*(.+)$/i))) { u = { n: +m[1], title: m[2].trim(), topics: [] }; units.push(u); t = null; continue }
+      if ((m = line.match(/^# Extra\s*[|:–—-]\s*(.+)$/i))) { u = { n: 'Extra', extra: true, title: m[1].trim(), topics: [] }; units.push(u); t = null; continue }
       if ((m = line.match(/^## (t-[\w-]+)\s*\|\s*([^|]+?)\s*(?:\|\s*sims:\s*(.*))?$/))) {
         if (!u) { u = { n: 0, title: 'Topics', topics: [] }; units.push(u) }
         t = { id: m[1], title: m[2].trim(), sims: (m[3] || '').split(';').map(parseRef).filter(Boolean), body: '', hinglish: '', exam: '', code: [], videos: '', unit: u }
@@ -342,8 +344,9 @@ function sideHtml(s, C, r) {
   return `<aside class="side" id="side" aria-label="${esc(s.name)} topics">
     <div class="side-h"><a href="#${s.id}"><b>${esc(s.name)}</b></a><span class="small muted">${fmtDate(s)} · ${until(examAt(s)) || 'done'}</span>
       <button class="btn icon-btn ghost side-x" type="button" data-act="side-close" title="Hide topics" aria-label="Hide topics">✕</button></div>
-    ${C.units.map((u) => `<div class="side-u"><div class="eyebrow">Unit ${u.n}</div><div class="side-ut">${esc(u.title)}</div>
-      ${u.topics.map((t) => `<a href="${topicHref(s, C, t)}" ${r.a === t.id ? 'aria-current="page"' : ''}><i class="dot l${lv(s.id, t.id)}" data-dot="${s.id}/${t.id}" title="${esc(t.title)}: ${LV_LONG[lv(s.id, t.id)]}"></i><span>${esc(t.title)}</span>${C.asked[t.id] ? `<small title="Asked in past papers">${C.asked[t.id].length}×</small>` : ''}</a>`).join('')}</div>`).join('')
+    ${C.units.map((u) => { const links = u.topics.map((t) => `<a href="${topicHref(s, C, t)}" ${r.a === t.id ? 'aria-current="page"' : ''}><i class="dot l${lv(s.id, t.id)}" data-dot="${s.id}/${t.id}" title="${esc(t.title)}: ${LV_LONG[lv(s.id, t.id)]}"></i><span>${esc(t.title)}</span>${C.asked[t.id] ? `<small title="Asked in past papers">${C.asked[t.id].length}×</small>` : ''}</a>`).join('')
+      return u.extra ? `<details class="side-u extra" ${u.topics.some((t) => t.id === r.a) ? 'open' : ''}><summary><span class="eyebrow">Extra</span><span class="side-ut">${esc(u.title)}</span></summary>${links}</details>`
+        : `<div class="side-u"><div class="eyebrow">${uLab(u)}</div><div class="side-ut">${esc(u.title)}</div>${links}</div>` }).join('')
       || '<p class="small muted">Notes are being written.</p>'}
   </aside>`
 }
@@ -352,13 +355,13 @@ function overviewHtml(s, C) {
   const top = Object.entries(C.asked).sort((a, b) => b[1].length - a[1].length).slice(0, 6)
   return `<header class="ov-h"><div class="eyebrow">${fmtDate(s, { weekday: 'long', day: 'numeric', month: 'long' })} · ${until(examAt(s)) || 'done'} to go</div>
       <h1>${esc(s.full)}</h1>
-      <div class="row spread small"><span>${C.topics.length} topics in ${C.units.length} units</span><span>Ready <b data-ready="${s.id}">${Math.round(ready(s.id, C) * 100)}%</b></span></div>${segbar(s.id, C)}</header>
+      <div class="row spread small"><span>${C.topics.length} topics in ${C.units.filter((u) => !u.extra).length} units</span><span>Ready <b data-ready="${s.id}">${Math.round(ready(s.id, C) * 100)}%</b></span></div>${segbar(s.id, C)}</header>
     ${C.intro ? `<div class="md small muted">${mdc(C.intro)}</div>` : ''}
     <div class="row ov-more">${s.sims.some((x) => SIMS[x]) || C.topics.some((t) => t.sims.length) ? `<a class="btn sm" href="#${s.id}/viz">All visualisers</a>` : ''}${C.topics.some((t) => t.code.length) ? `<a class="btn sm" href="#${s.id}/code">All ${C.topics.reduce((a, t) => a + t.code.length, 0)} programs</a>` : ''}</div>
     ${top.length ? `<section class="card flat"><h3>Asked most in past papers</h3><ol class="most">${top.map(([id, qs]) => `<li><a href="${C.byId[id] ? topicHref(s, C, C.byId[id]) : `#${s.id}/${id}`}">${esc(C.byId[id]?.title || id)}</a> <span class="chip">${qs.length}×</span></li>`).join('')}</ol></section>` : ''}
-    <div class="units">${C.units.map((u) => `<section class="card flat unit"><div class="eyebrow">Unit ${u.n}</div><h3>${esc(u.title)}</h3>
+    <div class="units">${C.units.map((u) => `${u.extra ? `<details class="card flat unit extra"><summary><span class="eyebrow">Extra</span><h3>${esc(u.title)}</h3></summary>` : `<section class="card flat unit"><div class="eyebrow">${uLab(u)}</div><h3>${esc(u.title)}</h3>`}
       <ul>${u.topics.map((t) => `<li><a href="${topicHref(s, C, t)}"><i class="dot l${lv(s.id, t.id)}" data-dot="${s.id}/${t.id}" title="${esc(t.title)}: ${LV_LONG[lv(s.id, t.id)]}"></i>${esc(t.title)}</a>
-        ${t.sims.length ? '<span class="chip" title="Has a step-by-step visualiser">▶ sim</span>' : ''}${t.code.length ? `<span class="chip" title="Runnable programs">${t.code.length} code</span>` : ''}${C.asked[t.id] ? `<span class="chip">${C.asked[t.id].length}× asked</span>` : ''}</li>`).join('')}</ul></section>`).join('')}</div>`
+        ${t.sims.length ? '<span class="chip" title="Has a step-by-step visualiser">▶ sim</span>' : ''}${t.code.length ? `<span class="chip" title="Runnable programs">${t.code.length} code</span>` : ''}${C.asked[t.id] ? `<span class="chip">${C.asked[t.id].length}× asked</span>` : ''}</li>`).join('')}</ul>${u.extra ? '</details>' : '</section>'}`).join('')}</div>`
 }
 const playing = new Set()
 const ytEmbed = (id, autoplay) => `<iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0${autoplay ? '&autoplay=1' : ''}" title="YouTube video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`
@@ -379,7 +382,7 @@ function topicHtml(s, C, t, sub) {
     ${t.exam.trim() ? `<section class="exam-ans"><h2>Exam answer</h2><div class="callout exam md">${mdc(t.exam)}</div></section>` : ''}
     ${t.hinglish.trim() ? `<details class="hinglish"><summary>Hinglish tip</summary><div class="md">${mdc(t.hinglish)}</div></details>` : ''}`
   return `<article class="topic">
-    <header class="t-h"><div class="eyebrow"><a href="#${s.id}/learn">Topics</a> · Unit ${t.unit.n} · ${esc(t.unit.title)}</div><h1>${esc(t.title)}</h1>
+    <header class="t-h"><div class="eyebrow"><a href="#${s.id}/learn">Topics</a> · ${uLab(t.unit)} · ${esc(t.unit.title)}</div><h1>${esc(t.title)}</h1>
       <div class="row t-lv"><span class="small muted">How well do you know it?</span>
         <div class="seg lv" role="group" aria-label="How well you know this topic" data-lvseg="${s.id}/${t.id}">${LV.map((l, k) => `<button type="button" data-act="lv" data-l="${k}" aria-pressed="${lv(s.id, t.id) === k}" title="${LV_LONG[k]}">${l}</button>`).join('')}</div>
         <button class="btn sm ghost" type="button" data-act="ask-topic">Ask AI about this</button></div></header>
@@ -397,7 +400,7 @@ function codeTabHtml(s, C, r) {
   if (!n) return `<h1>Code</h1><p class="callout">No programs for ${esc(s.name)}.</p>`
   return `<h1>Code</h1><p class="muted">${n} programs you can edit and run, grouped by topic.</p>
     <nav class="code-jump row" aria-label="Jump to a topic">${ts.map((t) => `<a class="btn sm" href="#${s.id}/code/${t.id}" ${r.b === t.id ? 'aria-current="page"' : ''}>${esc(t.title.replace(/`/g, ''))} <span class="muted">${t.code.length}</span></a>`).join('')}</nav>
-    ${C.units.map((u) => { const us = u.topics.filter((t) => t.code.length); return us.length ? `<div class="eyebrow code-unit">Unit ${u.n} · ${esc(u.title)}</div>
+    ${C.units.map((u) => { const us = u.topics.filter((t) => t.code.length); return us.length ? `<div class="eyebrow code-unit">${uLab(u)} · ${esc(u.title)}</div>
       ${us.map((t) => `<section class="code-topic" id="code-${t.id}"><h2><a href="#${s.id}/${t.id}">${esc(t.title)}</a></h2>${t.code.map((c, k) => codeHtml(`${s.id}/${t.id}/${k}`, c)).join('')}</section>`).join('')}` : '' }).join('')}`
 }
 
@@ -441,7 +444,7 @@ function linesHtml(s, C, w) {
   const short = (x) => { x = x.replace(/`/g, ''); if (x.length <= 26) return x; x = x.replace(/\s*[(:&,].*$/, ''); return x.length <= 26 ? x : x.slice(0, 26).replace(/\s+\S*$/, '') + '…' }
   return `<section class="card flat mm-lines"><div class="row spread"><h3>Topic lines</h3><span class="legend small muted">${LV_LONG.map((l, i) => `<span><i class="sw l${i}"></i>${l}</span>`).join(' ')}</span></div><p class="small muted">Each station is a topic; the number under it is the marks it carries per paper. Click a station to change how well you know it.</p>${C.units.map((u) => {
       const uw = u.topics.reduce((a, t) => a + (w[t.id] || 0), 0), ug = u.topics.reduce((a, t) => a + (w[t.id] || 0) * LV_F[lv(s.id, t.id)], 0)
-      return `<div class="mm-line"><div class="mm-u"><b>Unit ${u.n}</b><span class="small muted">${esc(u.title)}</span></div>
+      return `<div class="mm-line"><div class="mm-u"><b>${uLab(u)}</b><span class="small muted">${esc(u.title)}</span></div>
         <ol class="mm-st">${u.topics.map((t) => { const l = lv(s.id, t.id); return `<li><button type="button" class="st l${l}" data-act="lv-cycle" data-t="${t.id}" title="${esc(t.title)}: ${LV_LONG[l]} (click to change)" aria-label="${esc(t.title)}: ${LV_LONG[l]}">${l === 3 ? '✓' : ''}</button><a href="#${s.id}/${t.id}">${esc(short(t.title))}</a><small>${f1(w[t.id] || 0)}</small></li>` }).join('')}</ol>
         <span class="mm-uw small">${f1(ug)} / ${f1(uw)}</span></div>`
     }).join('')}</section>`
@@ -501,7 +504,7 @@ function dashHtml(s, C) {
       <div class="ubars">${C.units.map((u) => {
         const uw = u.topics.reduce((a, t) => a + (w[t.id] || 0), 0), ug = u.topics.reduce((a, t) => a + (w[t.id] || 0) * LV_F[lv(s.id, t.id)], 0)
         const v = uw ? ug / uw : u.topics.reduce((a, t) => a + LV_F[lv(s.id, t.id)], 0) / (u.topics.length || 1)
-        return `<span title="${esc(u.title)}">U${u.n}</span><div class="mm-bar"><i style="width:${v * 100}%"></i></div><span class="small muted">${Math.round(v * 100)}%</span>`
+        return `<span title="${esc(u.title)}">${uShort(u)}</span><div class="mm-bar"><i style="width:${v * 100}%"></i></div><span class="small muted">${Math.round(v * 100)}%</span>`
       }).join('')}</div>
     </section>
   </div>
@@ -526,7 +529,7 @@ function checkHtml(s, C) {
   const all = C.topics.flatMap((t) => [...(C.groups[t.id] || []).map((g) => gKeys(g).join(' ')), ...t.code.map((_, k) => `p:${t.id}/${k}`)])
   const nd = new Set(all).size, dn = [...new Set(all)].filter((k) => k.split(' ').every((x) => done(s.id, x))).length
   return `<div class="row spread"><h1>Checklist</h1><span class="small muted">${dn} / ${nd} ticked · ticking a past question moves its topic up to “${LV_LONG[2]}”</span></div>
-    ${C.units.map((u) => `<h2 class="ck-u"><span class="chip">U${u.n}</span> ${esc(u.title)}</h2><div class="ck-grid">${u.topics.map((t) => {
+    ${C.units.map((u) => `${u.extra ? '<details class="ck-extra"><summary>' : ''}<h2 class="ck-u"><span class="chip">${uShort(u)}</span> ${esc(u.title)}</h2>${u.extra ? '</summary>' : ''}<div class="ck-grid">${u.topics.map((t) => {
       const qs = C.groups[t.id] || [], qd = qs.filter((g) => gDone(s.id, g)).length, pd = t.code.filter((_, k) => done(s.id, `p:${t.id}/${k}`)).length
       return `<article class="card flat ck"><h3><a href="#${s.id}/${t.id}">${esc(t.title)}</a></h3>
         <div class="seg lv" role="group" aria-label="How well you know this topic" data-lvseg="${s.id}/${t.id}">${LV.map((l, k) => `<button type="button" data-act="lv" data-l="${k}" aria-pressed="${lv(s.id, t.id) === k}" title="${LV_LONG[k]}">${l}</button>`).join('')}</div>
@@ -534,7 +537,7 @@ function checkHtml(s, C) {
         ${qs.length || t.code.length ? `<ul class="ck-list">${qs.map((g) => gItem(s, C, g, t, 110)).join('')}
           ${t.code.map((c, k) => `<li class="${done(s.id, `p:${t.id}/${k}`) ? 'done' : ''}"><label><input type="checkbox" data-act="tick" data-k="p:${t.id}/${k}" ${done(s.id, `p:${t.id}/${k}`) ? 'checked' : ''}><span><code>program</code> ${esc(c.title)}</span></label><a class="btn sm" href="#${s.id}/${t.id}/code">Code</a></li>`).join('')}</ul>` : ''}
       </article>`
-    }).join('')}</div>`).join('')}`
+    }).join('')}</div>${u.extra ? '</details>' : ''}`).join('')}`
 }
 
 // ───────── sim player ─────────
@@ -670,7 +673,7 @@ function vizHtml(s, C, r) {
       <nav class="viz-list" aria-label="Visualisers">
         ${first.length ? `<div class="eyebrow">Do these first: taught in class and most asked</div><ul class="viz-first">${first.map((t) => `<li class="viz-topic"><a href="#${s.id}/${esc(t.id)}">${esc(t.title)}</a> <span class="chip">${t.prio.rank === 3 ? 'Top' : 'High'} · ${t.prio.marks} marks</span></li>${t.sims.map((ref) => li({ t, ref }, '')).join('')}`).join('')}</ul>` : ''}
         ${free.length ? `<div class="eyebrow">Free play</div><div class="row">${free.map((x) => `<a class="btn sm" href="#${s.id}/viz/${x}" ${cur.name === x && !Object.keys(cur.q).length ? 'aria-current="page"' : ''}>${esc(SIMS[x].title)}</a>`).join('')}</div>` : ''}
-        ${C.units.map((u) => { const items = u.topics.flatMap((t) => t.sims.map((ref) => ({ t, ref }))); return items.length ? `<div class="eyebrow">Unit ${u.n} examples</div><ul>${items.map((x) => li(x, x.t.prio?.rank === -1 ? 'not taught' : '')).join('')}</ul>` : '' }).join('')}
+        ${C.units.map((u) => { const items = u.topics.flatMap((t) => t.sims.map((ref) => ({ t, ref }))); return items.length ? `<div class="eyebrow">${uLab(u)} examples</div><ul>${items.map((x) => li(x, x.t.prio?.rank === -1 ? 'not taught' : '')).join('')}</ul>` : '' }).join('')}
       </nav>
       <div class="viz-main">${curT ? `<p class="viz-from">Example from the topic <a href="#${s.id}/${esc(curT.id)}">${esc(curT.title)}</a></p>` : ''}${simHtml(cur)}</div>
     </div>`
