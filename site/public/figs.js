@@ -1,6 +1,15 @@
 // Vector copies of the text diagrams in the notes. A fence written as ```text fig=NAME renders the
 // notes' ASCII on the left and FIGS[NAME]() on the right (see md.js).
-import { Sch, univSvg, blocks, exprSvg, faSvg, transferSvg, counterSvg, dacSvg, sarSvg, V, NAND, AND, OR, NOT } from './circ.js'
+import { Sch, univSvg, blocks, exprSvg, faSvg, haSvg, rippleSvg, claSvg, bcdSvg, busSvg, regSvg, ffSvg, transferSvg, counterSvg, dacSvg, sarSvg, V, NAND, AND, OR, NOT } from './circ.js'
+
+const carries = (A, B, c = 0) => { const n = A.length, rc = [c]; for (let i = 0; i < n; i++) { const a = +A[n - 1 - i], b = +B[n - 1 - i]; rc.push((a & b) | ((a ^ b) & rc[i])) } return rc }
+const decBus = (demux) => {
+  const sel = '101', k = 5, sn = demux ? ['S2', 'S1', 'S0'] : ['A', 'B', 'C'], lab = [...Array(8).keys()].map((i) => (demux ? 'Y' : 'D') + i)
+  const db = sn.flatMap((nm, j) => [{ name: nm, v: +sel[j] }, { name: nm + "'", v: 1 - +sel[j], inv: 2 * j }]).concat([{ name: demux ? 'D' : 'E', v: 1 }])
+  const dg = [...Array(8).keys()].map((i) => ({ ins: [0, 1, 2].map((j) => 2 * j + ((i >> (2 - j)) & 1 ? 0 : 1)).concat([6]), name: lab[i], v: +(i === k), t: i + 2 }))
+  return busSvg(db, dg, Infinity, { label: demux ? '1-to-8 demultiplexer gates, data D = 1 sent to Y5 (S2S1S0 = 101)' : '3-to-8 decoder with enable E, input ABC = 101 turns on D5' })
+}
+
 
 const tw = (s) => Math.max(...String(s).split('\n').map((l) => l.length)) * 7.4 + 22
 // a row of boxes joined by arrows; items are strings or node objects ({ t, e: label on the arrow into it, ... })
@@ -162,6 +171,59 @@ export const FIGS = {
     nodes.lg = { x: x0 + 4 * c, y: 70, w: 160, h: 120, t: 'IOB = input/output block\nCLB = logic block\n(LUT + flip-flop)\nthick lines = routing\nchannels, programmed\nby SRAM bits', shape: 'text', tc: 'gl' }
     return blocks(x0 + 4 * c + 170, y0 + 4 * 62, nodes, edges, { label: 'FPGA layout: logic blocks in a grid, I/O blocks round the edge, routing between them' })
   },
+  'de-ha': () => haSvg(1, 1),
+  'de-padd': () => { const A = '1011', B = '0110'; return rippleSvg(A, B, B, carries(A, B), Infinity) },
+  'de-cla': () => { const A = '1011', B = '0110'; return claSvg(A, B, 0) },
+  'de-bcd': () => bcdSvg(7, 5, 0),
+  'de-mux': () => {
+    const I = '0110', s1 = 1, s0 = 0, k = 2
+    const mb = [{ name: 'S1', v: s1 }, { name: "S1'", v: 1 - s1, inv: 0 }, { name: 'S0', v: s0 }, { name: "S0'", v: 1 - s0, inv: 2 }, ...[...I].map((x, j) => ({ name: 'I' + j, v: +x }))]
+    const mg = [0, 1, 2, 3].map((j) => ({ ins: [j & 2 ? 0 : 1, j & 1 ? 2 : 3, 4 + j], name: 'AND ' + j, v: +(j === k && I[j] === '1'), t: j + 2 }))
+    return busSvg(mb, mg, Infinity, { join: { name: 'Y', v: +I[k], t: 6 }, label: '4-to-1 multiplexer: S1S0 = 10 passes I2 to Y' })
+  },
+  'de-dec': () => decBus(false),
+  'de-demux': () => decBus(true),
+  'de-enc': () => {
+    const k = 5, eb = [...Array(8).keys()].map((i) => ({ name: 'D' + i, v: +(i === k) }))
+    const eg = [[4, 5, 6, 7], [2, 3, 6, 7], [1, 3, 5, 7]].map((L, j) => ({ type: 'or', ins: L, name: 'Y' + (2 - j), v: +L.includes(k), t: j + 2 }))
+    return busSvg(eb, eg, Infinity, { pitch: 80, label: '8-to-3 encoder: D5 = 1 gives Y2Y1Y0 = 101' })
+  },
+  'de-ff-sr': () => ffSvg('SR', ['S', 'R'], [1, 0], 0, 1, { note: 'S=1, R=0 sets Q to 1' }),
+  'de-ff-jk': () => ffSvg('JK', ['J', 'K'], [1, 1], 0, 1, { clk: true, note: 'J=K=1: Q toggles on the clock' }),
+  'de-ff-d': () => ffSvg('D', ['D'], [1], 0, 1, { clk: true, note: 'Q takes D on the clock edge' }),
+  'de-ff-t': () => ffSvg('T', ['T'], [1], 1, 0, { clk: true, note: 'T=1: Q toggles' }),
+  'de-ms': () => {
+    const nodes = {
+      s: { x: 4, y: 24, w: 30, h: 20, t: 'S', shape: 'text', tc: 'pl' }, r: { x: 4, y: 84, w: 30, h: 20, t: 'R', shape: 'text', tc: 'pl' },
+      m: { x: 60, y: 14, w: 110, h: 100, t: 'Master\nSR flip-flop\n(CLK = 1)' },
+      sl: { x: 250, y: 14, w: 110, h: 100, t: 'Slave\nSR flip-flop\n(CLK′ = 1)' },
+      q: { x: 384, y: 24, w: 30, h: 20, t: 'Q', shape: 'text', tc: 'pl' }, qn: { x: 384, y: 84, w: 30, h: 20, t: "Q'", shape: 'text', tc: 'pl' },
+      clk: { x: 4, y: 140, w: 40, h: 20, t: 'CLK', shape: 'text', tc: 'pl' }, inv: { x: 180, y: 136, w: 50, h: 28, t: 'NOT' },
+    }
+    const edges = [{ from: [34, 34], to: 'm:l.2' }, { from: [34, 94], to: 'm:l.8' }, { from: 'm:r.2', to: 'sl:l.2', label: 'Y' }, { from: 'm:r.8', to: 'sl:l.8', label: "Y'" },
+      { from: 'sl:r.2', to: [384, 34] }, { from: 'sl:r.8', to: [384, 94] }, { from: [44, 150], to: 'm:b', via: [[115, 150]] }, { from: [115, 150], to: 'inv:l' }, { from: 'inv:r', to: 'sl:b', via: [[305, 150]] }]
+    return blocks(420, 172, nodes, edges, { label: 'Master-slave flip-flop: the master follows the inputs while CLK = 1, the slave copies the master when CLK goes to 0' })
+  },
+  'de-reg': () => regSvg([1, 0, 1, 1], { pout: true, label: '4-bit register: four D flip-flops on one clock' }),
+  'de-shift': () => regSvg([1, 0, 1, 1], { sin: 1, label: 'Shift register: each clock moves every bit one flip-flop along' }),
+  'de-single': () => blocks(540, 170, {
+    vin: { x: 4, y: 20, w: 70, h: 24, t: 'Vin', shape: 'text', tc: 'pl' },
+    cmp: { x: 96, y: 14, w: 56, h: 64, t: 'Comp', shape: 'tri' },
+    ramp: { x: 8, y: 108, w: 130, h: 46, t: 'Ramp generator\n(integrator)' },
+    ctl: { x: 196, y: 24, w: 96, h: 44, t: 'Control\nlogic' },
+    cnt: { x: 332, y: 24, w: 96, h: 44, t: 'Counter' },
+    clk: { x: 332, y: 120, w: 96, h: 24, t: 'Clock', shape: 'text', tc: 'gl' },
+    out: { x: 452, y: 34, w: 84, h: 24, t: 'Digital out', shape: 'text', tc: 'gl' },
+  }, [{ from: 'vin:r', to: 'cmp:l.25' }, { from: 'ramp:t', to: 'cmp:l.75' }, { from: 'cmp:r', to: 'ctl:l' }, { from: 'ctl:r', to: 'cnt:l' }, { from: 'clk:t', to: 'cnt:b' }, { from: 'cnt:r', to: 'out:l' }], { label: 'Single-slope ADC: the counter runs until the ramp passes Vin' }),
+  'de-sigma': () => blocks(560, 190, {
+    x1: { x: 2, y: 30, w: 56, h: 24, t: 'X1', shape: 'text', tc: 'pl' },
+    sum: { x: 72, y: 20, w: 44, h: 44, t: 'Σ', shape: 'circle' },
+    integ: { x: 160, y: 20, w: 100, h: 44, t: 'Integrator ∫' },
+    cmp: { x: 300, y: 10, w: 52, h: 64, t: 'Comp', shape: 'tri' },
+    filt: { x: 420, y: 20, w: 130, h: 44, t: 'Digital filter\n→ n-bit word' },
+    dac: { x: 170, y: 120, w: 110, h: 44, t: '1-bit DAC (±1)' },
+  }, [{ from: 'x1:r', to: 'sum:l', label: '+', lp: [64, 36] }, { from: 'sum:r', to: 'integ:l', label: 'X2' }, { from: 'integ:r', to: 'cmp:l', label: 'X3' }, { from: 'cmp:r', to: 'filt:l', label: 'X4' },
+    { from: [386, 42], to: 'dac:r', via: [[386, 142]] }, { from: 'dac:l', to: 'sum:b', via: [[94, 142]], label: 'X5  (−)', lp: [130, 134] }], { label: 'Sigma-delta ADC: X2 = X1 − X5, X3 integrates X2, X4 = sign of X3, X5 feeds back' }),
   'de-adc-chain': () => { const c = chain([{ t: 'Analog Vin', shape: 'text', tc: 'pl' }, 'Sample &\nhold', 'Quantizer', 'Encoder', { t: 'Digital out', shape: 'text', tc: 'pl' }], { gap: 40, y: 16 }); return blocks(c.W, c.H, c.nodes, c.edges, { label: 'ADC stages: sample and hold, quantize, encode' }) },
 
   // ───── COA ─────

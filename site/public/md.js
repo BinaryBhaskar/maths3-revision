@@ -52,6 +52,13 @@ const figSvg = (name, text) => { const key = name + '\n' + text; if (!figCache.h
 md.use({ renderer: { code({ text, lang }) {
   const l = (lang || '').split(/\s/)[0], pre = `<pre><code class="hl${l ? ' language-' + esc(l) : ''}">${hl(text, l)}</code></pre>`
   const fig = /\bfig=([\w-]+)/.exec(lang || '')?.[1], svg = fig && figSvg(fig, text)
+  if (l === 'notes') {
+    // ```notes img=de/img/x.webp fig=NAME: a cutout of the handwritten class notes (body = caption), with the drawing beside it when fig is given
+    const im = /\bimg=([\w./-]+)/.exec(lang || '')?.[1], cap = text.trim() ? `<figcaption class="fig-note">${md.parseInline(text.trim())}</figcaption>` : ''
+    const pic = im ? `<img class="fig-img" src="/content/${esc(im)}" alt="Handwritten class notes${text.trim() ? ': ' + esc(text.trim().replace(/[*_`]/g, '')) : ''}" loading="lazy">` : ''
+    if (svg) return `<div class="fig-pair"><div class="fig-src"><div class="fig-cap">From the notes</div>${pic}${cap}</div><figure class="fig-svg"><div class="fig-cap">Drawn</div>${zoomable(svg)}</figure></div>\n`
+    return `<figure class="fig-solo"><div class="fig-cap">From the notes</div>${pic}${cap}</figure>\n`
+  }
   if (!svg) return pre + '\n'
   const img = /\bimg=([\w./-]+)/.exec(lang || '')?.[1]
   const src = img ? `<img class="fig-img" src="/content/${esc(img)}" alt="Handwritten class notes" loading="lazy">${pre}` : pre

@@ -393,6 +393,16 @@ A **Karnaugh Map (K-map)** is a graphical truth table arranged in Gray code orde
 - $F = \Sigma(0,2,4,6,8,10,12,14)$, $d = \Sigma(1,5,15)$: all the even cells make one octet, so $F = z'$ (no don't-care is needed).
 - **5-variable K-map:** two 4×4 maps, one for $A=0$ and one for $A=1$. A cell is also adjacent to the same cell in the other map. Beyond 5 variables, use the QM method instead.
 
+**In the class notes:**
+
+```notes img=de/img/kmap-3var.webp
+3-variable K-maps: grouping the 1s, and why the second answer is the better option (fewer AND gates).
+```
+
+```notes img=de/img/kmap-4var.webp
+4-variable map with its minterm cells, then $F(W,X,Y,Z)=\Sigma(0,2,4,5,7,9,11,14,15)$ grouped and simplified.
+```
+
 ### Hinglish
 K-map mein `00, 01, 11, 10` ka order bhoolna mat — `10` ke baad `11` nahi, pehle `11` phir `10`! Aur `X` (don't care) ko zabardasti cover nahi karna hai; sirf tab lo jab woh kisi `1` ka group bada kar raha ho.
 
@@ -427,6 +437,12 @@ When the number of variables exceeds 4 or 5, visual K-maps become error-prone. T
 
 #### From class: worked example
 $F = \Sigma(0,1,2,8,10,11,14,15)$. Group the minterms by their number of 1s, combine terms that differ in one bit (marking the bit `-`), and repeat until nothing combines. Then pick the essential prime implicants from the chart: $F = w'x'y' + x'z' + wy$.
+
+**In the class notes:**
+
+```notes img=de/img/qm.webp
+QM table for $\Sigma(0,1,2,8,10,11,14,15)$: group by number of 1s, then merge pairs that differ in one bit.
+```
 
 ### Hinglish
 QM method exam mein aaye toh tabular columns saaf-saaf banana aur har combined term pe tick ($\checkmark$) zaroor lagana — jo bina tick ke bache, wahi Prime Implicants hain! Don't-cares ko Step 1–3 mein lena hai, par Step 4 ke PI chart columns mein nahi rakhna hai.
@@ -479,6 +495,28 @@ Columns `0, 8` are covered only by $x'y'$ (EPI), and `7, 15` only by $yz$ (EPI).
   - $C_4 = G_3 + P_3G_2 + P_3P_2G_1 + P_3P_2P_1G_0 + P_3P_2P_1P_0C_0$
 - **BCD adder:** add the two digits in binary ($K\,Z_8Z_4Z_2Z_1$). If $C = K + Z_8Z_4 + Z_8Z_2 = 1$, add `0110` and that $C$ is the decimal carry.
 
+**In the class notes:**
+
+```notes img=de/img/half-adder.webp fig=de-ha
+Half adder: $S = A\oplus B$ (XOR), $C = AB$ (AND).
+```
+
+```notes img=de/img/parallel-adder.webp fig=de-padd
+4-bit binary parallel adder: four full adders, each carry feeds the next.
+```
+
+```notes img=de/img/cla-cell.webp
+One carry look-ahead cell: $P_i = A_i\oplus B_i$, $G_i = A_iB_i$, $S_i = P_i\oplus C_i$.
+```
+
+```notes img=de/img/cla.webp fig=de-cla
+Look-ahead carry circuit: $C_1$ to $C_4$ straight from the $P$s and $G$s.
+```
+
+```notes img=de/img/bcd-adder.webp fig=de-bcd
+BCD adder: a second 4-bit adder adds `0110` when $C = K + Z_8Z_4 + Z_8Z_2 = 1$.
+```
+
 ### Hinglish
 Full Adder mein 2 Half Adder + 1 OR gate lagta hai, yeh yaad rakho! Aur Ripple Carry Adder slow hota hai kyunki carry ek-ek karke aage badhti hai — isi ko fast karne ke liye Carry Look-Ahead Adder ($G_i = A_i B_i$, $P_i = A_i \oplus B_i$) aata hai.
 
@@ -499,7 +537,7 @@ Adds three bits $A, B, C_{in}$ to produce Sum ($S$) and Carry ($C_{out}$).
 
 Equations: $S = A \oplus B \oplus C_{in}$, $C_{out} = AB + BC_{in} + AC_{in} = AB + C_{in}(A \oplus B)$.
 
-```text fig=de-fa2ha
+```text fig=de-fa2ha img=de/img/fa-2ha.webp
 A ---+---[HA 1]--- S1 ---[HA 2]--- S
 B ---+      |              |
             C1 ---+   Cin -+
@@ -523,6 +561,28 @@ $C_1 = G_0 + P_0 C_0$, $C_2 = G_1 + P_1 G_0 + P_1 P_0 C_0$, $C_3 = G_2 + P_2 G_1
 - **DEMUX 1×8:** one data line routed to one of 8 outputs by select lines $S_2S_1S_0$. It is a decoder whose enable is the data input.
 - **Encoder 8×3** (the reverse): $Y_2 = D_4+D_5+D_6+D_7$, $Y_1 = D_2+D_3+D_6+D_7$, $Y_0 = D_1+D_3+D_5+D_7$.
 - **MUX 4×1** (like picking a TV channel): $Y = S_1'S_0'I_0 + S_1'S_0I_1 + S_1S_0'I_2 + S_1S_0I_3$.
+
+**In the class notes:**
+
+```notes img=de/img/mux.webp fig=de-mux
+4×1 MUX block: inputs $I_0$–$I_3$, two select lines, one output.
+```
+
+```notes img=de/img/decoder.webp fig=de-dec
+3×8 decoder: block and full truth table (one output high per input combination).
+```
+
+```notes img=de/img/decoder-enable.webp
+Decoder with an enable / chip-select input $E$.
+```
+
+```notes img=de/img/demux.webp fig=de-demux
+DEMUX: the input $E$ goes to the output line chosen by $S_2S_1S_0$.
+```
+
+```notes img=de/img/encoder.webp fig=de-enc
+8×3 encoder truth table: the reverse of the decoder.
+```
 
 ### Hinglish
 MUX = "Many to One" (data selector), DEMUX = "One to Many". Decoder mein input $n$ aur output $2^n$ (binary to minterm), jabki Encoder uska ulta ($2^n$ input, $n$ output)! Agar two 16:1 MUX se 32:1 MUX banana ho, toh ek extra select line ko Enable pe laga ke OR kar dete hain.
@@ -604,6 +664,36 @@ A **1-bit memory (Bi-stable latch)** uses cross-coupled NOR or NAND gates with t
 
 - **Assignment: characteristic equations from the K-map:** SR $Q_{t+1} = S + R'Q_t$ (with $SR = 0$), JK $Q_{t+1} = JQ_t' + K'Q_t$, D $Q_{t+1} = D$, T $Q_{t+1} = T \oplus Q_t$.
 
+**In the class notes:**
+
+```notes img=de/img/sr-nor.webp fig=de-ff-sr
+Simplest flip-flop: SR latch from two cross-coupled NOR gates.
+```
+
+```notes img=de/img/rs-clocked.webp
+Clocked RS flip-flop: AND gates let S and R in only while the clock is high.
+```
+
+```notes img=de/img/ff-preset-clear.webp
+Clocked and edge-triggered flip-flops with preset and clear inputs.
+```
+
+```notes img=de/img/d-ff.webp fig=de-ff-d
+D flip-flop: one input, so the invalid S = R = 1 case cannot happen.
+```
+
+```notes img=de/img/jk-ff.webp fig=de-ff-jk
+JK flip-flop: Q and Q′ fed back so J = K = 1 toggles.
+```
+
+```notes img=de/img/t-ff.webp fig=de-ff-t
+T (toggle) flip-flop: J and K tied together.
+```
+
+```notes img=de/img/master-slave.webp fig=de-ms
+Master-slave flip-flop: the slave runs on the inverted clock.
+```
+
 ### Hinglish
 Characteristic table batata hai "Inputs diye hain, next state kya hogi?" aur Excitation table batata hai "$Q_n$ se $Q_{n+1}$ jaana hai, toh inputs kya dein?". JK mein `J=K=1` pe toggle hota hai, par agar clock pulse zyada der HIGH rahi toh race-around ho jaata hai — iska ilaaj hai Master-Slave ya Edge-triggering!
 
@@ -649,12 +739,26 @@ A **register** is a group of $n$ D flip-flops sharing a common clock to store an
 - **Serial transfer A → B:** the clock is ANDed with a **Shift** control. While Shift = 1 (for $n$ pulses on an $n$-bit register), A's serial output enters B, and is also fed back into A so A keeps its data.
 - **Four shift registers:** SISO, SIPO, PISO, PIPO. **PIPO is the fastest** because it needs only one clock cycle.
 
+**In the class notes:**
+
+```notes img=de/img/register.webp fig=de-reg
+4-bit register: four flip-flops sharing one clock.
+```
+
+```notes img=de/img/register-load.webp
+Register with load (controlled register).
+```
+
+```notes img=de/img/shift-regs.webp fig=de-shift
+Shift registers: SISO, SIPO, PISO and PIPO.
+```
+
 ### Hinglish
 Char types yaad rakhna: SISO, SIPO, PISO, PIPO. Serial-to-parallel converter matlab SIPO, aur Parallel-to-serial matlab PISO. Serial transfer mein wire sirf 1 lagti hai par $n$ clock pulses kharch hote hain; parallel transfer mein $n$ wires lagti hain par 1 clock mein kaam khatam!
 
 ### Exam answer
 **Serial Transfer Between Two 4-bit Registers (A $\to$ B):**
-```text fig=de-transfer
+```text fig=de-transfer img=de/img/serial-transfer.webp
    +---> [ A3 A2 A1 A0 ] ---> [ B3 B2 B1 B0 ]
    |       (Reg A, SO)          (SI, Reg B)
    +-------+  (recirculate + common Shift CLK)
@@ -684,6 +788,12 @@ A **counter** cycles through a predetermined sequence of states on clock pulses.
 - **Synchronous up counter (T flip-flops):** all flip-flops share the clock. $T_0 = 1$, $T_1 = Q_0$, $T_2 = Q_0Q_1$, $T_3 = Q_0Q_1Q_2$ (a bit toggles when all lower bits are 1).
 - **Up–down counter:** $T_i = \text{Up}\cdot(Q_0\cdots Q_{i-1}) + \text{Down}\cdot(Q_0'\cdots Q_{i-1}')$. Counting down, a bit toggles when all lower bits are 0 (0000 → 1111 → 1110 …).
 
+**In the class notes:**
+
+```notes img=de/img/updown-counter.webp fig=de-updown
+Up-down counter.
+```
+
 ### Hinglish
 Ripple counter mein clock sirf pehle flip-flop ko milti hai (baaki peeche wale ke $Q$ se chalte hain — isliye delay badhta hai), jabki Synchronous counter mein sabko ek saath common clock milti hai! Ring counter mein $n$ states hoti hain, Johnson mein $2n$ states.
 
@@ -692,7 +802,7 @@ Ripple counter mein clock sirf pehle flip-flop ko milti hai (baaki peeche wale k
 1. Connect all `CLK` pins together to the external clock; set $J_0 = K_0 = 1$.
 2. Excitation equations: $T_0 = 1$, $T_1 = Q_0$, $T_2 = Q_1 Q_0$, $T_3 = Q_2 Q_1 Q_0$.
 
-```text fig=de-sync
+```text fig=de-sync img=de/img/sync-counter.webp
   1 ----[T0 Q0]---+--[AND]--+--[T2 Q2]
           |       |         |
           +-[T1 Q1]+        +--[AND]--[T3 Q3]
@@ -701,7 +811,7 @@ Ripple counter mein clock sirf pehle flip-flop ko milti hai (baaki peeche wale k
 ```
 
 **3-bit Asynchronous (Ripple) Up-Counter (negative-edge JK, $J=K=1$):**
-```text fig=de-ripple
+```text fig=de-ripple img=de/img/ripple-counter.webp
 CLK ---> [FF0 Q0] ---> [FF1 Q1] ---> [FF2 Q2]   (all J=K=1)
 ```
 Count sequence: `000 -> 001 -> 010 -> 011 -> 100 -> 101 -> 110 -> 111 -> 000`.
@@ -772,6 +882,24 @@ $$V_{out} = V_{ref}\frac{R_f}{R}\left(b_3 + \frac{b_2}{2} + \frac{b_1}{4} + \fra
 - **Dual-slope ADC:** integrate $V_i$ for a fixed time $T_1$, then integrate $-V_R$ back to zero and measure $T_2$: $T_2 = T_1\dfrac{V_i}{V_R}$. $RC$ cancels out, so it is the **most accurate but slow**. Used in measuring instruments (digital multimeters).
 - **SAR ADC (binary search):** for 4 bits, try 1000. If $V_{in} \ge V_{DAC}$ keep the 1, otherwise clear it, then try the next bit (0100 or 1100) and so on. After $N$ clocks all bits are decided.
 
+**In the class notes:**
+
+```notes img=de/img/adc-block.webp fig=de-adc-chain
+ADC: sampling and holding, then quantization and encoding.
+```
+
+```notes img=de/img/single-slope.webp fig=de-single
+Single-slope ADC: integrator, comparator, clock and counter.
+```
+
+```notes img=de/img/dual-slope.webp fig=de-dualslope
+Dual-slope ADC circuit and its integrator output: $T_2 \propto V_i$.
+```
+
+```notes img=de/img/sigma-delta.webp fig=de-sigma
+Sigma-delta ADC loop and its flowchart.
+```
+
 #### Sigma-delta (Σ-Δ) ADC (taught in class; not in the syllabus or past papers)
 A loop of four blocks, repeated every clock:
 1. **Difference:** $X_2 = X_1 - X_5$ (input minus feedback).
@@ -786,7 +914,7 @@ The output is a fast stream of 1s and 0s whose **density of 1s is proportional t
 
 ### Exam answer
 **Successive Approximation Register (SAR) ADC:**
-```text fig=de-sar
+```text fig=de-sar img=de/img/sar.webp
 Vin --->(+) Comparator ---> [ SAR Logic ] ---> Digital Out
            ^                      |
         (-)|-----[ n-bit DAC ]<---+
