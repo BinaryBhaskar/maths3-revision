@@ -162,7 +162,7 @@ Simplify the following function using K-map and draw the circuit of simplified e
 $f(A,B,C,D) = \sum m(3,4,5,6,7,12,13)$ with don't care $d(A,B,C,D) = \sum m(2,9,10)$.
 ### A
 **1. 4-Variable K-map:**
-```text
+```text fig=kmap
          CD
 AB \   00  01  11  10
 00 |   0   0   1   X
@@ -179,7 +179,7 @@ AB \   00  01  11  10
 $$\boxed{f(A,B,C,D) = A'C + BC'}$$
 
 **4. Logic Circuit:**
-```text
+```text fig=de-ac-bc
 A ---|>o---+
            +--[AND]--+
 C ---------+         |
@@ -212,15 +212,15 @@ A **Full Adder** adds three binary bits: augend $A$, addend $B$, and input carry
 - $C_{out} = \sum m(3,5,6,7) = AB + BC_{in} + AC_{in} = AB + C_{in}(A \oplus B)$.
 
 **3. Logic Diagram (Two Half Adders + OR Gate):**
-```text
-A ---+---[XOR]---+---[XOR]--- S = A ^ B ^ Cin
-B ---+     |     |     ^
-     |     |     |     |
-     |   [AND]   |   [AND]--- C2 --+
-     |     |     |     ^           +--[OR]--- Cout
-     +-----|-----+     |           |
-Cin -------|-----------+           |
-           +--- C1 ----------------+
+```text fig=de-fa2ha
+           HALF ADDER 1                  HALF ADDER 2
+A ---+--[XOR]--- P = A^B ----+--[XOR]--- S = P ^ Cin
+B ---+--[AND]--- AB          +--[AND]--- P.Cin
+                 |           |              |
+Cin -------------|-----------+              |
+                 +----------[OR]------------+
+                              |
+                              +--- Cout = AB + P.Cin
 ```
 **4. Working:** The first XOR gate computes partial sum $A \oplus B$; the second XOR adds $C_{in}$ to give $S$. The first AND gate produces carry $AB$ when both $A,B$ are `1`, while the second AND detects carry propagation $C_{in}(A \oplus B)$; the OR gate combines both to output $C_{out}$.
 
@@ -274,13 +274,14 @@ In a **synchronous counter**, all flip-flops are triggered simultaneously by a s
   - $FF_1$ toggles when $Q_0 = 1$: $J_1 = K_1 = Q_0$.
   - $FF_2$ toggles when $Q_1 Q_0 = 1$: $J_2 = K_2 = Q_1 Q_0$.
 
-```text
-  1 ----[J0 Q0]---+--[AND]--[J2 Q2]
-        [K0   ]   |          [K2   ]
-          |       |
-          +-[J1 Q1]+
-            [K1   ]
-  CLK ---> connected to CLK of FF0, FF1, FF2 in parallel
+```text fig=de-sync3
+J0 = K0 = 1          J1 = K1 = Q0          J2 = K2 = Q1.Q0
+
+ 1 ---> [FF0] --Q0--+---> [FF1] --Q1--[AND]---> [FF2] --Q2
+                    |                   ^
+                    +-------------------+  (Q0 into the AND)
+
+CLK ---> FF0, FF1, FF2 together (one common clock)
 ```
 
 **Operation:** On each rising clock edge, $Q_0$ toggles (`0->1->0...`). When $Q_0=1$, $FF_1$ toggles on the next clock edge. When both $Q_1=1$ and $Q_0=1$, the AND gate enables $J_2=K_2=1$ so $FF_2$ toggles on the next edge.
@@ -293,7 +294,7 @@ Discuss the Successive Approximation A/D converter in detail. Write its advantag
 A **Successive Approximation Register (SAR) ADC** converts an analog input $V_{in}$ into an $n$-bit binary code using binary search over $n$ clock cycles.
 
 **Block Diagram:**
-```text
+```text fig=de-sar
 Vin --->(+) Comparator ---> [ SAR Logic ] ---> Digital Out
            ^                      |
         (-)|<----[ n-bit DAC ]<---+
@@ -320,7 +321,7 @@ Discuss the Binary Weighted Register (Resistor) method of D/A conversion in deta
 The **Binary Weighted Resistor DAC** uses an inverting summing operational amplifier where each digital bit switches a weighted resistor connected to a precision reference voltage $V_{ref}$.
 
 **Circuit (4-bit):**
-```text
+```text fig=de-dacw
 b3 (MSB) ---[ R ]---+
 b2       ---[2R ]---+---(-)\
 b1       ---[4R ]---+       >---+--- Vout
@@ -348,7 +349,7 @@ $$V_{out} = I \cdot R_f = V_{ref}\frac{R_f}{R}\left(b_3 + \frac{b_2}{2} + \frac{
 Explain the different types of memory with its hierarchy in detail.
 ### A
 **Memory Hierarchy:** Computer memory is organized in levels trading off **access speed**, **capacity**, and **cost per bit**:
-```text
+```text fig=de-memory
   CPU Registers   <-- Fastest (~1 ns), Costliest, Bytes
   Cache (SRAM)    <-- Very fast (2-10 ns), KB - MB
   Main RAM (DRAM) <-- Moderate (30-60 ns), GB
@@ -431,7 +432,7 @@ Draw and discuss the Ripple counter in detail.
 A **Ripple (Asynchronous) Counter** applies the external clock `CLK` only to the LSB flip-flop (`FF0`). Each subsequent flip-flop is clocked by the output ($Q$ or $Q'$) of the preceding flip-flop, so state changes "ripple" through the chain.
 
 **3-bit Ripple Up-Counter (Negative-Edge Triggered JK, $J=K=1$):**
-```text
+```text fig=de-ripple
 CLK ---> [FF0 Q0]o---> [FF1 Q1]o---> [FF2 Q2]
           J=K=1         J=K=1         J=K=1
 ```
@@ -445,7 +446,7 @@ Explain the concept of serial data transfer in detail.
 ### A
 **Serial data transfer** moves an $n$-bit word between two registers one bit at a time over a single wire using shift registers and a common gated clock.
 
-```text
+```text fig=de-transfer
   +---> [ Register A (4-bit) ] ---> [ Register B (4-bit) ]
   |           (SO)                   (SI)
   +------------+   (recirculate to preserve A)
@@ -459,7 +460,7 @@ Draw and discuss the 4 bits binary parallel adder in detail.
 ### A
 A **4-bit Binary Parallel Adder** adds two 4-bit binary numbers $A = A_3 A_2 A_1 A_0$ and $B = B_3 B_2 B_1 B_0$ simultaneously by cascading four Full Adders ($FA_0$ to $FA_3$).
 
-```text
+```text fig=de-rca
       A3 B3       A2 B2       A1 B1       A0 B0
        |  |        |  |        |  |        |  |
 C4 <--[FA3]<--C3--[FA2]<--C2--[FA1]<--C1--[FA0]<-- C0 (0)
@@ -529,7 +530,7 @@ $d = A'BC'D + ACD + AB'D'$
 - $d$: $A'BC'D \to (5)$, $ACD \to (11,15)$, $AB'D' \to (8,10) \implies d = \sum m(5, 8, 10, 11, 15)$.
 
 **2. K-map:**
-```text
+```text fig=kmap
          CD
 AB \   00  01  11  10
 00 |   1   0   1   1
@@ -589,7 +590,7 @@ In an $n$-bit ripple-carry parallel adder, stage $i$ cannot compute its final su
 
 **Carry Look-Ahead (CLA) Solution:** Define **Carry Generate** $G_i = A_i B_i$ and **Carry Propagate** $P_i = A_i \oplus B_i$. Then $C_{i+1} = G_i + P_i C_i$, allowing all carries to be computed in parallel in two gate levels:
 $$C_1 = G_0 + P_0 C_0, \quad C_2 = G_1 + P_1 G_0 + P_1 P_0 C_0$$
-```text
+```text fig=de-c1
 P0 --[AND]--+--[OR]--- C1
 C0 --+      |
 G0 ---------+
@@ -750,15 +751,14 @@ Because NAND is a **universal gate**, any Boolean function in Sum of Products (S
 **Example:** Realize $F = AB + C$:
 - Level 1: NAND1 computes $(AB)'$; NAND2 (inputs tied to $C$) computes $C'$.
 - Level 2: NAND3 combines them: $((AB)' \cdot C')' = AB + C$.
-```text
-A --|‾‾\
-    |   )o--+
-B --|__/    |  |‾‾\
-            +--|   )o--- F = AB + C
-C --+       |  |__/
-    |‾‾\    |
-    |   )o--+
-    |__/
+```text fig=de-nand-abc
+A ---+
+     [NAND1]--- (AB)' ---+
+B ---+                   |
+                         +--[NAND3]--- F = ((AB)'.C')' = AB + C
+C --+--+                 |
+    |  [NAND2]--- C' ----+
+    +--+   (both inputs tied to C)
 ```
 
 ## p-24e-q5 | End-sem 2024-25 | U2 | 8 marks | topics: t-kmap | sim: kmap?vars=4&m=1,3,4,6,9,11,14&d=0,5,7,15
@@ -767,7 +767,7 @@ Simplify the following function using K-map and draw the circuit of simplified e
 $F(w,x,y,z) = \sum m(1,3,4,6,9,11,14)$ with $d(w,x,y,z) = \sum m(0,5,7,15)$.
 ### A
 **1. K-map:**
-```text
+```text fig=kmap
          yz
 wx \   00  01  11  10
 00 |   X   1   1   0
@@ -805,12 +805,13 @@ Draw and discuss Up Down counter in detail.
 An **Up-Down Counter** counts either upwards (`0 -> 1 -> ... -> 7`) or downwards (`7 -> 6 -> ... -> 0`) depending on a mode control input $M$ (e.g., $M=1$ for Up, $M=0$ for Down).
 
 **3-Bit Asynchronous Up/Down Counter:**
-```text
-CLK -> [FF0 Q0]-+-[AND M ]-+
-         Q0'----+-[AND M']-+-[OR]-> [FF1 Q1]-+-[AND M ]-+
-                                      Q1'----+-[AND M']-+
-                                           |
-                                         [OR]--> [FF2 Q2]
+```text fig=de-updown
+CLK -> [FF0] --> [AND-OR] --> [FF1] --> [AND-OR] --> [FF2]
+                     ^                      ^
+M (mode) ------------+----------------------+
+
+M = 1: Q clocks the next flip-flop (count up)
+M = 0: Q' clocks the next flip-flop (count down)
 ```
 *(All flip-flops configured in toggle mode $J=K=1$, negative-edge triggered.)*
 - **When $M = 1$ (Up mode):** $M'=0$, so $Q_i$ drives the clock of `FF(i+1)` $\implies$ counts `000, 001, 010, ..., 111`.
@@ -830,7 +831,7 @@ Explain the dual slope Analog to Digital converter in detail?
 A **Dual-Slope ADC** converts an analog voltage $V_{in}$ into a digital count by measuring the time required to discharge an integrator using a known reference $-V_{ref}$.
 
 **Block Diagram:**
-```text
+```text fig=de-dualslope
 Vin --\
       (SW)--[R]--[Integrator]--[Comp]--[Ctrl]--[Counter]
 -Vref-/                                          ^
@@ -868,7 +869,7 @@ Explain the Field Programmable Gate Array in detail?
 An **FPGA (Field Programmable Gate Array)** is a high-density, SRAM-based PLD capable of implementing complex combinational and sequential digital systems on a single chip.
 
 **Architecture:**
-```text
+```text fig=de-fpga
 [IOB] [IOB] [IOB] [IOB]
 [IOB] [CLB]==[CLB] [IOB]
        ||     ||
@@ -1099,7 +1100,7 @@ Simplify the following function using K-map and draw the circuit of simplified e
 $F(W,X,Y,Z) = \sum (0,3,5,6,8,10,11,14,15)$ & $d(W,X,Y,Z) = \sum (1,7,9,13)$.
 ### A
 **1. K-map:**
-```text
+```text fig=kmap
          YZ
 WX \   00  01  11  10
 00 |   1   X   1   0
@@ -1174,7 +1175,7 @@ Draw and discuss the process of ADC in detail.
 ### A
 An **Analog-to-Digital Converter (ADC)** converts a continuous analog signal into an $n$-bit discrete digital output through **Sampling**, **Holding**, **Quantization**, and **Encoding**.
 
-```text
+```text fig=de-adc-chain
 Analog Vin -> [Sample & Hold] -> [Quantizer] -> [Encoder]
 ```
 1. **Sampling:** Captures $V_{in}$ at rate $f_s \ge 2f_{\max}$ (Nyquist theorem) to avoid aliasing.
@@ -1214,7 +1215,7 @@ Simplify the Boolean expression using K-map method:
 $F(w,x,y,z) = \sum (2,3,5,6,7,8,9,12,13)$, $d(w,x,y,z) = \sum (1,4,14)$.
 ### A
 **1. K-map:**
-```text
+```text fig=kmap
          yz
 wx \   00  01  11  10
 00 |   0   X   1   1
@@ -1308,7 +1309,7 @@ $d = A'BD + AB'C'D'$
 - $d$: $A'BD \to (5,7)$, $AB'C'D' \to (8) \implies d = \sum m(5,7,8)$.
 
 **2. K-map:**
-```text
+```text fig=kmap
          CD
 AB \   00  01  11  10
 00 |   0   1   1   1

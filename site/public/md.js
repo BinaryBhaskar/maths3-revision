@@ -48,10 +48,10 @@ function hl(code, lang) {
   return out + esc(code.slice(last))
 }
 const figCache = new Map()
-const figSvg = (name) => { if (!figCache.has(name)) { let v = ''; try { v = FIGS[name]?.() || '' } catch (e) { console.warn('fig', name, e) } figCache.set(name, v) } return figCache.get(name) }
+const figSvg = (name, text) => { const key = name === 'kmap' ? name + '\n' + text : name; if (!figCache.has(key)) { let v = ''; try { v = FIGS[name]?.(text) || '' } catch (e) { console.warn('fig', name, e) } figCache.set(key, v) } return figCache.get(key) }
 md.use({ renderer: { code({ text, lang }) {
   const l = (lang || '').split(/\s/)[0], pre = `<pre><code class="hl${l ? ' language-' + esc(l) : ''}">${hl(text, l)}</code></pre>`
-  const fig = /\bfig=([\w-]+)/.exec(lang || '')?.[1], svg = fig && figSvg(fig)
+  const fig = /\bfig=([\w-]+)/.exec(lang || '')?.[1], svg = fig && figSvg(fig, text)
   if (!svg) return pre + '\n'
   return `<div class="fig-pair"><div class="fig-src"><div class="fig-cap">From the notes</div>${pre}</div><figure class="fig-svg"><div class="fig-cap">Drawn</div>${zoomable(svg)}</figure></div>\n`
 } } })

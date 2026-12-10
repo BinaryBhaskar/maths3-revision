@@ -1,6 +1,6 @@
 // Vector copies of the text diagrams in the notes. A fence written as ```text fig=NAME renders the
 // notes' ASCII on the left and FIGS[NAME]() on the right (see md.js).
-import { Sch, blocks, exprSvg, faSvg, transferSvg, counterSvg, dacSvg, sarSvg, V, NAND } from './circ.js'
+import { Sch, blocks, exprSvg, faSvg, transferSvg, counterSvg, dacSvg, sarSvg, V, NAND, AND, OR, NOT } from './circ.js'
 
 const tw = (s) => Math.max(...String(s).split('\n').map((l) => l.length)) * 7.4 + 22
 // a row of boxes joined by arrows; items are strings or node objects ({ t, e: label on the arrow into it, ... })
@@ -19,6 +19,25 @@ function chain(items, o = {}) {
 }
 const line = (S, pts, cls = '') => S.W.push(`<path class="ln${cls ? ' ' + cls : ''}" d="M${pts.map((p) => p.join(' ')).join('L')}"/>`)
 const node = (S, x, y, t, r = 11, cls = '') => { S.G.push(`<circle class="bx${cls ? ' ' + cls : ''}" cx="${x}" cy="${y}" r="${r}"/>`); if (t) S.text(x, y + 4, t, { cls: 'bt', a: 'middle' }) }
+
+
+// K-map drawn from its own text: a "CD" line, an "AB \   00  01  11  10" header, then rows "00 |   0   1   1   X"
+function kmapFrom(text) {
+  const L = String(text || '').split('\n').map((l) => l.trim()).filter(Boolean)
+  const hi = L.findIndex((l) => /\\/.test(l)); if (hi < 1) return ''
+  const colV = L[hi - 1], rowV = L[hi].split('\\')[0].trim(), cols = L[hi].split('\\')[1].trim().split(/\s+/)
+  const rows = L.slice(hi + 1).filter((l) => l.includes('|')).map((l) => { const [r, c] = l.split('|'); return [r.trim(), c.trim().split(/\s+/)] })
+  const S = new Sch(), x0 = 74, y0 = 50, w = 48, h = 36
+  S.text(x0 - 14, y0 - 24, colV, { cls: 'gl' }).text(x0 - 40, y0 - 2, rowV, { cls: 'gl', a: 'middle' })
+  S.W.push(`<path class="ln" d="M${x0 - 46} ${y0 - 32}L${x0} ${y0}"/>`)
+  cols.forEach((c, j) => S.text(x0 + j * w + w / 2, y0 - 8, c, { cls: 'gl', a: 'middle' }))
+  rows.forEach(([r, cells], i) => {
+    S.text(x0 - 10, y0 + i * h + h / 2 + 4, r, { cls: 'gl', a: 'end' })
+    cells.forEach((v, j) => S.box(x0 + j * w, y0 + i * h, w, h, { rx: 0, on: v === '1', title: v, tcls: v === '1' ? 'bt' : 'gl' }))
+  })
+  S.text(x0 + cols.length * w / 2, y0 + rows.length * h + 20, 'green = 1, X = don’t care', { cls: 'gl', a: 'middle' })
+  return S.svg(x0 + cols.length * w + 24, y0 + rows.length * h + 30, `K-map, ${rowV} by ${colV}`)
+}
 
 export const FIGS = {
   // ───── Digital electronics ─────
@@ -61,6 +80,83 @@ export const FIGS = {
     return S.svg(540, top + 4 * H + 12, 'Memory hierarchy pyramid')
   },
   'de-pla': () => { const c = chain([{ t: 'Inputs', shape: 'text', tc: 'pl' }, 'Programmable\nAND array', { t: 'Programmable\nOR array', e: 'products' }, { t: 'Outputs', shape: 'text', tc: 'pl' }], { gap: 70, y: 24 }); return blocks(c.W, c.H, c.nodes, c.edges, { label: 'PLA: a programmable AND array feeds a programmable OR array' }) },
+
+  // ───── DE past-paper answers ─────
+  kmap: kmapFrom,
+  'de-ac-bc': () => exprSvg([{ name: 'f', node: OR(AND(NOT(V('A')), V('C')), AND(V('B'), NOT(V('C')))) }], null, Infinity, { label: "f = A'C + BC' with NOT, AND and OR gates", cls: 'fig', pitch: 28 }),
+  'de-c1': () => exprSvg([{ name: 'C1', node: OR(V('G0'), AND(V('P0'), V('C0'))) }], null, Infinity, { label: 'Carry C1 = G0 + P0 C0', cls: 'fig', pitch: 28 }),
+  'de-sync3': () => counterSvg('sync', [0, 0, 0]),
+  'de-nand-abc': () => {
+    const S = new Sch()
+    const n1 = S.gate('nand', 110, 60, 2, null, { label: 'NAND1' }), n2 = S.gate('nand', 110, 160, 2, null, { label: 'NAND2' }), n3 = S.gate('nand', 280, 110, 2, null, { label: 'NAND3' })
+    S.pinLabel(30, 36, 'A', null).wire([[36, 36], [80, 36], [80, n1.ins[0][1]], n1.ins[0]])
+    S.pinLabel(30, 84, 'B', null).wire([[36, 84], [80, 84], [80, n1.ins[1][1]], n1.ins[1]])
+    S.pinLabel(30, 160, 'C', null).wire([[36, 160], [80, 160]]).dot(80, 160)
+    S.wire([[80, 160], [80, n2.ins[0][1]], n2.ins[0]]).wire([[80, 160], [80, n2.ins[1][1]], n2.ins[1]])
+    S.text(60, 196, 'both inputs tied to C', { cls: 'gl' })
+    S.link(n1.out, n3.ins[0], null, false, 240).link(n2.out, n3.ins[1], null, false, 240)
+    S.text(200, n1.out[1] - 7, '(AB)′', { cls: 'gl', a: 'middle' }).text(200, n2.out[1] - 7, 'C′', { cls: 'gl', a: 'middle' })
+    S.wire([n3.out, [360, 110]]).pinLabel(366, 110, 'F = AB + C', null, 'start')
+    S.text(330, 150, '((AB)′ · C′)′ = AB + C', { cls: 'gl', a: 'middle' })
+    return S.svg(470, 206, 'F = AB + C with three NAND gates', 'fig')
+  },
+  'de-rca': () => {
+    const nodes = {}, edges = [], X = (k) => 70 + (3 - k) * 130
+    for (let k = 3; k >= 0; k--) {
+      nodes['f' + k] = { x: X(k), y: 60, w: 70, h: 50, t: 'FA' + k }
+      nodes['a' + k] = { x: X(k) - 6, y: 6, w: 82, h: 20, t: `A${k}   B${k}`, shape: 'text', tc: 'pl' }
+      nodes['s' + k] = { x: X(k), y: 140, w: 70, h: 18, t: 'S' + k, shape: 'text', tc: 'pl' }
+      edges.push({ from: [X(k) + 22, 26], to: [X(k) + 22, 60] }, { from: [X(k) + 48, 26], to: [X(k) + 48, 60] }, { from: `f${k}:b`, to: [X(k) + 35, 138] })
+      if (k < 3) edges.push({ from: `f${k}:l`, to: `f${k + 1}:r`, label: 'C' + (k + 1) })
+    }
+    nodes.c0 = { x: X(0) + 110, y: 76, w: 40, h: 18, t: 'C0', shape: 'text', tc: 'pl' }
+    nodes.c4 = { x: 4, y: 76, w: 40, h: 18, t: 'C4', shape: 'text', tc: 'pl' }
+    edges.push({ from: [X(0) + 112, 85], to: 'f0:r' }, { from: 'f3:l', to: [44, 85] })
+    return blocks(X(0) + 160, 166, nodes, edges, { label: '4-bit ripple-carry adder: each carry feeds the next full adder' })
+  },
+  'de-updown': () => {
+    const nodes = {
+      clk: { x: 4, y: 40, w: 40, h: 20, t: 'CLK', shape: 'text', tc: 'pl' },
+      f0: { x: 54, y: 26, w: 56, h: 48, t: 'FF0\nQ0' },
+      m0: { x: 140, y: 20, w: 100, h: 60, t: 'AND-OR\npicks Q0\nor Q0′' },
+      f1: { x: 270, y: 26, w: 56, h: 48, t: 'FF1\nQ1' },
+      m1: { x: 356, y: 20, w: 100, h: 60, t: 'AND-OR\npicks Q1\nor Q1′' },
+      f2: { x: 486, y: 26, w: 56, h: 48, t: 'FF2\nQ2' },
+      mm: { x: 4, y: 110, w: 40, h: 20, t: 'M', shape: 'text', tc: 'pl' },
+      nt: { x: 140, y: 140, w: 316, h: 34, t: 'M = 1: Q clocks the next flip-flop (count up)\nM = 0: Q′ clocks it (count down)', shape: 'text', tc: 'gl' },
+    }
+    const edges = [{ from: [44, 50], to: 'f0:l' }, { from: 'f0:r', to: 'm0:l' }, { from: 'm0:r', to: 'f1:l' }, { from: 'f1:r', to: 'm1:l' }, { from: 'm1:r', to: 'f2:l' },
+      { from: [44, 120], to: 'm0:b', via: [[190, 120]] }, { from: [190, 120], to: 'm1:b', via: [[406, 120]] }]
+    return blocks(548, 180, nodes, edges, { label: '3-bit asynchronous up/down counter: mode M picks Q or Q′ to clock the next flip-flop' })
+  },
+  'de-dualslope': () => {
+    const nodes = {
+      vin: { x: 6, y: 20, w: 50, h: 20, t: 'Vin', shape: 'text', tc: 'pl' },
+      vr: { x: 6, y: 80, w: 50, h: 20, t: '−Vref', shape: 'text', tc: 'pl' },
+      sw: { x: 70, y: 36, w: 64, h: 48, t: 'Switch' },
+      int: { x: 168, y: 36, w: 96, h: 48, t: 'Integrator\n(R, C)' },
+      cmp: { x: 298, y: 36, w: 100, h: 48, t: 'Comparator' },
+      ctl: { x: 432, y: 36, w: 88, h: 48, t: 'Control\nlogic' },
+      cnt: { x: 432, y: 130, w: 88, h: 44, t: 'Counter' },
+      clk: { x: 300, y: 142, w: 60, h: 20, t: 'CLK', shape: 'text', tc: 'pl' },
+      out: { x: 550, y: 142, w: 70, h: 20, t: 'Digital\nout', shape: 'text', tc: 'pl' },
+    }
+    const edges = [{ from: [56, 30], to: 'sw:l.3' }, { from: [56, 90], to: 'sw:l.7' }, { from: 'sw:r', to: 'int:l' }, { from: 'int:r', to: 'cmp:l' }, { from: 'cmp:r', to: 'ctl:l' },
+      { from: 'ctl:b', to: 'cnt:t' }, { from: [360, 152], to: 'cnt:l' }, { from: 'cnt:r', to: [550, 152] }, { from: 'ctl:t', to: 'sw:t', via: [[476, 14], [102, 14]], label: 'selects Vin, then −Vref', lp: [290, 10] }]
+    return blocks(626, 184, nodes, edges, { label: 'Dual-slope ADC block diagram' })
+  },
+  'de-fpga': () => {
+    const nodes = {}, edges = [], c = 92, x0 = 16, y0 = 16
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
+      const edge = i === 0 || j === 0 || i === 3 || j === 3
+      nodes[`n${i}${j}`] = { x: x0 + j * c, y: y0 + i * 62, w: 64, h: 36, t: edge ? 'IOB' : 'CLB', cls: edge ? '' : 'on' }
+    }
+    edges.push({ from: 'n11:r', to: 'n12:l', both: true, noarrow: true, cls: 'thick' }, { from: 'n21:r', to: 'n22:l', noarrow: true, cls: 'thick' },
+      { from: 'n11:b', to: 'n21:t', noarrow: true, cls: 'thick' }, { from: 'n12:b', to: 'n22:t', noarrow: true, cls: 'thick' })
+    nodes.lg = { x: x0 + 4 * c, y: 70, w: 160, h: 120, t: 'IOB = input/output block\nCLB = logic block\n(LUT + flip-flop)\nthick lines = routing\nchannels, programmed\nby SRAM bits', shape: 'text', tc: 'gl' }
+    return blocks(x0 + 4 * c + 170, y0 + 4 * 62, nodes, edges, { label: 'FPGA layout: logic blocks in a grid, I/O blocks round the edge, routing between them' })
+  },
+  'de-adc-chain': () => { const c = chain([{ t: 'Analog Vin', shape: 'text', tc: 'pl' }, 'Sample &\nhold', 'Quantizer', 'Encoder', { t: 'Digital out', shape: 'text', tc: 'pl' }], { gap: 40, y: 16 }); return blocks(c.W, c.H, c.nodes, c.edges, { label: 'ADC stages: sample and hold, quantize, encode' }) },
 
   // ───── COA ─────
   'coa-vonneumann': () => blocks(560, 250, {

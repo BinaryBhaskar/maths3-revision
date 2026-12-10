@@ -191,7 +191,7 @@ export function faSvg(a, b, c, k = Infinity) {
   S.link(a2.out, og.ins[0], G2, h2.now, 292).link(a1.out, og.ins[1], G1, h1.now, 298)
   S.wire([x2.out, [380, 70]], Sm, h2.now).pinLabel(386, 70, 'S', Sm, 'start')
   S.wire([og.out, [380, 165]], Co, o.now).pinLabel(386, 165, 'Cout', Co, 'start')
-  S.text(150, 46, 'A⊕B', { cls: 'gl' })
+  S.text(166, 66, 'A⊕B', { cls: 'gl' })
   return S.svg(440, 225, 'Full adder built from two half adders and an OR gate')
 }
 
