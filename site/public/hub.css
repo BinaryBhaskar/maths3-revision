@@ -523,5 +523,6 @@ svg.cx.fig .w { stroke: var(--ink); stroke-dasharray: none; stroke-width: 1.8; }
 .fig-pair .fig-src, .fig-pair .fig-svg { margin: 0; min-width: 0; }
 .fig-pair .fig-cap { font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
 .fig-pair pre { margin: 0; overflow-x: auto; }
+.fig-pair .fig-img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--rule); background: #fff; margin-bottom: 8px; }
 .fig-pair .fig-svg { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 10px; }
 @media (max-width: 760px) { .fig-pair { grid-template-columns: 1fr; } }

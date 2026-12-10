@@ -1,7 +1,7 @@
 // Step-by-step visualisers for DE, COA and DC. Same contract as sims.js:
 // build(p) → { head: [...], frames: [{ v: html, say: text, row?: [cells] }] }.
 import { registerSims } from './sims.js'
-import { exprSvg, parseAst, clone, V, AND, OR, XOR, XNOR, NOT, haSvg, faSvg, rippleSvg, claSvg, bcdSvg, busSvg, regSvg, transferSvg, counterSvg, ffSvg, sarSvg, dacSvg, blocks, zoomable } from './circ.js'
+import { exprSvg, parseAst, clone, V, AND, OR, XOR, XNOR, NOT, haSvg, faSvg, rippleSvg, claSvg, bcdSvg, busSvg, regSvg, transferSvg, counterSvg, ffSvg, sarSvg, dacSvg, blocks, zoomable, univSvg } from './circ.js'
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 const nums = (s) => String(s ?? '').split(/[\s,]+/).filter(Boolean).map(Number).filter((n) => !Number.isNaN(n))
@@ -700,7 +700,57 @@ function adcSigma(n, vref, vin) {
   return { head: ['Clock', 'X2', 'X3', 'X4', 'X5'], frames: F }
 }
 
+
+// ───────── DE: every gate from NAND only / NOR only ─────────
+const UNIV = {
+  NAND: {
+    NOT: ["G1 = NAND(A, A) = A'"],
+    AND: ["G1 = NAND(A, B) = (AB)'", 'G2 = NAND(G1, G1) = AB'],
+    OR: ["G1 = NAND(A, A) = A'", "G2 = NAND(B, B) = B'", "G3 = NAND(G1, G2) = (A'·B')' = A + B"],
+    NOR: ["G1 = NAND(A, A) = A'", "G2 = NAND(B, B) = B'", 'G3 = NAND(G1, G2) = A + B', "G4 = NAND(G3, G3) = (A + B)'"],
+    XOR: ["G1 = NAND(A, B) = (AB)'", "G2 = NAND(A, G1) = (A·(AB)')'", "G3 = NAND(G1, B) = (B·(AB)')'", 'G4 = NAND(G2, G3) = A ⊕ B'],
+    XNOR: ["G1 = NAND(A, B) = (AB)'", 'G2 = NAND(A, G1)', 'G3 = NAND(G1, B)', 'G4 = NAND(G2, G3) = A ⊕ B', "G5 = NAND(G4, G4) = (A ⊕ B)'"],
+  },
+  NOR: {
+    NOT: ["G1 = NOR(A, A) = A'"],
+    OR: ["G1 = NOR(A, B) = (A + B)'", 'G2 = NOR(G1, G1) = A + B'],
+    AND: ["G1 = NOR(A, A) = A'", "G2 = NOR(B, B) = B'", "G3 = NOR(G1, G2) = (A' + B')' = AB"],
+    NAND: ["G1 = NOR(A, A) = A'", "G2 = NOR(B, B) = B'", 'G3 = NOR(G1, G2) = AB', "G4 = NOR(G3, G3) = (AB)'"],
+    XNOR: ["G1 = NOR(A, B) = (A + B)'", "G2 = NOR(A, G1) = (A + (A + B)')'", "G3 = NOR(G1, B) = (B + (A + B)')'", "G4 = NOR(G2, G3) = (A ⊕ B)'"],
+    XOR: ["G1 = NOR(A, B) = (A + B)'", 'G2 = NOR(A, G1)', 'G3 = NOR(G1, B)', "G4 = NOR(G2, G3) = (A ⊕ B)'", 'G5 = NOR(G4, G4) = A ⊕ B'],
+  },
+}
+const TARGET = { NOT: (a) => 1 - a, AND: (a, b) => a & b, OR: (a, b) => a | b, NAND: (a, b) => 1 - (a & b), NOR: (a, b) => 1 - (a | b), XOR: (a, b) => a ^ b, XNOR: (a, b) => 1 - (a ^ b) }
+function universal(p) {
+  const fam = p.fam === 'NOR' ? 'NOR' : 'NAND', L = UNIV[fam]
+  const g0 = String(p.gate || '').toUpperCase(), gate = L[g0] || g0 === fam ? g0 : 'XOR'
+  const text = (L[gate] || [`G1 = ${fam}(A, B) = ${fam === 'NAND' ? "(AB)'" : "(A + B)'"}`]).join('\n'), one = gate === 'NOT'
+  const a = +(bitsOf(p.a).slice(-1) || 0), b = one ? null : +(bitsOf(p.b).slice(-1) || 0)
+  const env = one ? { A: a } : { A: a, B: b }, info = {}
+  univSvg(text, env, Infinity, { out: info })
+  const gs = info.gs, depth = Math.max(...gs.map((g) => g.col)) + 1
+  const draw = (k) => circ(univSvg(text, env, k, { cls: '' }))
+  const op = fam === 'NAND' ? (x, y) => `(${x}·${y})'` : (x, y) => `(${x} + ${y})'`
+  const F = [{ v: draw(0) + formula([`${gate} from ${fam} only: ${gs.length} gate${gs.length > 1 ? 's' : ''}`, `Inputs: A = ${a}${one ? '' : `, B = ${b}`}`]),
+    say: `Build ${gate} out of ${fam} gates only. ${one ? 'Tie both inputs of one gate to A.' : `Inputs A = ${a}, B = ${b}.`} Green wires carry 1, grey wires 0, dashed wires are not settled yet.` }]
+  for (let c = 0; c < depth; c++) {
+    const here = gs.filter((g) => g.col === c)
+    const val = (x) => (env[x] !== undefined ? env[x] : gs.find((g) => g.id === x).v)
+    F.push({ v: draw(c + 1) + formula(here.map((g) => `${g.id} = ${fam}(${g.src.join(', ')}) = ${op(val(g.src[0]), val(g.src[1]))} = <b>${g.v}</b>${g.expr ? ` &nbsp;(${esc(g.expr)})` : ''}`)),
+      say: `Step ${c + 1}: ${here.map((g) => `${g.id} gets ${g.src.join(' and ')} → ${g.v}`).join('; ')}.`, row: [`step ${c + 1}`, here.map((g) => g.id).join(', '), here.map((g) => g.v).join(', ')] })
+  }
+  const out = gs.at(-1).v, want = TARGET[gate](a, b)
+  const rows = one ? [0, 1].map((x) => [x, TARGET.NOT(x)]) : [0, 1, 2, 3].map((m) => [m >> 1, m & 1, TARGET[gate](m >> 1, m & 1)])
+  const cls = { [one ? a : a * 2 + b]: 'c-key' }
+  F.push({ v: draw(Infinity) + table(one ? ['A', gate] : ['A', 'B', gate], rows, cls) + formula([`Output = <b>${out}</b>, and ${gate}(${one ? a : `${a}, ${b}`}) = ${want} ${out === want ? '✓' : '✗'}`]),
+    say: `The last ${fam} gives ${out}, which matches the ${gate} truth table row. Try other inputs or another gate.` })
+  return { head: ['Step', 'Gates', 'Out'], frames: F }
+}
+
 registerSims({
+  universal: { title: 'Every gate from NAND / NOR', inputs: [{ k: 'fam', label: 'Using only', def: 'NAND', opts: ['NAND', 'NOR'] }, { k: 'gate', label: 'Build', def: 'XOR', opts: ['NOT', 'AND', 'OR', 'NAND', 'NOR', 'XOR', 'XNOR'] }, { k: 'a', label: 'A', def: '1', opts: ['0', '1'] }, { k: 'b', label: 'B', def: '0', opts: ['0', '1'] }],
+    presets: [{ label: 'XOR from 4 NAND', q: { fam: 'NAND', gate: 'XOR', a: '1', b: '0' } }, { label: 'AND from 3 NOR', q: { fam: 'NOR', gate: 'AND', a: '1', b: '1' } }, { label: 'XNOR from 4 NOR', q: { fam: 'NOR', gate: 'XNOR', a: '0', b: '0' } }],
+    build: universal },
   logic: { title: 'Boolean expression & truth table', inputs: [{ k: 'e', label: 'Expression F', def: "xy + x'y + xyz + xy'z" }, { k: 'e2', label: 'Simplified G (optional)', def: 'y + xz' }], build: logic },
   adder: { title: 'Adders & subtractors', inputs: [{ k: 'kind', label: 'Circuit', def: 'ripple', opts: ['half', 'full', 'fullsub', 'ripple', 'cla', 'bcd', 'sub'] }, { k: 'a', label: 'A', def: '1011' }, { k: 'b', label: 'B', def: '0110' }, { k: 'cin', label: 'Carry / borrow in', def: '0' }], build: adder },
   comb: { title: 'MUX, decoder & comparator', inputs: [{ k: 'kind', label: 'Circuit', def: 'mux', opts: ['mux', 'demux', 'decoder', 'encoder', 'comparator', 'xs3'] }, { k: 'x', label: 'Input (data / A / BCD)', def: '0110' }, { k: 's', label: 'Select / enable / B', def: '10' }], build: comb },

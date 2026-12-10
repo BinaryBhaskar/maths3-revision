@@ -53,7 +53,9 @@ md.use({ renderer: { code({ text, lang }) {
   const l = (lang || '').split(/\s/)[0], pre = `<pre><code class="hl${l ? ' language-' + esc(l) : ''}">${hl(text, l)}</code></pre>`
   const fig = /\bfig=([\w-]+)/.exec(lang || '')?.[1], svg = fig && figSvg(fig, text)
   if (!svg) return pre + '\n'
-  return `<div class="fig-pair"><div class="fig-src"><div class="fig-cap">From the notes</div>${pre}</div><figure class="fig-svg"><div class="fig-cap">Drawn</div>${zoomable(svg)}</figure></div>\n`
+  const img = /\bimg=([\w./-]+)/.exec(lang || '')?.[1]
+  const src = img ? `<img class="fig-img" src="/content/${esc(img)}" alt="Handwritten class notes" loading="lazy">${pre}` : pre
+  return `<div class="fig-pair"><div class="fig-src"><div class="fig-cap">From the notes</div>${src}</div><figure class="fig-svg"><div class="fig-cap">Drawn</div>${zoomable(svg)}</figure></div>\n`
 } } })
 const renderMd = (s) => { try { return md.parse(mdPre(s || '')) } catch (e) { return `<pre>${esc(s)}</pre>` } }
 const mdCache = new Map()

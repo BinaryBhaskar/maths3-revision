@@ -547,6 +547,7 @@ const players = new Map(); let pidN = 0
 const few = (s, n = 3) => { const a = String(s || '').split(',').map((x) => x.trim()).filter(Boolean); return a.slice(0, n).join(', ') + (a.length > n ? ', …' : '') }
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1)
 const SIM_NAMES = {
+  universal: (p) => `${p.gate} from ${p.fam} gates only (A=${p.a}${p.gate === 'NOT' ? '' : `, B=${p.b}`})`,
   address: (p) => `Address of A[${p.J},${p.K}] in a ${p.M}×${p.N} array (base ${p.base})`,
   sort: (p) => `${cap(p.algo)} sort: ${few(p.data)}`,
   search: (p) => `${cap(p.algo)} search for ${p.item}`,

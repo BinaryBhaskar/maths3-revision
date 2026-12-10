@@ -158,6 +158,54 @@ export function exprSvg(roots, env, k = Infinity, o = {}) {
   })
   return S.svg(Xend + 70, 22 + row * P - P * 0.3, o.label || 'Gate circuit', o.cls)
 }
+// NAND/NOR-only circuit from lines like "G3 = NAND(G1, G2) = A + B"; env gives input values,
+// k the step (gate column k+1 settles at step k+1). Returns the svg; gs (with .v) via o.out.
+export function univSvg(text, env = null, k = Infinity, o2 = {}) {
+  const P = (x) => x.replace(/'/g, '′')
+  const gs = []
+  for (const line of text.split('\n')) {
+    const m = line.match(/^\s*(G\d+)\s*=\s*(NAND|NOR)\(\s*(\w+)\s*,\s*(\w+)\s*\)\s*(?:=\s*(.*))?$/)
+    if (m) gs.push({ id: m[1], type: m[2].toLowerCase(), src: [m[3], m[4]], expr: P((m[5] || '').split('=').pop().trim()) })
+  }
+  if (!gs.length) return ''
+  const by = Object.fromEntries(gs.map((g) => [g.id, g]))
+  const col = (g) => g.col ??= Math.max(0, ...g.src.map((x) => (by[x] ? col(by[x]) + 1 : 0)))
+  gs.forEach(col)
+  const nc = Math.max(...gs.map((g) => g.col)) + 1, cols = Array.from({ length: nc }, (_, c) => gs.filter((g) => g.col === c))
+  const rows = Math.max(...cols.map((c) => c.length)), H = rows * 78 + (rows > 1 ? 30 : 50), X0 = 110
+  const DX = Math.max(150, 96 + Math.max(...gs.slice(0, -1).map((g) => g.expr.length)) * 6.6)
+  const S = new Sch(), pins = {}, live = env && k !== Infinity
+  const vOf = (x) => (by[x] ? by[x].v : env ? env[x] : null)
+  if (env) gs.forEach((g) => { g.v = EVAL[g.type](g.src.map(vOf)) })
+  const kn = (g) => (env && g.col + 1 <= k ? g.v : null), inV = (x) => (by[x] ? kn(by[x]) : env ? env[x] : null)
+  const nowG = (g) => live && g.col + 1 === k, nowIn = (x) => (by[x] ? nowG(by[x]) : live && k === 0)
+  if (o2.out) o2.out.gs = gs
+  cols.forEach((c, ci) => c.forEach((g, j) => { g.x = X0 + ci * DX; g.y = H / 2 + (j - (c.length - 1) / 2) * 78; pins[g.id] = S.gate(g.type, g.x, g.y, 2, kn(g), { now: nowG(g) }) }))
+  const ins = [...new Set(gs.flatMap((g) => g.src.filter((x) => !by[x])))].sort()
+  const taps = Object.fromEntries(ins.map((n) => [n, []]))
+  gs.forEach((g) => g.src.forEach((x, k) => { if (taps[x]) taps[x].push(pins[g.id].ins[k]) }))
+  ins.forEach((n, i) => {
+    const rx = 58 + i * 16, ys = taps[n].map((p) => p[1]), py = i === 0 ? Math.min(...ys) - (ins.length > 1 ? 14 : 0) : Math.max(...ys) + 14
+    S.pinLabel(26, py, n, inV(n)).wire([[32, py], [rx, py]], inV(n), nowIn(n))
+    const lo = Math.min(py, ...ys), hi = Math.max(py, ...ys)
+    if (hi > lo) S.wire([[rx, lo], [rx, hi]], inV(n), nowIn(n))
+    taps[n].forEach((p) => S.wire([[rx, p[1]], p], inV(n), nowIn(n)).dot(rx, p[1], inV(n)))
+  })
+  const last = gs[gs.length - 1]
+  gs.forEach((g) => {
+    const users = gs.flatMap((u) => u.src.map((x, k) => (x === g.id ? pins[u.id].ins[k] : null)).filter(Boolean))
+    if (!users.length) return
+    const o = pins[g.id].out, mx = Math.min(...users.map((p) => p[0])) - 18
+    users.forEach((p) => S.link(o, p, kn(g), nowG(g), mx))
+    if (users.length > 1 || Math.abs(users[0][1] - o[1]) > 0.5) S.dot(mx, o[1], kn(g))
+    if (g.expr) S.text((o[0] + mx) / 2 + 4, o[1] - 7, g.expr, { cls: 'gl', a: 'middle' })
+  })
+  const o = pins[last.id].out
+  S.wire([o, [o[0] + 30, o[1]]], kn(last), nowG(last)).pinLabel(o[0] + 36, o[1], last.expr, kn(last), 'start')
+  const W = o[0] + 46 + last.expr.length * 8.4 + (env ? 18 : 0)
+  return S.svg(W, H, `${last.expr} from ${gs.length} ${last.type.toUpperCase()} gate${gs.length > 1 ? 's' : ''}`, o2.cls ?? 'fig')
+}
+
 // fresh copies so cached values / layout from one frame do not leak into the next
 export const clone = (nd) => (nd.kids ? { ...nd, kids: nd.kids.map(clone) } : { ...nd })
 

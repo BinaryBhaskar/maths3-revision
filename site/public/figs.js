@@ -1,6 +1,6 @@
 // Vector copies of the text diagrams in the notes. A fence written as ```text fig=NAME renders the
 // notes' ASCII on the left and FIGS[NAME]() on the right (see md.js).
-import { Sch, blocks, exprSvg, faSvg, transferSvg, counterSvg, dacSvg, sarSvg, V, NAND, AND, OR, NOT } from './circ.js'
+import { Sch, univSvg, blocks, exprSvg, faSvg, transferSvg, counterSvg, dacSvg, sarSvg, V, NAND, AND, OR, NOT } from './circ.js'
 
 const tw = (s) => Math.max(...String(s).split('\n').map((l) => l.length)) * 7.4 + 22
 // a row of boxes joined by arrows; items are strings or node objects ({ t, e: label on the arrow into it, ... })
@@ -42,46 +42,7 @@ function kmapFrom(text) {
 
 // Universal-gate circuit drawn from its gate list, e.g. "G3 = NAND(G1, G2) = A + B".
 // Columns follow depth; A and B come in on rails at the left.
-function univFrom(text) {
-  const P = (x) => x.replace(/'/g, '′')
-  const gs = []
-  for (const line of text.split('\n')) {
-    const m = line.match(/^\s*(G\d+)\s*=\s*(NAND|NOR)\(\s*(\w+)\s*,\s*(\w+)\s*\)\s*(?:=\s*(.*))?$/)
-    if (m) gs.push({ id: m[1], type: m[2].toLowerCase(), src: [m[3], m[4]], expr: P((m[5] || '').split('=').pop().trim()) })
-  }
-  if (!gs.length) return ''
-  const by = Object.fromEntries(gs.map((g) => [g.id, g]))
-  const col = (g) => g.col ??= Math.max(0, ...g.src.map((x) => (by[x] ? col(by[x]) + 1 : 0)))
-  gs.forEach(col)
-  const nc = Math.max(...gs.map((g) => g.col)) + 1, cols = Array.from({ length: nc }, (_, c) => gs.filter((g) => g.col === c))
-  const rows = Math.max(...cols.map((c) => c.length)), H = rows * 78 + (rows > 1 ? 30 : 50), X0 = 110
-  const DX = Math.max(150, 96 + Math.max(...gs.slice(0, -1).map((g) => g.expr.length)) * 6.6)
-  const S = new Sch(), pins = {}
-  cols.forEach((c, ci) => c.forEach((g, j) => { g.x = X0 + ci * DX; g.y = H / 2 + (j - (c.length - 1) / 2) * 78; pins[g.id] = S.gate(g.type, g.x, g.y, 2, null, {}) }))
-  const ins = [...new Set(gs.flatMap((g) => g.src.filter((x) => !by[x])))].sort()
-  const taps = Object.fromEntries(ins.map((n) => [n, []]))
-  gs.forEach((g) => g.src.forEach((x, k) => { if (taps[x]) taps[x].push(pins[g.id].ins[k]) }))
-  ins.forEach((n, i) => {
-    const rx = 58 + i * 16, ys = taps[n].map((p) => p[1]), py = i === 0 ? Math.min(...ys) - (ins.length > 1 ? 14 : 0) : Math.max(...ys) + 14
-    S.pinLabel(26, py, n, null).wire([[32, py], [rx, py]])
-    const lo = Math.min(py, ...ys), hi = Math.max(py, ...ys)
-    if (hi > lo) S.wire([[rx, lo], [rx, hi]])
-    taps[n].forEach((p) => S.wire([[rx, p[1]], p]).dot(rx, p[1]))
-  })
-  const last = gs[gs.length - 1]
-  gs.forEach((g) => {
-    const users = gs.flatMap((u) => u.src.map((x, k) => (x === g.id ? pins[u.id].ins[k] : null)).filter(Boolean))
-    if (!users.length) return
-    const o = pins[g.id].out, mx = Math.min(...users.map((p) => p[0])) - 18
-    users.forEach((p) => S.link(o, p, null, false, mx))
-    if (users.length > 1 || Math.abs(users[0][1] - o[1]) > 0.5) S.dot(mx, o[1])
-    if (g.expr) S.text((o[0] + mx) / 2 + 4, o[1] - 7, g.expr, { cls: 'gl', a: 'middle' })
-  })
-  const o = pins[last.id].out
-  S.wire([o, [o[0] + 30, o[1]]]).pinLabel(o[0] + 36, o[1], last.expr, null, 'start')
-  const W = o[0] + 46 + last.expr.length * 8.4
-  return S.svg(W, H, `${last.expr} from ${gs.length} ${last.type.toUpperCase()} gate${gs.length > 1 ? 's' : ''}`, 'fig')
-}
+const univFrom = (text) => univSvg(text)
 
 export const FIGS = {
   univ: univFrom,

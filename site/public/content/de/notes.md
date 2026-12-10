@@ -2,7 +2,7 @@
 
 # Unit 1 | Fundamentals of Digital systems and logic families
 
-## t-gates | Digital signals, logic gates & universal gates | sims: logic?e=x'y+xy'+xz'&e2=(x^y)+xz'&label=Σ(2,3,4,5,6)%20=%20(x⊕y)%20+%20xz'%20(class)
+## t-gates | Digital signals, logic gates & universal gates | sims: logic?e=x'y+xy'+xz'&e2=(x^y)+xz'&label=Σ(2,3,4,5,6)%20=%20(x⊕y)%20+%20xz'%20(class) ; universal?fam=NAND&gate=XOR&a=1&b=0 ; universal?fam=NOR&gate=AND&a=1&b=1 ; universal?fam=NAND&gate=OR&a=0&b=1 ; universal?fam=NOR&gate=XNOR&a=0&b=0
 > **Priority:** **Taught in class** · 13 marks across past papers
 
 Digital systems process discrete **digital signals** representing two binary logic levels: HIGH (`1`, typically $+5\text{ V}$ or $+3.3\text{ V}$) and LOW (`0`, $0\text{ V}$). Unlike analog signals, which vary continuously, digital circuits offer high noise immunity, easy storage, and programmable operation.
@@ -39,20 +39,20 @@ A NAND with both inputs tied together is a NOT gate: $(A \cdot A)' = A'$. With t
 
 **NOT from NAND (1 gate): tie both inputs together**
 
-```text fig=univ
+```text fig=univ img=de/img/nand-not.webp
 G1 = NAND(A, A) = (A·A)' = A'
 ```
 
 **AND from NAND (2 gates): NAND, then a NAND inverter**
 
-```text fig=univ
+```text fig=univ img=de/img/nand-and.webp
 G1 = NAND(A, B) = (AB)'
 G2 = NAND(G1, G1) = ((AB)')' = AB
 ```
 
 **OR from NAND (3 gates): invert each input, then NAND (De Morgan)**
 
-```text fig=univ
+```text fig=univ img=de/img/nand-or.webp
 G1 = NAND(A, A) = A'
 G2 = NAND(B, B) = B'
 G3 = NAND(G1, G2) = (A'·B')' = A + B
@@ -100,20 +100,20 @@ The dual: a NOR with both inputs tied is a NOT gate, $(A + A)' = A'$. Swap the r
 
 **NOT from NOR (1 gate): tie both inputs together**
 
-```text fig=univ
+```text fig=univ img=de/img/nor-not.webp
 G1 = NOR(A, A) = (A + A)' = A'
 ```
 
 **OR from NOR (2 gates): NOR, then a NOR inverter**
 
-```text fig=univ
+```text fig=univ img=de/img/nor-or.webp
 G1 = NOR(A, B) = (A + B)'
 G2 = NOR(G1, G1) = ((A + B)')' = A + B
 ```
 
 **AND from NOR (3 gates): invert each input, then NOR (De Morgan)**
 
-```text fig=univ
+```text fig=univ img=de/img/nor-and.webp
 G1 = NOR(A, A) = A'
 G2 = NOR(B, B) = B'
 G3 = NOR(G1, G2) = (A' + B')' = AB
