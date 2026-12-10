@@ -48,7 +48,7 @@ function hl(code, lang) {
   return out + esc(code.slice(last))
 }
 const figCache = new Map()
-const figSvg = (name, text) => { const key = name === 'kmap' ? name + '\n' + text : name; if (!figCache.has(key)) { let v = ''; try { v = FIGS[name]?.(text) || '' } catch (e) { console.warn('fig', name, e) } figCache.set(key, v) } return figCache.get(key) }
+const figSvg = (name, text) => { const key = name + '\n' + text; if (!figCache.has(key)) { let v = ''; try { v = FIGS[name]?.(text) || '' } catch (e) { console.warn('fig', name, e) } figCache.set(key, v) } return figCache.get(key) }
 md.use({ renderer: { code({ text, lang }) {
   const l = (lang || '').split(/\s/)[0], pre = `<pre><code class="hl${l ? ' language-' + esc(l) : ''}">${hl(text, l)}</code></pre>`
   const fig = /\bfig=([\w-]+)/.exec(lang || '')?.[1], svg = fig && figSvg(fig, text)

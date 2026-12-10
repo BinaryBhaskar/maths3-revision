@@ -110,6 +110,8 @@ function toast(msg) {
 }
 
 // ───────── content parsing ─────────
+// Do next skips the Extra unit and topics marked not taught in class
+const taught = (C, t) => t.prio?.rank !== -1 && !C.units.some((u) => u.extra && u.topics.includes(t))
 const uLab = (u) => (u.extra ? 'Extra' : `Unit ${u.n}`), uShort = (u) => (u.extra ? 'Extra' : `U${u.n}`)
 const isFence = (l) => /^ {0,3}(```|~~~)/.test(l)
 function parseRef(s) {
@@ -452,7 +454,7 @@ function linesHtml(s, C, w) {
 function mapHtml(s, C) {
   if (!C.topics.length) return `<h1>Marks map</h1><p class="callout">Notes for ${esc(s.name)} are being written.</p>`
   const { w, papers, tot, got, exp } = expected(s, C)
-  const next = C.topics.map((t) => ({ t, gain: (w[t.id] || 0) * (1 - LV_F[lv(s.id, t.id)]) })).filter((x) => x.gain > 0.05).sort((a, b) => b.gain - a.gain).slice(0, 6)
+  const next = C.topics.filter((t) => taught(C, t)).map((t) => ({ t, gain: (w[t.id] || 0) * (1 - LV_F[lv(s.id, t.id)]) })).filter((x) => x.gain > 0.05).sort((a, b) => b.gain - a.gain).slice(0, 6)
   const short = (x) => { x = x.replace(/`/g, ''); if (x.length <= 26) return x; x = x.replace(/\s*[(:&,].*$/, ''); return x.length <= 26 ? x : x.slice(0, 26).replace(/\s+\S*$/, '') + '…' }
   return `<div class="row spread"><h1>Marks map</h1><span class="legend small muted">${LV_LONG.map((l, i) => `<span><i class="sw l${i}"></i>${l}</span>`).join(' ')}</span></div>
     <section class="card flat mm-sum"><div><div class="eyebrow">Expected end-sem marks</div><b class="mm-big">${Math.round(exp)}</b><span class="muted"> / ${PAPER} · pass 24</span></div>
@@ -474,7 +476,7 @@ function dashHtml(s, C) {
   if (!C.topics.length) return overviewHtml(s, C)
   const { w, tot, got, exp } = expected(s, C), pct = Math.max(0.01, exp / PAPER * 100)
   const cnt = [0, 1, 2, 3].map((k) => C.topics.filter((t) => lv(s.id, t.id) === k).length)
-  const next = C.topics.map((t) => ({ t, gain: (w[t.id] || 0) * (1 - LV_F[lv(s.id, t.id)]) })).filter((x) => x.gain > 0.05).sort((a, b) => b.gain - a.gain).slice(0, 5)
+  const next = C.topics.filter((t) => taught(C, t)).map((t) => ({ t, gain: (w[t.id] || 0) * (1 - LV_F[lv(s.id, t.id)]) })).filter((x) => x.gain > 0.05).sort((a, b) => b.gain - a.gain).slice(0, 5)
   const keys = [...new Set(C.topics.flatMap((t) => [...(C.groups[t.id] || []).map((g) => gKeys(g).join(' ')), ...t.code.map((_, k) => `p:${t.id}/${k}`)]))]
   const qk = keys.filter((k) => k[0] === 'q'), pk = keys.filter((k) => k[0] === 'p'), dn = (a) => a.filter((k) => k.split(' ').every((x) => done(s.id, x))).length
   const resume = (C.topics.find((x) => lv(s.id, x.id) < 2) || C.topics[0]).id

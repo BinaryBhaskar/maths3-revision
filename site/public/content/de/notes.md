@@ -25,6 +25,128 @@ Basic logic gates implement Boolean operations:
 
 **NAND Implementation Rule:** Express the function in SOP form, draw AND-OR logic, and replace every AND and OR gate with a NAND gate (add a 1-input NAND inverter for any single literal going directly into the final OR level).
 
+#### Every gate from NAND only
+A NAND with both inputs tied together is a NOT gate: $(A \cdot A)' = A'$. With that inverter and De Morgan's law, a NAND gate can be made into any other gate.
+
+| Gate | NAND gates | How |
+|---|---|---|
+| NOT | 1 | inputs tied |
+| AND | 2 | NAND + inverter |
+| OR | 3 | invert A and B, then NAND: $(A'B')' = A + B$ |
+| NOR | 4 | OR + inverter |
+| XOR | 4 | $G_1 = (AB)'$, then $(A G_1)'$ and $(B G_1)'$, then NAND them |
+| XNOR | 5 | XOR + inverter |
+
+**NOT from NAND (1 gate): tie both inputs together**
+
+```text fig=univ
+G1 = NAND(A, A) = (A·A)' = A'
+```
+
+**AND from NAND (2 gates): NAND, then a NAND inverter**
+
+```text fig=univ
+G1 = NAND(A, B) = (AB)'
+G2 = NAND(G1, G1) = ((AB)')' = AB
+```
+
+**OR from NAND (3 gates): invert each input, then NAND (De Morgan)**
+
+```text fig=univ
+G1 = NAND(A, A) = A'
+G2 = NAND(B, B) = B'
+G3 = NAND(G1, G2) = (A'·B')' = A + B
+```
+
+**NOR from NAND (4 gates): OR, then a NAND inverter**
+
+```text fig=univ
+G1 = NAND(A, A) = A'
+G2 = NAND(B, B) = B'
+G3 = NAND(G1, G2) = A + B
+G4 = NAND(G3, G3) = (A + B)'
+```
+
+**XOR from NAND (4 gates)**
+
+```text fig=univ
+G1 = NAND(A, B) = (AB)'
+G2 = NAND(A, G1) = (A·(AB)')'
+G3 = NAND(G1, B) = (B·(AB)')'
+G4 = NAND(G2, G3) = A(AB)' + B(AB)' = AB' + A'B = A ⊕ B
+```
+
+**XNOR from NAND (5 gates): XOR, then a NAND inverter**
+
+```text fig=univ
+G1 = NAND(A, B) = (AB)'
+G2 = NAND(A, G1)
+G3 = NAND(G1, B)
+G4 = NAND(G2, G3) = A ⊕ B
+G5 = NAND(G4, G4) = (A ⊕ B)'
+```
+
+#### Every gate from NOR only
+The dual: a NOR with both inputs tied is a NOT gate, $(A + A)' = A'$. Swap the roles of AND and OR in every NAND circuit.
+
+| Gate | NOR gates | How |
+|---|---|---|
+| NOT | 1 | inputs tied |
+| OR | 2 | NOR + inverter |
+| AND | 3 | invert A and B, then NOR: $(A' + B')' = AB$ |
+| NAND | 4 | AND + inverter |
+| XNOR | 4 | $G_1 = (A + B)'$, then $(A + G_1)'$ and $(B + G_1)'$, then NOR them |
+| XOR | 5 | XNOR + inverter |
+
+**NOT from NOR (1 gate): tie both inputs together**
+
+```text fig=univ
+G1 = NOR(A, A) = (A + A)' = A'
+```
+
+**OR from NOR (2 gates): NOR, then a NOR inverter**
+
+```text fig=univ
+G1 = NOR(A, B) = (A + B)'
+G2 = NOR(G1, G1) = ((A + B)')' = A + B
+```
+
+**AND from NOR (3 gates): invert each input, then NOR (De Morgan)**
+
+```text fig=univ
+G1 = NOR(A, A) = A'
+G2 = NOR(B, B) = B'
+G3 = NOR(G1, G2) = (A' + B')' = AB
+```
+
+**NAND from NOR (4 gates): AND, then a NOR inverter**
+
+```text fig=univ
+G1 = NOR(A, A) = A'
+G2 = NOR(B, B) = B'
+G3 = NOR(G1, G2) = AB
+G4 = NOR(G3, G3) = (AB)'
+```
+
+**XNOR from NOR (4 gates)**
+
+```text fig=univ
+G1 = NOR(A, B) = (A + B)'
+G2 = NOR(A, G1) = (A + (A + B)')'
+G3 = NOR(G1, B) = (B + (A + B)')'
+G4 = NOR(G2, G3) = AB + A'B' = (A ⊕ B)'
+```
+
+**XOR from NOR (5 gates): XNOR, then a NOR inverter**
+
+```text fig=univ
+G1 = NOR(A, B) = (A + B)'
+G2 = NOR(A, G1)
+G3 = NOR(G1, B)
+G4 = NOR(G2, G3) = (A ⊕ B)'
+G5 = NOR(G4, G4) = A ⊕ B
+```
+
 #### From class
 - **Positive logic:** 0–1.5 V reads as `0`, 3.5–5 V reads as `1` (the band between is undefined). **Negative logic** swaps them: the lower voltage is `1`.
 - **Buffer:** $Y = A$; it adds no logic, only drive. Every gate has a **propagation delay**: the output changes a little after the input.
